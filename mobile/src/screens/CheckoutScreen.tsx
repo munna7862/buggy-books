@@ -16,7 +16,7 @@ interface CheckoutResponse {
 
 export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => void; onOrderCompleted: () => void }) {
   const { authedRequest } = useAuth();
-  const { total, refreshCart } = useCart();
+  const { itemCount, total, refreshCart } = useCart();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [creditCard, setCreditCard] = useState('');
@@ -27,14 +27,24 @@ export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => voi
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (submitting) return true;
+      if (completedOrderId) {
+        onOrderCompleted();
+        return true;
+      }
       onBack();
       return true;
     });
     return () => subscription.remove();
-  }, [onBack]);
+  }, [submitting, completedOrderId, onBack, onOrderCompleted]);
+
+  const sanitizedCard = creditCard.replace(/\s+/g, '');
+  const cardDigits = creditCard.replace(/\D/g, '');
+  const isValid =
+    itemCount > 0 && firstName.trim().length > 0 && lastName.trim().length > 0 && cardDigits.length >= 16;
 
   async function handleCheckout() {
-    if (!firstName.trim() || !lastName.trim() || !creditCard.trim() || submitting) return;
+    if (!isValid || submitting) return;
     setSubmitting(true);
     setErrorMessage(null);
     setIsRetryable(false);
@@ -44,7 +54,7 @@ export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => voi
         body: {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
-          creditCard: creditCard.trim(),
+          creditCard: sanitizedCard,
         },
       });
 
@@ -57,9 +67,9 @@ export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => voi
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Checkout failed';
       setErrorMessage(msg);
-      // Backend chaos simulates 500 stochastic Payment Gateway Timeout
+      // Backend chaos simulates 500 stochastic Payment Gateway Timeout; status 0 indicates network/timeout.
       const status = err instanceof ApiError ? err.status : 0;
-      if (status === 500 || msg.includes('Payment Gateway Timeout') || msg.includes('Timeout')) {
+      if (status === 500 || status === 0 || msg.includes('Payment Gateway Timeout') || msg.includes('Timeout')) {
         setIsRetryable(true);
       }
     } finally {
@@ -94,28 +104,29 @@ export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => voi
     );
   }
 
-  const isValid = firstName.trim().length > 0 && lastName.trim().length > 0 && creditCard.trim().length >= 16;
-
   return (
     <View style={styles.container} testID={ids.screen}>
       <Pressable
         testID={ids.back}
         accessibilityRole="button"
         accessibilityLabel="Back to cart"
+        disabled={submitting}
         onPress={onBack}
-        style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.backButton, submitting && styles.disabledButton, pressed && styles.pressed]}
       >
         <Text style={styles.buttonText}>‹ Cart</Text>
       </Pressable>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <Text style={styles.header} accessibilityRole="header">
           Checkout
         </Text>
 
         <View style={styles.summaryBox}>
           <Text style={styles.summaryLabel}>Order Total:</Text>
-          <Text style={styles.summaryTotal}>${total.toFixed(2)}</Text>
+          <Text testID={ids.summaryTotal} style={styles.summaryTotal}>
+            ${total.toFixed(2)}
+          </Text>
         </View>
 
         {isRetryable ? (

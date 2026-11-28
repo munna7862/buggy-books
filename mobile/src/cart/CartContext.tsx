@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { API_ROUTES } from '@buggybooks/contracts';
 import type { Book } from '@buggybooks/types';
 import { useAuth } from '../auth/AuthContext';
@@ -34,20 +34,31 @@ export function useCart(): CartContextValue {
 export function CartProvider({ children }: { children: ReactNode }) {
   const { state, authedRequest } = useAuth();
   const [rawItems, setRawItems] = useState<Book[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Monotonic sequence prevents out-of-order responses from overwriting newer cart state.
+  const mutationSeq = useRef(0);
 
   const refreshCart = useCallback(async () => {
     if (state.status !== 'signedIn') return;
+    const seq = ++mutationSeq.current;
     setLoading(true);
     setError(null);
     try {
       const data = await authedRequest<Book[]>(API_ROUTES.cart);
-      setRawItems(Array.isArray(data) ? data : []);
+      if (seq === mutationSeq.current) {
+        setRawItems(Array.isArray(data) ? data : []);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load cart');
+      if (seq === mutationSeq.current) {
+        setError(err instanceof Error ? err.message : 'Could not load cart');
+      }
     } finally {
-      setLoading(false);
+      if (seq === mutationSeq.current) {
+        setLoaded(true);
+        setLoading(false);
+      }
     }
   }, [state.status, authedRequest]);
 
@@ -59,12 +70,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
       };
     }
 
+    const seq = ++mutationSeq.current;
     authedRequest<Book[]>(API_ROUTES.cart)
       .then((data) => {
-        if (active) setRawItems(Array.isArray(data) ? data : []);
+        if (active && seq === mutationSeq.current) {
+          setRawItems(Array.isArray(data) ? data : []);
+          setError(null);
+          setLoaded(true);
+        }
       })
       .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : 'Could not load cart');
+        if (active && seq === mutationSeq.current) {
+          setError(err instanceof Error ? err.message : 'Could not load cart');
+          setLoaded(true);
+        }
       });
 
     return () => {
@@ -74,14 +93,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addToCart = useCallback(
     async (bookId: string) => {
-      setError(null);
-      try {
-        const data = await authedRequest<Book[]>(API_ROUTES.addToCart, { body: { bookId } });
+      const seq = ++mutationSeq.current;
+      const data = await authedRequest<Book[]>(API_ROUTES.addToCart, { body: { bookId } });
+      if (seq === mutationSeq.current) {
         setRawItems(Array.isArray(data) ? data : []);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Could not add to cart';
-        setError(msg);
-        throw err;
       }
     },
     [authedRequest],
@@ -89,13 +104,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const removeFromCart = useCallback(
     async (bookId: string) => {
+      const seq = ++mutationSeq.current;
       setError(null);
       try {
         const data = await authedRequest<Book[]>(API_ROUTES.removeFromCart, { params: { bookId } });
-        setRawItems(Array.isArray(data) ? data : []);
+        if (seq === mutationSeq.current) {
+          setRawItems(Array.isArray(data) ? data : []);
+        }
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Could not remove from cart';
-        setError(msg);
+        if (seq === mutationSeq.current) setError(msg);
         throw err;
       }
     },
@@ -103,18 +121,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const clearCart = useCallback(async () => {
+    const seq = ++mutationSeq.current;
     setError(null);
     try {
       await authedRequest<{ success: boolean }>(API_ROUTES.clearCart);
-      setRawItems([]);
+      if (seq === mutationSeq.current) {
+        setRawItems([]);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Could not clear cart';
-      setError(msg);
+      if (seq === mutationSeq.current) setError(msg);
       throw err;
     }
   }, [authedRequest]);
 
-  const items = useMemo(() => (state.status === 'signedIn' ? rawItems : []), [state.status, rawItems]);
+  const isSignedIn = state.status === 'signedIn';
+  const items = useMemo(() => (isSignedIn ? rawItems : []), [isSignedIn, rawItems]);
+  const effectiveLoading = isSignedIn ? loading || !loaded : false;
+  const effectiveError = isSignedIn ? error : null;
 
   const cartSummary = useMemo(() => {
     const map = new Map<string, { book: Book; quantity: number }>();
@@ -138,14 +162,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       cartSummary,
       itemCount,
       total,
-      loading,
-      error,
+      loading: effectiveLoading,
+      error: effectiveError,
       addToCart,
       removeFromCart,
       clearCart,
       refreshCart,
     }),
-    [items, cartSummary, itemCount, total, loading, error, addToCart, removeFromCart, clearCart, refreshCart],
+    [items, cartSummary, itemCount, total, effectiveLoading, effectiveError, addToCart, removeFromCart, clearCart, refreshCart],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

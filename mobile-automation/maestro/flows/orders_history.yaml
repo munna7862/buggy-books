@@ -1,4 +1,4 @@
-# MOB_M1_24: After placing an order, visiting the Orders tab displays the order.
+# MOB_M1_24: After placing an order, visiting the Orders tab displays the ordered item title and total.
 appId: ${APP_ID}
 name: Orders - verify order history
 tags:
@@ -45,6 +45,12 @@ tags:
 - tapOn:
     id: ${CHECKOUT_CREDIT_CARD}
 - inputText: "4111222233334444"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: ${CHECKOUT_SUBMIT}
+    direction: DOWN
+    timeout: 10000
 - tapOn:
     id: ${CHECKOUT_SUBMIT}
 - extendedWaitUntil:
@@ -59,3 +65,7 @@ tags:
     timeout: 10000
 - assertVisible:
     id: ${ORDERS_LIST}
+- assertVisible:
+    text: ".*${BOOK_TITLE_1}.*"
+- assertVisible:
+    text: "\\$\\d+\\.\\d{2}"

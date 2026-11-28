@@ -7,6 +7,10 @@ import { colors } from '../theme';
 
 const ids = MOBILE_TEST_IDS.profile;
 
+// Valid 1x1 PNG encoded as base64 so React Native's RequestBodyUtil resolves a data URI natively.
+const AVATAR_PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
 interface ProfileData {
   username: string;
   fullName?: string;
@@ -26,7 +30,7 @@ export function ProfileScreen() {
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
+  const [uploadSuccessCount, setUploadSuccessCount] = useState(0);
 
   async function loadProfile() {
     setLoading(true);
@@ -59,21 +63,22 @@ export function ProfileScreen() {
     if (uploading) return;
     setUploading(true);
     setUploadError(null);
-    setUploadSuccess(null);
 
     try {
       const formData = new FormData();
-      // React Native and browser compatible multipart format
-      if (typeof Blob !== 'undefined') {
-        const dummyImageBlob = new Blob(['PNG_DUMMY_IMAGE_DATA'], { type: 'image/png' });
-        formData.append('avatar', dummyImageBlob, 'avatar.png');
-      } else {
-        // Fallback for React Native native bridge
+      // React Native FormData defines getParts() and expects { uri, name, type } (RN Blob fails NetworkingModule).
+      const isReactNativeFormData = typeof (formData as unknown as { getParts?: unknown }).getParts === 'function';
+      if (isReactNativeFormData) {
         formData.append('avatar', {
-          uri: 'file:///data/user/0/com.buggybooks.app/cache/avatar.png',
+          uri: `data:image/png;base64,${AVATAR_PNG_BASE64}`,
           name: 'avatar.png',
           type: 'image/png',
         } as unknown as Blob);
+      } else if (typeof Blob !== 'undefined') {
+        const binary = atob(AVATAR_PNG_BASE64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        formData.append('avatar', new Blob([bytes], { type: 'image/png' }), 'avatar.png');
       }
 
       const res = await authedRequest<UploadResponse>(API_ROUTES.profileUpload, {
@@ -82,7 +87,7 @@ export function ProfileScreen() {
 
       if (res?.avatarUrl) {
         setProfile((prev) => (prev ? { ...prev, avatarUrl: res.avatarUrl } : prev));
-        setUploadSuccess('Avatar uploaded successfully!');
+        setUploadSuccessCount((c) => c + 1);
       }
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Avatar upload failed');
@@ -92,14 +97,16 @@ export function ProfileScreen() {
   }
 
   useEffect(() => {
-    if (!uploadSuccess) return;
-    const timer = setTimeout(() => setUploadSuccess(null), 3000);
+    if (uploadSuccessCount === 0) return;
+    const timer = setTimeout(() => setUploadSuccessCount(0), 3000);
     return () => clearTimeout(timer);
-  }, [uploadSuccess]);
+  }, [uploadSuccessCount]);
 
   const avatarSource = profile?.avatarUrl
     ? { uri: profile.avatarUrl.startsWith('http') ? profile.avatarUrl : `${getBaseUrl()}${profile.avatarUrl}` }
     : null;
+  const isLoading = loading || (!profile && !error);
+  const uploadSuccess = uploadSuccessCount > 0 ? 'Avatar uploaded successfully!' : null;
 
   return (
     <View style={styles.container} testID={ids.screen}>
@@ -109,10 +116,11 @@ export function ProfileScreen() {
 
       {error ? (
         <View style={styles.errorContainer}>
-          <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          <Text testID={ids.error} style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
             {error}
           </Text>
           <Pressable
+            testID={ids.retry}
             accessibilityRole="button"
             accessibilityLabel="Retry loading profile"
             onPress={() => void loadProfile()}
@@ -123,7 +131,7 @@ export function ProfileScreen() {
         </View>
       ) : null}
 
-      {loading && !profile ? (
+      {isLoading && !profile ? (
         <ActivityIndicator color={colors.primary} size="large" style={styles.loader} />
       ) : profile ? (
         <View style={styles.card}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { API_ROUTES, MOBILE_TEST_IDS, orderRowTestId } from '@buggybooks/contracts';
 import type { Order } from '@buggybooks/types';
@@ -40,22 +40,36 @@ export function OrdersScreen() {
     };
   }, [authedRequest]);
 
+  const sortedOrders = useMemo(() => {
+    if (!orders) return null;
+    return [...orders].sort((a, b) => {
+      const ta = Date.parse(a.date ?? '') || 0;
+      const tb = Date.parse(b.date ?? '') || 0;
+      return tb - ta;
+    });
+  }, [orders]);
+
   function renderOrder({ item }: { item: Order }) {
-    const formattedDate = item.date ? new Date(item.date).toLocaleDateString() : '';
+    const parsedDate = item.date ? new Date(item.date) : null;
+    const formattedDate = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toLocaleDateString() : '';
+    const shortId = (item.id ?? '').slice(0, 8);
+    const formattedTotal = (typeof item.total === 'number' ? item.total : 0).toFixed(2);
     const itemNames = (item.items || []).map((b) => b.title).join(', ');
 
     return (
       <View testID={orderRowTestId(item.id)} style={styles.orderCard}>
         <View style={styles.orderHeader}>
-          <Text style={styles.orderId}>Order #{item.id.slice(0, 8)}</Text>
-          <Text style={styles.orderTotal}>${item.total.toFixed(2)}</Text>
+          <Text style={styles.orderId}>Order #{shortId}</Text>
+          <Text style={styles.orderTotal}>${formattedTotal}</Text>
         </View>
-        <Text style={styles.orderDate}>{formattedDate}</Text>
+        {formattedDate ? <Text style={styles.orderDate}>{formattedDate}</Text> : null}
         {item.customerName ? <Text style={styles.customerName}>Customer: {item.customerName}</Text> : null}
         {itemNames ? <Text style={styles.orderItems} numberOfLines={2}>Items: {itemNames}</Text> : null}
       </View>
     );
   }
+
+  const isLoading = loading || (sortedOrders === null && !error);
 
   return (
     <View style={styles.container} testID={ids.screen}>
@@ -80,18 +94,18 @@ export function OrdersScreen() {
         </View>
       ) : null}
 
-      {loading && !orders ? (
+      {isLoading && !sortedOrders ? (
         <ActivityIndicator color={colors.primary} size="large" style={styles.loader} />
-      ) : orders && orders.length === 0 ? (
+      ) : sortedOrders && sortedOrders.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text testID={ids.empty} style={styles.emptyText}>
             No orders yet
           </Text>
         </View>
-      ) : orders ? (
+      ) : sortedOrders ? (
         <FlatList
           testID={ids.list}
-          data={orders}
+          data={sortedOrders}
           keyExtractor={(item) => item.id}
           renderItem={renderOrder}
           contentContainerStyle={styles.listContent}

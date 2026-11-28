@@ -14,7 +14,7 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState(false);
-  const [addSuccess, setAddSuccess] = useState(false);
+  const [addSuccessCount, setAddSuccessCount] = useState(0);
   const [addError, setAddError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
     setAddError(null);
     try {
       await addToCart(book.id);
-      setAddSuccess(true);
+      setAddSuccessCount((c) => c + 1);
     } catch (err) {
       setAddError(err instanceof Error ? err.message : 'Could not add to cart');
     } finally {
@@ -60,12 +60,13 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
   }
 
   useEffect(() => {
-    if (!addSuccess) return;
-    const timer = setTimeout(() => setAddSuccess(false), 2500);
+    if (addSuccessCount === 0) return;
+    const timer = setTimeout(() => setAddSuccessCount(0), 2500);
     return () => clearTimeout(timer);
-  }, [addSuccess]);
+  }, [addSuccessCount]);
 
   const isOutOfStock = book?.stock !== undefined && book.stock <= 0;
+  const addSuccess = addSuccessCount > 0;
 
   return (
     <View style={styles.container} testID={ids.screen}>
@@ -139,7 +140,7 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
             ) : null}
 
             {addError ? (
-              <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+              <Text testID={ids.addError} style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
                 {addError}
               </Text>
             ) : null}

@@ -62,6 +62,7 @@ export const MOBILE_TEST_IDS = {
     retry: 'book-detail-retry',
     addToCart: 'book-detail-add-to-cart',
     addedFeedback: 'book-detail-added-feedback',
+    addError: 'book-detail-add-error',
   },
   cart: {
     screen: 'cart-screen',
@@ -76,6 +77,7 @@ export const MOBILE_TEST_IDS = {
   checkout: {
     screen: 'checkout-screen',
     back: 'checkout-back',
+    summaryTotal: 'checkout-summary-total',
     firstName: 'checkout-first-name',
     lastName: 'checkout-last-name',
     creditCard: 'checkout-credit-card',
@@ -96,6 +98,8 @@ export const MOBILE_TEST_IDS = {
   },
   profile: {
     screen: 'profile-screen',
+    error: 'profile-error',
+    retry: 'profile-retry',
     username: 'profile-username',
     fullName: 'profile-full-name',
     avatar: 'profile-avatar',

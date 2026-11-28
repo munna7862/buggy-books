@@ -113,7 +113,7 @@ function SignedInRoot() {
       {checkingOut ? (
         <CheckoutScreen onBack={closeCheckout} onOrderCompleted={handleOrderCompleted} />
       ) : bookId ? (
-        <BookDetailScreen bookId={bookId} onBack={closeBook} />
+        <BookDetailScreen key={bookId} bookId={bookId} onBack={closeBook} />
       ) : null}
     </View>
   );
@@ -129,7 +129,13 @@ function Root() {
       </View>
     );
   }
-  return state.status === 'signedIn' ? <SignedInRoot /> : <SignedOutRoot />;
+  return state.status === 'signedIn' ? (
+    <CartProvider key={state.username}>
+      <SignedInRoot />
+    </CartProvider>
+  ) : (
+    <SignedOutRoot />
+  );
 }
 
 export default function App() {
@@ -138,9 +144,7 @@ export default function App() {
       <SafeAreaView style={styles.fillBackground}>
         <StatusBar style="light" />
         <AuthProvider>
-          <CartProvider>
-            <Root />
-          </CartProvider>
+          <Root />
         </AuthProvider>
       </SafeAreaView>
     </SafeAreaProvider>

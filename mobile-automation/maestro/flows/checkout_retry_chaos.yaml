@@ -47,14 +47,21 @@ tags:
 - tapOn:
     id: ${CHECKOUT_CREDIT_CARD}
 - inputText: "4111222233334444"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: ${CHECKOUT_SUBMIT}
+    direction: DOWN
+    timeout: 10000
 - tapOn:
     id: ${CHECKOUT_SUBMIT}
-- extendedWaitUntil:
-    visible:
-      id: ${CHECKOUT_RETRY_BANNER}
+- scrollUntilVisible:
+    element:
+      id: ${CHECKOUT_RETRY_BUTTON}
+    direction: UP
     timeout: 15000
 - assertVisible:
-    id: ${CHECKOUT_RETRY_BUTTON}
+    id: ${CHECKOUT_RETRY_BANNER}
 - runScript: ../scripts/reset_checkout_failure.js
 - tapOn:
     id: ${CHECKOUT_RETRY_BUTTON}

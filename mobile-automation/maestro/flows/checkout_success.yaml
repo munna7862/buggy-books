@@ -1,6 +1,6 @@
-# MOB_M1_22: Add book to cart, proceed to checkout, submit valid details, and verify order confirmation.
+# MOB_M1_22: Add book to cart, proceed to checkout, submit valid details, and verify order confirmation and cleared cart.
 appId: ${APP_ID}
-name: Checkout - complete order and view confirmation
+name: Checkout - complete order and verify cleared cart
 tags:
   - checkout
 ---
@@ -45,6 +45,12 @@ tags:
 - tapOn:
     id: ${CHECKOUT_CREDIT_CARD}
 - inputText: "4111222233334444"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: ${CHECKOUT_SUBMIT}
+    direction: DOWN
+    timeout: 10000
 - tapOn:
     id: ${CHECKOUT_SUBMIT}
 - extendedWaitUntil:
@@ -58,4 +64,14 @@ tags:
 - extendedWaitUntil:
     visible:
       id: ${ORDERS_SCREEN}
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: ${NAV_CART_BADGE}
+    timeout: 10000
+- tapOn:
+    id: ${NAV_CART_TAB}
+- extendedWaitUntil:
+    visible:
+      id: ${CART_EMPTY}
     timeout: 10000

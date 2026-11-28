@@ -1,6 +1,6 @@
-# MOB_M1_25: Navigating to Profile displays username, full name, avatar placeholder, and sign out returns to login.
+# MOB_M1_25: Navigating to Profile displays username, full name, avatar, uploads avatar, and sign out returns to login.
 appId: ${APP_ID}
-name: Profile - view details and sign out
+name: Profile - view details, upload avatar, and sign out
 tags:
   - profile
 ---
@@ -16,6 +16,10 @@ tags:
     visible:
       id: ${PROFILE_SCREEN}
     timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: ${PROFILE_USERNAME}
+    timeout: 10000
 - assertVisible:
     id: ${PROFILE_USERNAME}
     text: "${USER_TESTUSER_USERNAME}"
@@ -23,6 +27,12 @@ tags:
     id: ${PROFILE_FULL_NAME}
 - assertVisible:
     id: ${PROFILE_AVATAR}
+- tapOn:
+    id: ${PROFILE_UPLOAD_BUTTON}
+- extendedWaitUntil:
+    visible:
+      id: ${PROFILE_UPLOAD_SUCCESS}
+    timeout: 15000
 - tapOn:
     id: ${PROFILE_LOGOUT}
 - extendedWaitUntil:
