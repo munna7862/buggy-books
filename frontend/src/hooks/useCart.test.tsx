@@ -44,4 +44,13 @@ describe('useCart Hook', () => {
       expect(result.current.cart).toEqual(mockCartItems);
     });
   });
+
+  it('should throw when used outside AuthProvider', () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(() => renderHook(() => useCart())).toThrow('useAuth must be used within an AuthProvider');
+    } finally {
+      consoleSpy.mockRestore();
+    }
+  });
 });

@@ -87,5 +87,102 @@ describe('Test Controller Session Isolation & Chaos Sandboxing', () => {
     expect(deleteRes.status).toBe(200);
     expect(deleteRes.body.success).toBe(true);
     expect(deleteRes.body.deleted).toBe(true);
+
+    // Subsequent delete reports deleted: false since session is already gone
+    const secondDelete = await request(app).delete(`/api/test/session/${sessionA}`);
+    expect(secondDelete.status).toBe(200);
+    expect(secondDelete.body.deleted).toBe(false);
+  });
+
+  it('should keep the session active on reset and reset session-scoped book stock without affecting other sessions', async () => {
+    await request(app)
+      .post('/api/test/books/1/stock')
+      .set('x-test-session-id', sessionA)
+      .send({ stock: 0 });
+
+    await request(app)
+      .post('/api/test/books/1/stock')
+      .set('x-test-session-id', sessionB)
+      .send({ stock: 3 });
+
+    const resetRes = await request(app)
+      .post('/api/test/reset')
+      .set('x-test-session-id', sessionA);
+    expect(resetRes.status).toBe(200);
+    expect(resetRes.body.sessionId).toBe(sessionA);
+
+    const bookA = await request(app)
+      .get('/api/books/1')
+      .set('x-test-session-id', sessionA);
+    expect(bookA.body.stock).toBeGreaterThan(0);
+
+    const bookB = await request(app)
+      .get('/api/books/1')
+      .set('x-test-session-id', sessionB);
+    expect(bookB.body.stock).toBe(3);
+
+    const deleteRes = await request(app).delete(`/api/test/session/${sessionA}`);
+    expect(deleteRes.body.deleted).toBe(true);
+  });
+
+  it('should not corrupt defaultBooks when mutating stock after POST /api/test/reset', async () => {
+    await request(app)
+      .post('/api/test/reset')
+      .set('x-test-session-id', sessionA);
+
+    await request(app)
+      .post('/api/test/books/1/stock')
+      .set('x-test-session-id', sessionA)
+      .send({ stock: 0 });
+
+    // A fresh reset in another session or global state must still see default stock (> 0)
+    await request(app)
+      .post('/api/test/reset')
+      .set('x-test-session-id', sessionB);
+
+    const bookB = await request(app)
+      .get('/api/books/1')
+      .set('x-test-session-id', sessionB);
+    expect(bookB.body.stock).toBeGreaterThan(0);
+
+    const globalBook = await request(app).get('/api/books/1');
+    expect(globalBook.body.stock).toBeGreaterThan(0);
+  });
+
+  it('should keep refresh token revocations isolated when another session resets', async () => {
+    const loginA = await request(app)
+      .post('/api/login')
+      .set('x-test-session-id', sessionA)
+      .send({ username: 'admin', password: 'password123' });
+    const loginB = await request(app)
+      .post('/api/login')
+      .set('x-test-session-id', sessionB)
+      .send({ username: 'admin', password: 'password123' });
+
+    // Logout Session B to revoke its refresh token family
+    await request(app)
+      .post('/api/logout')
+      .set('x-test-session-id', sessionB)
+      .send({ refreshToken: loginB.body.refreshToken });
+
+    // Reset Session A only
+    await request(app)
+      .post('/api/test/reset')
+      .set('x-test-session-id', sessionA);
+
+    // Session B's refresh token family must remain revoked
+    const refreshB = await request(app)
+      .post('/api/auth/refresh')
+      .set('x-test-session-id', sessionB)
+      .send({ refreshToken: loginB.body.refreshToken });
+    expect(refreshB.status).toBe(403);
+
+    // Session A can still log in cleanly after reset
+    const reLoginA = await request(app)
+      .post('/api/login')
+      .set('x-test-session-id', sessionA)
+      .send({ username: 'admin', password: 'password123' });
+    expect(reLoginA.status).toBe(200);
+    expect(loginA.status).toBe(200);
   });
 });

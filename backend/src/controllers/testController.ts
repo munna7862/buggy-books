@@ -4,6 +4,7 @@ import { dataStore } from '../data/dataStore';
 import { chaosStore } from '../data/chaosStore';
 import { authService } from '../services/auth.service';
 import { storage } from '../data/storage';
+import { refreshTokenStore } from '../data/refreshTokenStore';
 
 const chaosConfigSchema = z.object({
   checkoutFailureRate: z.number().min(0).max(1).optional(),
@@ -39,9 +40,9 @@ export const resetData = (req: Request, res: Response) => {
   const sessionId = getSessionId(req);
 
   if (sessionId) {
-    storage.deleteSession(sessionId);
-    chaosStore.resetConfig(sessionId);
+    // Reset session-scoped stores in place; DELETE /api/test/session/:id handles explicit eviction.
     dataStore.resetData();
+    chaosStore.resetConfig(sessionId);
     authService.resetUsers();
     return res.json({ success: true, message: `Session ${sessionId} test state reset successfully`, sessionId });
   }
@@ -70,6 +71,7 @@ export const setBookStock = (req: Request, res: Response) => {
 export const deleteSession = (req: Request, res: Response) => {
   const { id } = req.params;
   const deleted = storage.deleteSession(id);
+  refreshTokenStore.deleteSession(id);
   res.json({
     success: true,
     message: `Session ${id} deleted successfully`,
