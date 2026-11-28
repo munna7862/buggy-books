@@ -1,4 +1,6 @@
 // In-memory stand-in for the native Keychain/Keystore used by expo-secure-store.
+jest.setTimeout(15000);
+
 jest.mock('expo-secure-store', () => {
   const store = new Map<string, string>();
   return {

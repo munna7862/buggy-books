@@ -37,8 +37,9 @@ interface ErrorBody {
  */
 export async function apiRequest<T>(route: ApiRoute, options: RequestOptions = {}): Promise<T> {
   const { params, query, body, token, timeoutMs = 10000 } = options;
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const controller = new AbortController();
@@ -49,7 +50,7 @@ export async function apiRequest<T>(route: ApiRoute, options: RequestOptions = {
     response = await fetch(`${getBaseUrl()}${buildPath(route.path, params)}${queryString(query)}`, {
       method: route.method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isFormData ? (body as BodyInit) : JSON.stringify(body),
       signal: controller.signal,
     });
   } catch {

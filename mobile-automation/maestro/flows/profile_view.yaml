@@ -1,0 +1,31 @@
+# MOB_M1_25: Navigating to Profile displays username, full name, avatar placeholder, and sign out returns to login.
+appId: ${APP_ID}
+name: Profile - view details and sign out
+tags:
+  - profile
+---
+- runScript: ../scripts/reset_backend.js
+- runFlow: ../subflows/sign_in_testuser.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${NAV_PROFILE_TAB}
+    timeout: 20000
+- tapOn:
+    id: ${NAV_PROFILE_TAB}
+- extendedWaitUntil:
+    visible:
+      id: ${PROFILE_SCREEN}
+    timeout: 10000
+- assertVisible:
+    id: ${PROFILE_USERNAME}
+    text: "${USER_TESTUSER_USERNAME}"
+- assertVisible:
+    id: ${PROFILE_FULL_NAME}
+- assertVisible:
+    id: ${PROFILE_AVATAR}
+- tapOn:
+    id: ${PROFILE_LOGOUT}
+- extendedWaitUntil:
+    visible:
+      id: ${LOGIN_SCREEN}
+    timeout: 10000

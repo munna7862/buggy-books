@@ -3,14 +3,19 @@ import { ActivityIndicator, BackHandler, Image, Pressable, ScrollView, StyleShee
 import { API_ROUTES, MOBILE_TEST_IDS } from '@buggybooks/contracts';
 import type { Book } from '@buggybooks/types';
 import { apiRequest } from '../api/client';
+import { useCart } from '../cart/CartContext';
 import { colors } from '../theme';
 
 const ids = MOBILE_TEST_IDS.bookDetail;
 
 export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: () => void }) {
+  const { addToCart } = useCart();
   const [book, setBook] = useState<Book | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const [addSuccess, setAddSuccess] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -40,6 +45,28 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
     return () => subscription.remove();
   }, [onBack]);
 
+  async function handleAddToCart() {
+    if (!book || adding || (book.stock !== undefined && book.stock <= 0)) return;
+    setAdding(true);
+    setAddError(null);
+    try {
+      await addToCart(book.id);
+      setAddSuccess(true);
+    } catch (err) {
+      setAddError(err instanceof Error ? err.message : 'Could not add to cart');
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!addSuccess) return;
+    const timer = setTimeout(() => setAddSuccess(false), 2500);
+    return () => clearTimeout(timer);
+  }, [addSuccess]);
+
+  const isOutOfStock = book?.stock !== undefined && book.stock <= 0;
+
   return (
     <View style={styles.container} testID={ids.screen}>
       <Pressable
@@ -68,7 +95,7 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
           </Pressable>
         </View>
       ) : book ? (
-        <ScrollView>
+        <ScrollView contentContainerStyle={styles.scrollContent}>
           {book.image ? <Image source={{ uri: book.image }} style={styles.image} resizeMode="cover" accessible={false} /> : null}
           <Text testID={ids.title} style={styles.title} accessibilityRole="header">
             {book.title}
@@ -80,10 +107,44 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
             ${book.price.toFixed(2)}
           </Text>
           {book.stock !== undefined ? (
-            <Text testID={ids.stock} style={styles.muted}>
-              {book.stock > 0 ? `${book.stock} in stock` : 'Out of stock'}
+            <Text testID={ids.stock} style={isOutOfStock ? styles.outOfStock : styles.muted}>
+              {isOutOfStock ? 'Out of stock' : `${book.stock} in stock`}
             </Text>
           ) : null}
+
+          <View style={styles.actionSection}>
+            <Pressable
+              testID={ids.addToCart}
+              accessibilityRole="button"
+              accessibilityLabel={isOutOfStock ? 'Out of stock' : 'Add to cart'}
+              disabled={isOutOfStock || adding}
+              onPress={handleAddToCart}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                (isOutOfStock || adding) && styles.disabledButton,
+                pressed && !isOutOfStock && styles.pressed,
+              ]}
+            >
+              {adding ? (
+                <ActivityIndicator color={colors.background} size="small" />
+              ) : (
+                <Text style={styles.primaryButtonText}>{isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</Text>
+              )}
+            </Pressable>
+
+            {addSuccess ? (
+              <View testID={ids.addedFeedback} style={styles.feedbackBadge} accessibilityLiveRegion="polite">
+                <Text style={styles.feedbackText}>✓ Added to Cart!</Text>
+              </View>
+            ) : null}
+
+            {addError ? (
+              <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {addError}
+              </Text>
+            ) : null}
+          </View>
+
           {book.description ? (
             <Text testID={ids.description} style={styles.description}>
               {book.description}
@@ -99,14 +160,36 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: colors.background },
+  scrollContent: { paddingBottom: 32 },
   backButton: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', marginBottom: 8 },
   image: { width: '100%', height: 220, borderRadius: 8, backgroundColor: colors.surface, marginBottom: 16 },
   title: { fontSize: 24, fontWeight: '800', color: colors.text, marginBottom: 4 },
   muted: { fontSize: 15, color: colors.muted },
+  outOfStock: { fontSize: 15, color: colors.danger, fontWeight: '600' },
   price: { fontSize: 20, fontWeight: '700', color: colors.text, marginVertical: 12 },
   description: { fontSize: 16, lineHeight: 24, color: colors.text, marginTop: 16 },
-  error: { color: colors.danger, fontSize: 14, marginBottom: 12 },
+  error: { color: colors.danger, fontSize: 14, marginTop: 8 },
+  actionSection: { marginVertical: 16 },
+  primaryButton: {
+    backgroundColor: colors.primary,
+    borderRadius: 8,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+  },
+  primaryButtonText: { color: colors.background, fontSize: 16, fontWeight: '700' },
+  disabledButton: { opacity: 0.5 },
   outlineButton: { borderColor: colors.border, borderWidth: 1, borderRadius: 8, paddingVertical: 12, alignItems: 'center', minHeight: 48 },
   pressed: { opacity: 0.6 },
   buttonText: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  feedbackBadge: {
+    marginTop: 8,
+    backgroundColor: 'rgba(34, 197, 94, 0.2)',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    alignSelf: 'flex-start',
+  },
+  feedbackText: { color: '#22c55e', fontSize: 14, fontWeight: '600' },
 });

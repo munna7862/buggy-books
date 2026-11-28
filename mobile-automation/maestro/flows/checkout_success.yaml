@@ -1,0 +1,61 @@
+# MOB_M1_22: Add book to cart, proceed to checkout, submit valid details, and verify order confirmation.
+appId: ${APP_ID}
+name: Checkout - complete order and view confirmation
+tags:
+  - checkout
+---
+- runScript: ../scripts/reset_backend.js
+- runFlow: ../subflows/sign_in_testuser.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_1}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_ROW_1}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_ADD_TO_CART}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_DETAIL_ADD_TO_CART}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_ADDED_FEEDBACK}
+    timeout: 10000
+- tapOn:
+    id: ${BOOK_DETAIL_BACK}
+- tapOn:
+    id: ${NAV_CART_TAB}
+- extendedWaitUntil:
+    visible:
+      id: ${CART_SCREEN}
+    timeout: 10000
+- tapOn:
+    id: ${CART_CHECKOUT}
+- extendedWaitUntil:
+    visible:
+      id: ${CHECKOUT_SCREEN}
+    timeout: 10000
+- tapOn:
+    id: ${CHECKOUT_FIRST_NAME}
+- inputText: "Jane"
+- tapOn:
+    id: ${CHECKOUT_LAST_NAME}
+- inputText: "Doe"
+- tapOn:
+    id: ${CHECKOUT_CREDIT_CARD}
+- inputText: "4111222233334444"
+- tapOn:
+    id: ${CHECKOUT_SUBMIT}
+- extendedWaitUntil:
+    visible:
+      id: ${CHECKOUT_CONFIRMATION}
+    timeout: 20000
+- assertVisible:
+    id: ${CHECKOUT_ORDER_ID}
+- tapOn:
+    id: ${CHECKOUT_CONTINUE_SHOPPING}
+- extendedWaitUntil:
+    visible:
+      id: ${ORDERS_SCREEN}
+    timeout: 10000

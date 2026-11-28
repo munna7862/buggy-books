@@ -509,3 +509,27 @@ These cases cover the shared contracts package (`@buggybooks/contracts`), the An
 | **MOB_M1_13** | Silent Refresh | With a 2s access token set through the chaos config, a relaunch stays signed in. | Critical | End-to-End on Android Emulator | `@mobile` `@maestro` `@auth` `@chaos` | **Yes**<br>- Flow: `mobile-automation/maestro/flows/silent_refresh.yaml` |
 | **MOB_M1_14** | Catalog Paging & Search | Load more reaches book 9, search narrows to one book, and a search with no match shows the empty state. | Critical | End-to-End on Android Emulator | `@mobile` `@maestro` `@catalog` | **Yes**<br>- Flow: `mobile-automation/maestro/flows/catalog_search_and_paging.yaml` |
 | **MOB_M1_15** | Book Detail | A book opens with its title and price, and both the on-screen and hardware back return to the catalog. | High | End-to-End on Android Emulator | `@mobile` `@maestro` `@catalog` | **Yes**<br>- Flow: `mobile-automation/maestro/flows/book_detail.yaml` |
+
+---
+
+## 22. Mobile Cart, Checkout & Profile (Sprint M1.2)
+
+### **Suite: Mobile Cart, Checkout & Profile (Unit Tests with fakeBackend)**
+
+| Test ID | Title | Description | Priority | Module | Tags | Automated |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **MOB_M1_16** | Cart Server Sync & Item Management | Adding items from Book Detail syncs with backend `POST /api/cart`. The cart screen displays item quantities, line prices, overall total, and supports removing items via `DELETE /api/cart/:bookId` and clearing the entire cart via `DELETE /api/cart`. | Critical | Cart Management | `@mobile` `@cart` | **Yes**<br>- Test: `mobile/src/__tests__/CartFlow.test.tsx` |
+| **MOB_M1_17** | Resilient Checkout & Flaky Endpoint Retry | Placing an order calls `POST /api/checkout/process`. When the endpoint returns a 500 error (payment timeout/chaos), a prominent retry banner is displayed. Tapping "Try Again" re-submits without losing form state, navigates to the confirmation view displaying the order ID, and clears the cart. | Critical | Checkout Screen | `@mobile` `@checkout` `@resilience` | **Yes**<br>- Test: `mobile/src/__tests__/CheckoutFlow.test.tsx` |
+| **MOB_M1_18** | Orders History Display | The orders screen fetches previous orders via `GET /api/orders`, displaying order ID, timestamp, items list, and final total. An empty state is presented when no orders exist. | High | Orders Screen | `@mobile` `@orders` | **Yes**<br>- Test: `mobile/src/__tests__/ProfileOrdersFlow.test.tsx` |
+| **MOB_M1_19** | Profile View & Multipart Avatar Upload | Displays user details from `GET /api/profile` (username, full name, avatar). Tapping upload sends avatar multipart/form-data with image MIME type to `POST /api/profile/upload` without hardcoded JSON Content-Type headers, dynamically updating the profile image on success. | High | Profile Screen | `@mobile` `@profile` | **Yes**<br>- Test: `mobile/src/__tests__/ProfileOrdersFlow.test.tsx` |
+| **MOB_M1_20** | Empty Cart & Out of Stock Guards | Empty cart disables checkout navigation. Out-of-stock items in Book Detail disable the "Add to Cart" button with clear stock messaging. | High | Cart & Book Detail | `@mobile` `@cart` `@negative` | **Yes**<br>- Tests: `mobile/src/__tests__/CartFlow.test.tsx`, `mobile/src/__tests__/AuthCatalogFlow.test.tsx` |
+
+### **Suite: Mobile Cart, Checkout & Profile (Maestro, Real Backend)**
+
+| Test ID | Title | Description | Priority | Module | Tags | Automated |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **MOB_M1_21** | Cart Add, Quantity & Remove (Maestro) | From catalog, open a book, add to cart, verify cart badge increments, navigate to Cart tab, verify item and total, and remove item to verify empty state. | Critical | End-to-End on Android Emulator | `@mobile` `@maestro` `@cart` | **Yes**<br>- Flow: `mobile-automation/maestro/flows/cart_add_remove.yaml` |
+| **MOB_M1_22** | Checkout Success (Maestro) | Add book to cart, proceed to checkout, enter valid shipping and card details, place order, and verify confirmation order ID and cleared cart. | Critical | End-to-End on Android Emulator | `@mobile` `@maestro` `@checkout` | **Yes**<br>- Flow: `mobile-automation/maestro/flows/checkout_success.yaml` |
+| **MOB_M1_23** | Checkout Chaos Retry Recovery (Maestro) | Enable checkout failure rate via chaos API, attempt checkout, verify retry banner appears with "Try Again", reset chaos rate, tap retry, and verify order confirmation succeeds. | Critical | End-to-End on Android Emulator | `@mobile` `@maestro` `@checkout` `@chaos` | **Yes**<br>- Flow: `mobile-automation/maestro/flows/checkout_retry_chaos.yaml` |
+| **MOB_M1_24** | Orders History (Maestro) | Complete a checkout order, navigate to the Orders tab, and verify the newly placed order is listed with items and total. | High | End-to-End on Android Emulator | `@mobile` `@maestro` `@orders` | **Yes**<br>- Flow: `mobile-automation/maestro/flows/orders_history.yaml` |
+| **MOB_M1_25** | Profile View (Maestro) | Navigate to Profile tab, verify username, full name, avatar placeholder, and sign out from profile back to login. | High | End-to-End on Android Emulator | `@mobile` `@maestro` `@profile` | **Yes**<br>- Flow: `mobile-automation/maestro/flows/profile_view.yaml` |
