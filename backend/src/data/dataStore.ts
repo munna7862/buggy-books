@@ -30,7 +30,7 @@ class DataStore {
 
   private getDefaultData(): AppData {
     return {
-      books: [...this.defaultBooks],
+      books: this.defaultBooks.map((book) => ({ ...book })),
       cart: {},
       orders: {}
     };

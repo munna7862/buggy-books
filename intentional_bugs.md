@@ -51,7 +51,7 @@ The backend manages a dynamic config state in the [ChaosStore](backend/src/data/
 * **File Locations**: [Catalog.tsx](frontend/src/pages/Catalog.tsx) & [Checkout.tsx](frontend/src/pages/Checkout.tsx)
 * **Bug/Behavior**: Standard, easy-to-use semantic test selectors (like `data-testid` or unique semantic IDs) are absent on critical elements:
   * Catalog layout containers use class names like `layout-wrapper-xyz987` and `complex-item-box-alpha`.
-  * Login, registration, and checkout inputs use dynamic or obfuscated forms like `txt_usr_77`, `txt_pwd_99`, `txt_f1`, or `txt_c99`.
+  * Login and checkout inputs use dynamic or obfuscated forms like `txt_usr_77`, `txt_pwd_99`, `txt_f1`, or `txt_c99`.
 * **QA Goal**: Challenges QA engineers to write resilient locator strategies utilizing CSS nesting, relative layout pathing, or text matching rather than relying on brittle semantic IDs.
 
 ### ⏳ Add to Cart Delay
@@ -79,7 +79,7 @@ When enabled via `/api/test/config`, these flags introduce deliberate layout, ac
 * **QA Goal**: Serves as a target for automated accessibility scanning tools (like Axe Core or Lighthouse) to ensure that automated scans can catch structural violations.
 
 ### 🎨 Visual Regression Chaos (`visualChaos = true`)
-* **File Location**: [index.css](frontend/src/index.css)
+* **File Location**: [_components.css](frontend/src/styles/_components.css)
 * **Anomalies Injected**:
   1. **Button Shifting**: Shifts the checkout submit button right by `15px`.
   2. **Text Line-Height Skewing**: Increases catalog title/description line-height to `3.2`, causing text to push elements off-center.

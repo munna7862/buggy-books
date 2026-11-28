@@ -6,10 +6,16 @@ import { api } from '../api';
 import Catalog from '../pages/Catalog';
 import Checkout from '../pages/Checkout';
 import { AuthProvider } from '../AuthContext';
-import { ChaosProvider } from '../ChaosContext';
-
+import { beforeEach, afterEach, vi } from 'vitest';
 
 describe('MSW API Mocking Test Suite', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
 
   it('MSW_01: Mock Books Endpoint returns the 3 mock books without a real backend', async () => {
     const data = await api.getBooks();
@@ -52,6 +58,7 @@ describe('MSW API Mocking Test Suite', () => {
 
   it('MSW_04: Override Checkout to Always Fail - POST /api/checkout/process returns 500 and Checkout renders error banner', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem('authUser', 'testuser');
     server.use(
       http.post('http://localhost:4000/api/checkout/process', () => {
         return HttpResponse.json(
@@ -63,11 +70,9 @@ describe('MSW API Mocking Test Suite', () => {
 
     render(
       <AuthProvider>
-        <ChaosProvider>
-          <BrowserRouter>
-            <Checkout />
-          </BrowserRouter>
-        </ChaosProvider>
+        <BrowserRouter>
+          <Checkout />
+        </BrowserRouter>
       </AuthProvider>
     );
 

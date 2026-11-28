@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Catalog from './Catalog';
 import { AuthProvider } from '../AuthContext';
 import { api } from '../api';
-import { vi } from 'vitest';
+import { vi, afterEach } from 'vitest';
 
 // Mock the api module
 vi.mock('../api', () => ({
@@ -24,7 +24,12 @@ vi.mock('react-hot-toast', () => ({
 
 describe('Catalog Component Features', () => {
   beforeEach(() => {
+    localStorage.clear();
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
   });
 
   it('renders books from a paginated response', async () => {

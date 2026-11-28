@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Cart from './Cart';
 import { AuthProvider } from '../AuthContext';
 import { api } from '../api';
-import { vi, beforeEach } from 'vitest';
+import { vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('../api', () => ({
   api: {
@@ -18,6 +18,11 @@ describe('Cart Component rendering', () => {
     vi.clearAllMocks();
     localStorage.setItem('authUser', 'testuser');
   });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
   it('renders cart mapped beautifully', async () => {
     vi.mocked(api.getCart).mockResolvedValue([
       { id: '1', title: 'Test Cart Book', price: 9.99 }

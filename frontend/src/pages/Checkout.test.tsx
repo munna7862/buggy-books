@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Checkout from './Checkout';
 import { AuthProvider } from '../AuthContext';
 import { api } from '../api';
-import { vi } from 'vitest';
+import { vi, afterEach } from 'vitest';
 
 vi.mock('../api', () => ({
   api: {
@@ -20,6 +20,10 @@ describe('Checkout Component Stepper Wizard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.setItem('authUser', 'testuser');
+  });
+
+  afterEach(() => {
+    localStorage.clear();
   });
 
   it('renders step 1 by default and validates required fields', async () => {

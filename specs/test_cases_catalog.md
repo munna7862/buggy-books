@@ -38,7 +38,7 @@ These test cases verify user-facing interfaces and behaviors inside a real brows
 | **UI_CART_04** | Cart Item Quantity Adjustment | In `/cart`, adjust item quantities using increment/decrement controls. Assert that item subtotals and grand totals update dynamically without full page reload. | Regression | Playwright UI | `@regression` | **Yes**<br>- File: `Checkout/Test_006_CartQuantityAdjustment.spec.ts`<br>- Test: `UI_CART_04: Cart item addition and removal dynamically recalculates item count and order total @regression` |
 
 ### **Suite: Multi-Step Checkout Wizard**
-*Spec Source: [checkout_wizard_and_validation_tests.md](checkout_wizard_and_validation_tests.md)*
+*Consolidated from legacy spec: `checkout_wizard_and_validation_tests.md`*
 | ID | Title | Description | Priority | Target Coverage | Tags | Covered |
 |:---|:---|:---|:---|:---|:---|:---|
 | **UI_WIZ_01** | Stepper Transition Validation | Complete Step 1 shipping, click Next. Verify `step-indicator-2` is active, shipping inputs are hidden, and payment inputs appear. | Smoke | Playwright UI | `@smoke` `@regression` | **Yes**<br>- File: `Checkout/Test_004_CheckoutWizardValidation.spec.ts`<br>- Test: `UI_WIZ_01: Stepper Transition Validation @smoke @regression` |
@@ -48,7 +48,7 @@ These test cases verify user-facing interfaces and behaviors inside a real brows
 
 
 ### **Suite: Profile Picture Upload**
-*Spec Source: [file_upload_and_validation_tests.md](file_upload_and_validation_tests.md)*
+*Consolidated from legacy spec: `file_upload_and_validation_tests.md`*
 | ID | Title | Description | Priority | Target Coverage | Tags | Covered |
 |:---|:---|:---|:---|:---|:---|:---|
 | **UI_UPL_01** | Valid Profile Picture Upload | Choose a valid PNG/JPEG image under 2MB. Click Upload. Assert that the preview image source points to the new path, and a success message renders. | Smoke | Playwright UI | `@smoke` `@regression` | **Yes**<br>- File: `Profile/Test_005_ProfilePictureUpload.spec.ts`<br>- Test: `UI_UPL_01: Valid Profile Picture Upload @smoke @regression` |
@@ -59,7 +59,7 @@ These test cases verify user-facing interfaces and behaviors inside a real brows
 
 
 ### **Suite: JWT Expiration & Silent Refresh UI**
-*Spec Source: [jwt_expiration_and_refresh_tests.md](jwt_expiration_and_refresh_tests.md)*
+*Consolidated from legacy spec: `jwt_expiration_and_refresh_tests.md`*
 | ID | Title | Description | Priority | Target Coverage | Tags | Covered |
 |:---|:---|:---|:---|:---|:---|:---|
 | **UI_REF_01** | Transparent Client Request Retry | Set access token to expire in 2 seconds. Trigger an action in the UI (e.g. Add to Cart) after 3 seconds. Verify the action completes successfully (API client silently refreshed the token and retried). | Regression | Playwright UI | `@regression` | **Yes**<br>- File: `Refresh/Test_006_JwtRefreshValidation.spec.ts`<br>- Test: `UI_REF_01: Transparent Client Request Retry @regression` |
@@ -67,7 +67,7 @@ These test cases verify user-facing interfaces and behaviors inside a real brows
 
 
 ### **Suite: Accessibility (a11y) Scans**
-*Spec Source: [a11y_violation_injector_tests.md](a11y_violation_injector_tests.md)*
+*Consolidated from legacy spec: `a11y_violation_injector_tests.md`*
 | ID | Title | Description | Priority | Target Coverage | Tags | Covered |
 |:---|:---|:---|:---|:---|:---|:---|
 | **A11Y_01** | Standard Accessibility Compliance | Verify that when `injectA11yViolations` is `false`, the book catalog, login screen, and checkout step forms pass Axe scans with zero violations. | Smoke | Playwright UI | `@smoke` `@regression` `@a11y` | **Yes**<br>- File: `A11y/Test_007_A11yScanValidation.spec.ts`<br>- Test: `A11Y_01: Standard Accessibility Compliance @smoke @regression @a11y` |
@@ -77,7 +77,7 @@ These test cases verify user-facing interfaces and behaviors inside a real brows
 
 
 ### **Suite: Modern UI Styling & Layout**
-*Spec Source: [ui_styling_and_transition_tests.md](ui_styling_and_transition_tests.md)*
+*Consolidated from legacy spec: `ui_styling_and_transition_tests.md`*
 | ID | Title | Description | Priority | Target Coverage | Tags | Covered |
 |:---|:---|:---|:---|:---|:---|:---|
 | **UI_STYLE_01** | Retained Automation Selectors | Search and list books. Assert that all legacy automation classnames and element IDs exist on the new semantic `div` nodes. | Smoke | Playwright UI | `@smoke` `@regression` | **Yes**<br>- File: `Styling/Test_009_UIStyleAndLayoutValidation.spec.ts`<br>- Test: `UI_STYLE_01: Retained Automation Selectors @smoke @regression` |
@@ -86,7 +86,7 @@ These test cases verify user-facing interfaces and behaviors inside a real brows
 | **UI_STYLE_04** | HSL CSS Variable Theme Verification | Emulate light and dark mode preferences. Assert that root variables (like `--bg` and `--card-bg`) resolve to their correct HSL values. | Regression | Playwright UI | `@regression` | **Yes**<br>- File: `Styling/Test_009_UIStyleAndLayoutValidation.spec.ts`<br>- Test: `UI_STYLE_04: HSL CSS Variable Theme Verification @regression` |
 
 ### **Suite: Visual Regression & Layout Chaos**
-*Spec Source: [visual_regression_chaos_tests.md](visual_regression_chaos_tests.md)*
+*Consolidated from legacy spec: `visual_regression_chaos_tests.md`*
 | ID | Title | Description | Priority | Target Coverage | Tags | Covered |
 |:---|:---|:---|:---|:---|:---|:---|
 | **VIS_REG_01** | Baseline Catalog Screenshot | Navigate to `/`. Capture a screenshot when `visualChaos` is `false`. Assert screenshot matches the approved baseline file. | Smoke | Playwright UI | `@smoke` `@regression` | **Yes**<br>- File: `VisualRegression/Test_010_VisualRegressionChaos.spec.ts`<br>- Test: `VIS_REG_01: Baseline Catalog Screenshot @smoke @regression` |
@@ -100,7 +100,7 @@ These test cases verify user-facing interfaces and behaviors inside a real brows
 | **VIS_REG_09** | Reset Restores Visual Baseline | After enabling chaos and capturing diff screenshot, call `POST /api/test/reset`. Re-capture screenshot. Assert it matches original baseline. | E2E | Playwright UI | `@regression` `@chaos` | **Yes**<br>- File: `VisualRegression/Test_010_VisualRegressionChaos.spec.ts`<br>- Test: `VIS_REG_09: Reset Restores Visual Baseline @regression @chaos` |
 
 ### **Suite: WebSockets Event & Resilience**
-*Spec Source: [websocket_event_and_resilience_tests.md](websocket_event_and_resilience_tests.md)*
+*Consolidated from legacy spec: `websocket_event_and_resilience_tests.md`*
 | ID | Title | Description | Priority | Target Coverage | Tags | Covered |
 |:---|:---|:---|:---|:---|:---|:---|
 | **WS_CONN_01** | WebSocket State Indicator | Open page. Assert that `ws-status-dot` is present and contains the class `status-connected` (indicating successful handshakes). | Smoke | Playwright UI | `@smoke` `@regression` | **Yes**<br>- File: `WebSockets/Test_008_WebSocketResilienceValidation.spec.ts`<br>- Test: `WS_CONN_01: WebSocket State Indicator @smoke @regression` |
@@ -150,7 +150,7 @@ These test cases verify the logic, security, and integrity of backend endpoints 
 
 
 ### **Suite: Structured JSON Logging & Correlation**
-*Spec Source: [logging_and_correlation_tests.md](logging_and_correlation_tests.md)*
+*Consolidated from legacy spec: `logging_and_correlation_tests.md`*
 | ID | Title | Description | Priority | Target Coverage | Tags | Covered |
 |:---|:---|:---|:---|:---|:---|:---|
 | **API_LOG_01** | Correlation ID Header Generation | Send any HTTP request. Verify `x-correlation-id` is returned in response headers and is a valid UUIDv4. | Smoke | Playwright API | `@smoke` `@regression` | **Yes**<br>- File: `api/Logging/Test_001_LoggingAndCorrelationApi.spec.ts`<br>- Test: `API_LOG_01: Correlation ID Header Generation @smoke @regression` |
@@ -172,7 +172,7 @@ These test cases verify the logic, security, and integrity of backend endpoints 
 These test cases isolate frontend logic and UI pages by mocking backend API responses. Written inside the frontend directory using **Vitest** + **React Testing Library** + **Mock Service Worker (MSW)**.
 
 ### **Suite: API Mocking via MSW**
-*Spec Source: [dockerization_and_ci_tests.md](dockerization_and_ci_tests.md)*
+*Consolidated from legacy spec: `dockerization_and_ci_tests.md`*
 | ID | Title | Description | Priority | Target Coverage | Tags | Covered |
 |:---|:---|:---|:---|:---|:---|:---|
 | **MSW_01** | Mock Books Endpoint | In a Vitest component test, import `server` from `src/mocks/server.ts`. Assert `GET /api/books` returns the 3 mock books without a real backend. | Smoke | Frontend Component (Vitest) | `@smoke` | **Yes**<br>- File: `frontend/src/__tests__/msw-api-mocking.test.tsx`<br>- Test: `MSW_01: Mock Books Endpoint returns the 3 mock books` |
