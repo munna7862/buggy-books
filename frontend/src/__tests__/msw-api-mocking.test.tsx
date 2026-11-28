@@ -38,9 +38,11 @@ describe('MSW API Mocking Test Suite', () => {
     );
 
     render(
-      <BrowserRouter>
-        <Catalog />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <Catalog />
+        </BrowserRouter>
+      </AuthProvider>
     );
 
     const emptyMsg = await screen.findByText(/no books found/i);

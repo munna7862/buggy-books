@@ -5,13 +5,7 @@ import type { CartItem } from '@buggybooks/types';
 import { useAuth } from '../AuthContext';
 
 export function useCart() {
-  let isAuthenticated = true;
-  try {
-    const auth = useAuth();
-    isAuthenticated = auth.isAuthenticated;
-  } catch {
-    // Default to true when used outside AuthProvider (e.g. in some unit tests)
-  }
+  const { isAuthenticated } = useAuth();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [addingId, setAddingId] = useState<string | null>(null);

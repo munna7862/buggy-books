@@ -1,6 +1,7 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Catalog from './Catalog';
+import { AuthProvider } from '../AuthContext';
 import { api } from '../api';
 import { vi } from 'vitest';
 
@@ -40,9 +41,11 @@ describe('Catalog Component Features', () => {
     vi.mocked(api.getBooks).mockResolvedValue(mockData);
 
     render(
-      <MemoryRouter>
-        <Catalog />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <Catalog />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
     expect(screen.getByText('Book Catalog')).toBeInTheDocument();
@@ -71,9 +74,11 @@ describe('Catalog Component Features', () => {
       .mockResolvedValueOnce(filteredData);
 
     render(
-      <MemoryRouter>
-        <Catalog />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <Catalog />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
     await waitFor(() => expect(screen.getByText('Great Gatsby')).toBeInTheDocument());
@@ -105,9 +110,11 @@ describe('Catalog Component Features', () => {
       .mockResolvedValueOnce(page2Data);
 
     render(
-      <MemoryRouter>
-        <Catalog />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <Catalog />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
     await waitFor(() => expect(screen.getByText('Book 0')).toBeInTheDocument());

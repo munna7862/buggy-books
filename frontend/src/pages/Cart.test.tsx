@@ -1,8 +1,9 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Cart from './Cart';
+import { AuthProvider } from '../AuthContext';
 import { api } from '../api';
-import { vi } from 'vitest';
+import { vi, beforeEach } from 'vitest';
 
 vi.mock('../api', () => ({
   api: {
@@ -13,15 +14,21 @@ vi.mock('../api', () => ({
 }));
 
 describe('Cart Component rendering', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.setItem('authUser', 'testuser');
+  });
   it('renders cart mapped beautifully', async () => {
     vi.mocked(api.getCart).mockResolvedValue([
       { id: '1', title: 'Test Cart Book', price: 9.99 }
     ]);
 
     render(
-      <MemoryRouter>
-        <Cart />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <Cart />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
     await waitFor(() => {
@@ -39,9 +46,11 @@ describe('Cart Component rendering', () => {
     vi.mocked(api.removeFromCart).mockResolvedValue([]);
 
     render(
-      <MemoryRouter>
-        <Cart />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <Cart />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
     await waitFor(() => {
@@ -64,9 +73,11 @@ describe('Cart Component rendering', () => {
     vi.mocked(api.clearCart).mockResolvedValue({ success: true, message: 'Cart cleared' });
 
     render(
-      <MemoryRouter>
-        <Cart />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <Cart />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
     await waitFor(() => {

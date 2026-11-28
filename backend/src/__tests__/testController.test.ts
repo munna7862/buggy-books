@@ -87,5 +87,41 @@ describe('Test Controller Session Isolation & Chaos Sandboxing', () => {
     expect(deleteRes.status).toBe(200);
     expect(deleteRes.body.success).toBe(true);
     expect(deleteRes.body.deleted).toBe(true);
+
+    // Subsequent delete reports deleted: false since session is already gone
+    const secondDelete = await request(app).delete(`/api/test/session/${sessionA}`);
+    expect(secondDelete.status).toBe(200);
+    expect(secondDelete.body.deleted).toBe(false);
+  });
+
+  it('should keep the session active on reset and reset session-scoped book stock without affecting other sessions', async () => {
+    await request(app)
+      .post('/api/test/books/1/stock')
+      .set('x-test-session-id', sessionA)
+      .send({ stock: 0 });
+
+    await request(app)
+      .post('/api/test/books/1/stock')
+      .set('x-test-session-id', sessionB)
+      .send({ stock: 3 });
+
+    const resetRes = await request(app)
+      .post('/api/test/reset')
+      .set('x-test-session-id', sessionA);
+    expect(resetRes.status).toBe(200);
+    expect(resetRes.body.sessionId).toBe(sessionA);
+
+    const bookA = await request(app)
+      .get('/api/books/1')
+      .set('x-test-session-id', sessionA);
+    expect(bookA.body.stock).toBeGreaterThan(0);
+
+    const bookB = await request(app)
+      .get('/api/books/1')
+      .set('x-test-session-id', sessionB);
+    expect(bookB.body.stock).toBe(3);
+
+    const deleteRes = await request(app).delete(`/api/test/session/${sessionA}`);
+    expect(deleteRes.body.deleted).toBe(true);
   });
 });

@@ -39,9 +39,9 @@ export const resetData = (req: Request, res: Response) => {
   const sessionId = getSessionId(req);
 
   if (sessionId) {
-    storage.deleteSession(sessionId);
-    chaosStore.resetConfig(sessionId);
+    // Reset session-scoped stores in place; DELETE /api/test/session/:id handles explicit eviction.
     dataStore.resetData();
+    chaosStore.resetConfig(sessionId);
     authService.resetUsers();
     return res.json({ success: true, message: `Session ${sessionId} test state reset successfully`, sessionId });
   }

@@ -1,6 +1,7 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Checkout from './Checkout';
+import { AuthProvider } from '../AuthContext';
 import { api } from '../api';
 import { vi } from 'vitest';
 
@@ -18,15 +19,18 @@ vi.mock('../components/OrderSummary', () => ({
 describe('Checkout Component Stepper Wizard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.setItem('authUser', 'testuser');
   });
 
   it('renders step 1 by default and validates required fields', async () => {
     vi.mocked(api.getCart).mockResolvedValue([]);
 
     render(
-      <MemoryRouter>
-        <Checkout />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <Checkout />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
     expect(screen.getByText('Checkout')).toBeInTheDocument();
@@ -55,9 +59,11 @@ describe('Checkout Component Stepper Wizard', () => {
     vi.mocked(api.getCart).mockResolvedValue([]);
 
     render(
-      <MemoryRouter>
-        <Checkout />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <Checkout />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
     // 1. Fill step 1 inputs
@@ -113,9 +119,11 @@ describe('Checkout Component Stepper Wizard', () => {
     vi.mocked(api.checkout).mockResolvedValue({ success: true, message: 'Order placed successfully', orderId: 'ORD-12345' });
 
     render(
-      <MemoryRouter>
-        <Checkout />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter>
+          <Checkout />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
     await screen.findByTestId('order-summary-mock');
