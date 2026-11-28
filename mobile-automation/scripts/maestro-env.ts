@@ -1,4 +1,13 @@
-import { API_ROUTES, MOBILE_APP_ID, MOBILE_TEST_IDS, SEEDED_BOOKS, SEEDED_USERS, bookRowTestId } from '@buggybooks/contracts';
+import {
+  API_ROUTES,
+  MOBILE_APP_ID,
+  MOBILE_TEST_IDS,
+  SEEDED_BOOKS,
+  SEEDED_USERS,
+  bookRowTestId,
+  cartItemRemoveTestId,
+  cartItemRowTestId,
+} from '@buggybooks/contracts';
 
 /** Converts camelCase to UPPER_SNAKE_CASE, e.g. bookCount -> BOOK_COUNT. */
 function toEnvKey(...parts: string[]): string {
@@ -27,6 +36,8 @@ export function maestroEnv(backendUrl: string): Record<string, string> {
   for (const { id, title } of SEEDED_BOOKS) {
     env[toEnvKey('book', 'row', id)] = bookRowTestId(id);
     env[toEnvKey('book', 'title', id)] = title;
+    env[toEnvKey('cart', 'item', id)] = cartItemRowTestId(id);
+    env[toEnvKey('cart', 'item', 'remove', id)] = cartItemRemoveTestId(id);
   }
   return env;
 }

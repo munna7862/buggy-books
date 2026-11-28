@@ -42,4 +42,20 @@ describe('apiRequest', () => {
     if (original === undefined) delete process.env.EXPO_PUBLIC_API_URL;
     else process.env.EXPO_PUBLIC_API_URL = original;
   });
+
+  it('passes FormData bodies directly without setting Content-Type: application/json', async () => {
+    const { requests } = installFakeBackend();
+    const formData = new FormData();
+    formData.append('avatar', {
+      uri: 'data:image/png;base64,iVBORw0KGgo=',
+      name: 'avatar.png',
+      type: 'image/png',
+    } as unknown as Blob);
+
+    await apiRequest(API_ROUTES.profileUpload, { body: formData, token: 'access-token' });
+
+    const uploadReq = requests.find((r) => r.path === API_ROUTES.profileUpload.path);
+    expect(uploadReq?.headers['Content-Type']).toBeUndefined();
+    expect(uploadReq?.body).toBe(formData);
+  });
 });

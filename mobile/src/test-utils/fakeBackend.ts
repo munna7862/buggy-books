@@ -22,6 +22,15 @@ export interface FakeBackendOptions {
   validToken?: string;
   /** Makes POST /api/auth/refresh reject every refresh token. */
   refreshRejected?: boolean;
+  initialCart?: FakeBook[];
+  checkoutFails?: boolean;
+  checkoutError?: { status: number; message: string };
+  initialOrders?: unknown[];
+  avatarUrl?: string | null;
+  cartError?: { status: number; message: string } | null;
+  ordersError?: { status: number; message: string } | null;
+  profileError?: { status: number; message: string } | null;
+  uploadError?: { status: number; message: string } | null;
 }
 
 export interface RecordedRequest {
@@ -37,10 +46,35 @@ const DEFAULT_BOOKS: FakeBook[] = [
   { id: '2', title: 'Refactoring', author: 'Martin Fowler', price: 40.5, stock: 0 },
 ];
 
+function isValidAvatarFormData(body: unknown): boolean {
+  if (!body || typeof body !== 'object') return false;
+  const fd = body as {
+    getParts?: () => { fieldName?: string; uri?: string; type?: string }[];
+    get?: (key: string) => unknown;
+  };
+  if (typeof fd.getParts === 'function') {
+    const part = fd.getParts().find((p) => p.fieldName === 'avatar');
+    return Boolean(part && typeof part.uri === 'string' && part.uri.length > 0 && part.type?.startsWith('image/'));
+  }
+  if (typeof fd.get === 'function') {
+    return Boolean(fd.get('avatar'));
+  }
+  return false;
+}
+
 export function installFakeBackend(options: FakeBackendOptions = {}) {
   const books = options.books ?? DEFAULT_BOOKS;
   let validToken = options.validToken ?? 'access-token';
   let refreshCount = 0;
+  let userCart: FakeBook[] = options.initialCart ? [...options.initialCart] : [];
+  let userOrders: unknown[] = options.initialOrders ? [...options.initialOrders] : [];
+  let checkoutFails = options.checkoutFails ?? false;
+  let checkoutError = options.checkoutError ?? null;
+  let cartError = options.cartError ?? null;
+  let ordersError = options.ordersError ?? null;
+  let profileError = options.profileError ?? null;
+  let uploadError = options.uploadError ?? null;
+  let avatarUrl = options.avatarUrl ?? null;
   const registered = new Set<string>();
   const requests: RecordedRequest[] = [];
 
@@ -53,24 +87,35 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
     const query = Object.fromEntries(url.searchParams.entries());
     const method = (init.method ?? 'GET').toUpperCase();
     const headers = (init.headers ?? {}) as Record<string, string>;
-    const body = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
+    let body: unknown;
+    if (typeof init.body === 'string') {
+      try {
+        body = JSON.parse(init.body);
+      } catch {
+        body = init.body;
+      }
+    } else {
+      body = init.body;
+    }
     requests.push({ method, path: pathname, query, headers, body });
 
     const is = (route: { method: string; path: string }) => route.method === method && route.path === pathname;
 
     if (is(API_ROUTES.login)) {
       const user = Object.values(SEEDED_USERS).find(
-        (u) => u.username === body?.username && u.password === body?.password,
+        (u) => u.username === (body as Record<string, unknown>)?.username && u.password === (body as Record<string, unknown>)?.password,
       );
       return user
         ? json(200, { message: 'Login successful', username: user.username, token: validToken, refreshToken: 'refresh-token' })
         : json(401, { error: 'Unauthorized: Invalid credentials' });
     }
     if (is(API_ROUTES.register)) {
-      const taken = registered.has(body?.username) || Object.values(SEEDED_USERS).some((u) => u.username === body?.username);
+      const regBody = (body ?? {}) as Record<string, string>;
+      const username = regBody.username ?? '';
+      const taken = registered.has(username) || Object.values(SEEDED_USERS).some((u) => u.username === username);
       if (taken) return json(409, { error: 'Conflict: Username already exists' });
-      registered.add(body.username);
-      return json(201, { message: 'Registration successful', username: body.username, token: validToken, refreshToken: 'refresh-token' });
+      registered.add(username);
+      return json(201, { message: 'Registration successful', username, token: validToken, refreshToken: 'refresh-token' });
     }
     if (is(API_ROUTES.refresh)) {
       if (options.refreshRejected) return json(403, { error: 'Forbidden: Invalid refresh token' });
@@ -97,10 +142,83 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
       const book = books.find((b) => b.id === pathname.split('/').pop());
       return book ? json(200, book) : json(404, { error: 'Not Found: Book does not exist' });
     }
+    if (is(API_ROUTES.cart)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (cartError) return json(cartError.status, { error: cartError.message });
+      return json(200, userCart);
+    }
+    if (is(API_ROUTES.addToCart)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (cartError) return json(cartError.status, { error: cartError.message });
+      const addBody = body as { bookId?: string };
+      const book = books.find((b) => b.id === addBody?.bookId);
+      if (!book) return json(404, { error: 'Not Found: Book does not exist' });
+      userCart.push(book);
+      return json(200, userCart);
+    }
+    if (method === 'DELETE' && pathname.startsWith(`${API_ROUTES.cart.path}/`)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      const bookId = pathname.split('/').pop();
+      const idx = userCart.findIndex((b) => b.id === bookId);
+      if (idx === -1) return json(404, { error: 'Not Found: Book not in cart' });
+      userCart.splice(idx, 1);
+      return json(200, userCart);
+    }
+    if (is(API_ROUTES.clearCart)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      userCart = [];
+      return json(200, { success: true });
+    }
+    if (is(API_ROUTES.checkout)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (checkoutError) return json(checkoutError.status, { error: checkoutError.message });
+      if (checkoutFails) {
+        return json(500, { error: 'Internal Server Error: Payment Gateway Timeout' });
+      }
+      const checkBody = (body ?? {}) as { firstName?: string; lastName?: string; creditCard?: string };
+      if (!checkBody.firstName?.trim() || !checkBody.lastName?.trim() || (checkBody.creditCard?.length ?? 0) < 16) {
+        return json(400, { error: 'Bad Request: Invalid checkout details' });
+      }
+      if (userCart.length === 0) {
+        return json(400, { error: 'Bad Request: Cart is empty' });
+      }
+      for (const item of userCart) {
+        const book = books.find((b) => b.id === item.id);
+        if (book && book.stock !== undefined && book.stock <= 0) {
+          return json(409, { error: `Conflict: Item "${book.title}" is out of stock` });
+        }
+      }
+      const orderId = `order-${Date.now()}`;
+      const total = userCart.reduce((acc, b) => acc + b.price, 0);
+      // Match real dataStore.addOrder (`push`) order so OrdersScreen sorting is truly exercised.
+      userOrders.push({
+        id: orderId,
+        items: [...userCart],
+        total,
+        customerName: `${checkBody.firstName} ${checkBody.lastName}`,
+        date: new Date().toISOString(),
+      });
+      userCart = [];
+      return json(200, { success: true, message: 'Order processed successfully', orderId });
+    }
+    if (is(API_ROUTES.orders)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (ordersError) return json(ordersError.status, { error: ordersError.message });
+      return json(200, userOrders);
+    }
+    if (is(API_ROUTES.profileUpload)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (uploadError) return json(uploadError.status, { error: uploadError.message });
+      if (!isValidAvatarFormData(body)) {
+        return json(400, { error: 'Bad Request: No file uploaded' });
+      }
+      avatarUrl = '/uploads/testuser-avatar.png';
+      return json(200, { success: true, message: 'Avatar uploaded successfully', avatarUrl });
+    }
     if (is(API_ROUTES.profile)) {
-      return headers.Authorization === `Bearer ${validToken}`
-        ? json(200, { username: SEEDED_USERS.testuser.username })
-        : json(403, { error: 'Forbidden: Invalid token' });
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (profileError) return json(profileError.status, { error: profileError.message });
+      return json(200, { username: SEEDED_USERS.testuser.username, fullName: 'Test User', avatarUrl });
     }
     return json(404, { error: `Not Found: ${method} ${pathname}` });
   });
@@ -109,6 +227,26 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
   return {
     fetchMock,
     requests,
+    setCheckoutFails: (fails: boolean) => {
+      checkoutFails = fails;
+    },
+    setCheckoutError: (err: { status: number; message: string } | null) => {
+      checkoutError = err;
+    },
+    setCartError: (err: { status: number; message: string } | null) => {
+      cartError = err;
+    },
+    setOrdersError: (err: { status: number; message: string } | null) => {
+      ordersError = err;
+    },
+    setProfileError: (err: { status: number; message: string } | null) => {
+      profileError = err;
+    },
+    setUploadError: (err: { status: number; message: string } | null) => {
+      uploadError = err;
+    },
+    getUserCart: () => userCart,
+    getUserOrders: () => userOrders,
     /** Makes the access token the app holds invalid, as if it had expired. */
     expireAccessToken: () => {
       validToken = 'token-the-app-does-not-have';
