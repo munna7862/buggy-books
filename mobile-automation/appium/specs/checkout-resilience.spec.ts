@@ -58,8 +58,8 @@ describe('Appium Proving Ground - Checkout Chaos Resilience', () => {
     await checkoutScreen.submitOrder();
     await checkoutScreen.waitForRetryBanner();
 
-    // Clear chaos and retry cleanly using preserved form state
-    await api.resetBackend();
+    // Clear failure chaos via config update (without resetting backend cart state) and retry
+    await api.setChaosConfig({ checkoutFailureRate: 0 });
     await checkoutScreen.tapRetryPayment();
 
     const orderId = await checkoutScreen.waitForConfirmation();
