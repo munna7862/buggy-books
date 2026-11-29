@@ -548,3 +548,16 @@ These cases cover the shared contracts package (`@buggybooks/contracts`), the An
 | **MOB_M2_04** | Simulated Offline & Recovery | Enabling `mobileSimulatedOffline` displays `app-offline-banner`, blocks app API calls with network errors, and recovers upon resetting config and tapping Retry. | Critical | API Client & Offline Banner | `@mobile` `@chaos` `@resilience` | **Yes**<br>- Tests: `mobile/src/__tests__/ChaosFlow.test.tsx`, `mobile-automation/maestro/flows/chaos_simulated_offline.yaml` |
 | **MOB_M2_05** | Landscape Orientation & Layout Shift | Enabling `mobileLandscapeShift` switches catalog to compressed 2-column grid and shifts Book Detail action buttons down during landscape orientation. | Medium | Catalog & Book Detail | `@mobile` `@chaos` | **Yes**<br>- Tests: `mobile/src/__tests__/ChaosFlow.test.tsx`, `mobile-automation/maestro/flows/chaos_landscape_shift.yaml` |
 | **MOB_M2_06** | QA-Variant-Only Chaos Screen & Backend Contract | QA Chaos screen (`nav-tab-chaos`) renders only when `APP_VARIANT=qa` / `EXPO_PUBLIC_APP_VARIANT=qa`, applies all 5 `mobile*` flags via `POST /api/test/config`, and resets cleanly via `POST /api/test/reset`. | High | Backend & QA Chaos Screen | `@mobile` `@api` `@chaos` | **Yes**<br>- Tests: `mobile/src/__tests__/ChaosFlow.test.tsx`, `backend/src/__tests__/testController.test.ts` |
+
+---
+
+## 24. Mobile Appium Proving Ground (Sprint M3.1)
+
+### **Suite: Appium + WebdriverIO Android E2E (Screen Objects & Allure)**
+
+| Test ID | Title | Description | Priority | Module | Tags | Automated |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **MOB_M3_01** | Core Auth, Catalog Search & Cart (Appium) | Uses `LoginScreen`, `CatalogScreen`, `BookDetailScreen`, `CartScreen`, and `NavigationBar` extending `BaseMobileScreen` with `MOBILE_TEST_IDS` to sign in, search seeded books, add to cart, and verify cart badge + formatted cart total. | Critical | Appium Screen Objects | `@mobile` `@appium` `@smoke` | **Yes**<br>- Spec: `mobile-automation/appium/specs/smoke-auth-catalog.spec.ts` |
+| **MOB_M3_02** | Flaky Checkout Chaos Recovery (Appium) | Injects `checkoutFailureRate: 1` via `MobileApiUtil`, submits checkout form via `CheckoutScreen`, verifies retry banner appears cleanly, resets backend, taps retry payment, and confirms order history in `OrdersScreen`. | Critical | Appium Checkout Resilience | `@mobile` `@appium` `@checkout` `@chaos` | **Yes**<br>- Spec: `mobile-automation/appium/specs/checkout-resilience.spec.ts` |
+| **MOB_M3_03** | Obfuscated TestID Fallback (Appium) | Enables `mobileObfuscatedIds`, verifies baseline `resourceId` locators are absent, and completes catalog search and add-to-cart transparently via `BaseMobileScreen.resolveWithFallback` `accessibilityLabel` strategy. | High | Appium Chaos Resilience | `@mobile` `@appium` `@chaos` | **Yes**<br>- Spec: `mobile-automation/appium/specs/mobile-chaos-proving.spec.ts` |
+| **MOB_M3_04** | Simulated Offline Banner & Recovery (Appium) | Enables `mobileSimulatedOffline` and relaunches session; verifies global `app-offline-banner` and catalog error appear, resets backend via `MobileApiUtil`, taps offline retry and catalog retry, and verifies catalog loads. | Critical | Appium Chaos Resilience | `@mobile` `@appium` `@chaos` `@resilience` | **Yes**<br>- Spec: `mobile-automation/appium/specs/mobile-chaos-proving.spec.ts` |

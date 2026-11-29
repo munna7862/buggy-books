@@ -238,3 +238,90 @@ jobs:
             backend.log
           if-no-files-found: warn
           retention-days: 14
+
+  appium-e2e:
+    name: Appium on Android Emulator
+    needs: build-apk
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'run-mobile-e2e')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+
+      - name: Set up Java 17
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Monorepo Dependencies
+        run: npm ci
+
+      - name: Install Appium UiAutomator2 Driver
+        run: npx --workspace=mobile-automation appium driver install uiautomator2
+
+      - name: Download APK
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: buggybooks-android-apk
+          path: apk
+
+      - name: Build & start backend
+        run: |
+          npm run build --workspace=buggy-books-backend
+          cd backend
+          nohup node dist/server.js > ../backend.log 2>&1 &
+          npx wait-on -t 60000 http://127.0.0.1:4000/api/health || (cat ../backend.log && exit 1)
+        env:
+          PORT: 4000
+          NODE_ENV: production
+          JWT_SECRET: ci-test-secret-do-not-use-in-production
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Appium WDIO suite
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            adb reverse tcp:4000 tcp:4000
+            adb install -r apk/app-release.apk
+            mkdir -p mobile-automation/appium/reports
+            APPIUM_APP_PATH="$PWD/apk/app-release.apk" npm run test:appium --workspace=mobile-automation || { adb logcat -d > mobile-automation/appium/reports/logcat.txt; adb exec-out screencap -p > mobile-automation/appium/reports/final-screen.png; exit 1; }
+
+      - name: Generate Appium Allure Report
+        if: always()
+        run: npm run generate-allure:appium --workspace=mobile-automation || true
+
+      - name: Upload Appium Allure reports & logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        with:
+          name: appium-reports
+          path: |
+            mobile-automation/appium/reports/
+            backend.log
+          if-no-files-found: warn
+          retention-days: 14
