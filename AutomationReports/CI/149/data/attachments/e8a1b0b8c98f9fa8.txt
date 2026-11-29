@@ -1,0 +1,5 @@
+[2026-11-29 23:22:06] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1795956726263-ac5b4a7f
+[2026-11-29 23:22:07] INFO: Verifying .layout-wrapper-xyz987 is display:grid with >= 2 columns at desktop (display=grid, cols=3) - Condition met (true)
+[2026-11-29 23:22:07] INFO: Verifying .layout-wrapper-xyz987 is display:grid with >= 1 column at tablet (display=grid, cols=2) - Condition met (true)
+[2026-11-29 23:22:07] INFO: Verifying .layout-wrapper-xyz987 collapses to 1 column at mobile (display=grid, cols=1) - Condition met (true)
+[2026-11-29 23:22:07] INFO: Cleaned up ephemeral test session: pw-w1-0-1795956726263-ac5b4a7f

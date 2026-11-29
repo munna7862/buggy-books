@@ -1,0 +1,12 @@
+[2026-11-29 23:22:09] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1795956729260-f5a955f2
+[2026-11-29 23:22:09] INFO: Clicking on Sign Up link
+[2026-11-29 23:22:09] INFO: Entering full name: autoTestUser5418U
+[2026-11-29 23:22:09] INFO: Entering username: autoTestUserkT2AF
+[2026-11-29 23:22:10] INFO: Entering password: AutoTest@123
+[2026-11-29 23:22:10] INFO: Entering confirming password: AutoTest@123
+[2026-11-29 23:22:10] INFO: Clicking on Create Account button
+[2026-11-29 23:22:10] INFO: Verifying landing on Checkout Page
+[2026-11-29 23:22:10] INFO: Checking if Checkout label is visible
+[2026-11-29 23:22:11] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2026-11-29 23:22:11] INFO: Verifying if user registered successfully - Matched: [true]
+[2026-11-29 23:22:11] INFO: Cleaned up ephemeral test session: pw-w1-0-1795956729260-f5a955f2

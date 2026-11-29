@@ -1,0 +1,23 @@
+[2026-11-29 23:22:09] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1795956729263-14221283
+[2026-11-29 23:22:09] INFO: Clicking on Sign Up link
+[2026-11-29 23:22:09] INFO: Entering full name: autoTestUsereP3Xw
+[2026-11-29 23:22:09] INFO: Entering username: autoTestUserpN5H0
+[2026-11-29 23:22:10] INFO: Entering password: AutoTest@123
+[2026-11-29 23:22:10] INFO: Entering confirming password: AutoTest@123
+[2026-11-29 23:22:10] INFO: Clicking on Create Account button
+[2026-11-29 23:22:10] INFO: Verifying landing on Checkout Page
+[2026-11-29 23:22:10] INFO: Checking if Checkout label is visible
+[2026-11-29 23:22:11] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2026-11-29 23:22:11] INFO: Clicking on Logout button
+[2026-11-29 23:22:11] INFO: Clicking on Login link
+[2026-11-29 23:22:11] INFO: Entering username: autoTestUserpN5H0
+[2026-11-29 23:22:11] INFO: Entering password: AutoTest@123
+[2026-11-29 23:22:11] INFO: Clicking on Sign In button
+[2026-11-29 23:22:12] INFO: Verifying landing on Checkout Page
+[2026-11-29 23:22:12] INFO: Checking if Checkout label is visible
+[2026-11-29 23:22:12] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2026-11-29 23:22:12] INFO: Verifying if user logged in successfully - Matched: [true]
+[2026-11-29 23:22:12] INFO: Clicking on Logout button
+[2026-11-29 23:22:13] INFO: Checking if Login link is visible on Catalog page - Element is visible
+[2026-11-29 23:22:13] INFO: Verifying if user logged out successfully - Matched: [true]
+[2026-11-29 23:22:13] INFO: Cleaned up ephemeral test session: pw-w4-3-1795956729263-14221283

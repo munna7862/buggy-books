@@ -1,0 +1,1 @@
+[2026-11-29 23:21:05] INFO: Verifying GET /api/orders returns 200 OK and non-empty array of placed orders
