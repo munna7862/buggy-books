@@ -185,4 +185,48 @@ describe('Test Controller Session Isolation & Chaos Sandboxing', () => {
     expect(reLoginA.status).toBe(200);
     expect(loginA.status).toBe(200);
   });
+
+  it('should persist, expose, and reset mobile chaos configuration flags', async () => {
+    const updateRes = await request(app)
+      .post('/api/test/config')
+      .set('x-test-session-id', sessionA)
+      .send({
+        mobileObfuscatedIds: true,
+        mobileKeyboardOcclusion: true,
+        mobileAddToCartDelayMs: 2500,
+        mobileSimulatedOffline: true,
+        mobileLandscapeShift: true
+      });
+
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.config).toMatchObject({
+      mobileObfuscatedIds: true,
+      mobileKeyboardOcclusion: true,
+      mobileAddToCartDelayMs: 2500,
+      mobileSimulatedOffline: true,
+      mobileLandscapeShift: true
+    });
+
+    const getRes = await request(app)
+      .get('/api/test/config')
+      .set('x-test-session-id', sessionA);
+    expect(getRes.status).toBe(200);
+    expect(getRes.body.mobileAddToCartDelayMs).toBe(2500);
+    expect(getRes.body.mobileObfuscatedIds).toBe(true);
+
+    await request(app)
+      .post('/api/test/reset')
+      .set('x-test-session-id', sessionA);
+
+    const resetGet = await request(app)
+      .get('/api/test/config')
+      .set('x-test-session-id', sessionA);
+    expect(resetGet.body).toMatchObject({
+      mobileObfuscatedIds: false,
+      mobileKeyboardOcclusion: false,
+      mobileAddToCartDelayMs: 0,
+      mobileSimulatedOffline: false,
+      mobileLandscapeShift: false
+    });
+  });
 });

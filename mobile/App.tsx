@@ -5,9 +5,11 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { MOBILE_TEST_IDS } from '@buggybooks/contracts';
 import { AuthProvider, useAuth } from './src/auth/AuthContext';
 import { CartProvider, useCart } from './src/cart/CartContext';
+import { ChaosProvider, useChaos } from './src/chaos/ChaosContext';
 import { BookDetailScreen } from './src/screens/BookDetailScreen';
 import { CartScreen } from './src/screens/CartScreen';
 import { CatalogScreen } from './src/screens/CatalogScreen';
+import { ChaosScreen } from './src/screens/ChaosScreen';
 import { CheckoutScreen } from './src/screens/CheckoutScreen';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
@@ -15,7 +17,27 @@ import { ProfileScreen } from './src/screens/ProfileScreen';
 import { RegisterScreen } from './src/screens/RegisterScreen';
 import { colors } from './src/theme';
 
-type Tab = 'catalog' | 'cart' | 'orders' | 'profile';
+type Tab = 'catalog' | 'cart' | 'orders' | 'profile' | 'chaos';
+
+function OfflineBanner() {
+  const { config, refreshChaosConfig } = useChaos();
+  if (!config.mobileSimulatedOffline) return null;
+
+  return (
+    <View testID={MOBILE_TEST_IDS.app.offlineBanner} style={styles.offlineBanner} accessibilityRole="alert">
+      <Text style={styles.offlineText}>Offline Mode: No network connection</Text>
+      <Pressable
+        testID={MOBILE_TEST_IDS.app.offlineRetry}
+        accessibilityRole="button"
+        accessibilityLabel="Retry network connection"
+        onPress={() => void refreshChaosConfig()}
+        style={({ pressed }) => [styles.offlineRetryButton, pressed && styles.pressed]}
+      >
+        <Text style={styles.offlineRetryText}>Retry</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 function SignedOutRoot() {
   const [registering, setRegistering] = useState(false);
@@ -28,6 +50,7 @@ function SignedInRoot() {
   const [bookId, setBookId] = useState<string | null>(null);
   const [checkingOut, setCheckingOut] = useState(false);
   const { itemCount } = useCart();
+  const { isQa } = useChaos();
 
   const closeBook = useCallback(() => setBookId(null), []);
   const closeCheckout = useCallback(() => setCheckingOut(false), []);
@@ -53,6 +76,8 @@ function SignedInRoot() {
           {currentTab === 'orders' ? <OrdersScreen /> : null}
 
           {currentTab === 'profile' ? <ProfileScreen /> : null}
+
+          {isQa && currentTab === 'chaos' ? <ChaosScreen /> : null}
         </View>
 
         <View style={styles.tabBar}>
@@ -106,6 +131,19 @@ function SignedInRoot() {
           >
             <Text style={[styles.tabLabel, currentTab === 'profile' && styles.tabLabelActive]}>Profile</Text>
           </Pressable>
+
+          {isQa ? (
+            <Pressable
+              testID={nav.chaosTab}
+              accessibilityRole="tab"
+              accessibilityLabel="QA Chaos"
+              accessibilityState={{ selected: currentTab === 'chaos' }}
+              onPress={() => setCurrentTab('chaos')}
+              style={styles.tabButton}
+            >
+              <Text style={[styles.tabLabel, currentTab === 'chaos' && styles.tabLabelActive]}>Chaos</Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
 
@@ -129,12 +167,17 @@ function Root() {
       </View>
     );
   }
-  return state.status === 'signedIn' ? (
-    <CartProvider key={state.username}>
-      <SignedInRoot />
-    </CartProvider>
-  ) : (
-    <SignedOutRoot />
+  return (
+    <View style={styles.fill}>
+      <OfflineBanner />
+      {state.status === 'signedIn' ? (
+        <CartProvider key={state.username}>
+          <SignedInRoot />
+        </CartProvider>
+      ) : (
+        <SignedOutRoot />
+      )}
+    </View>
   );
 }
 
@@ -143,9 +186,11 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={styles.fillBackground}>
         <StatusBar style="light" />
-        <AuthProvider>
-          <Root />
-        </AuthProvider>
+        <ChaosProvider>
+          <AuthProvider>
+            <Root />
+          </AuthProvider>
+        </ChaosProvider>
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -157,6 +202,23 @@ const styles = StyleSheet.create({
   fillBackground: { flex: 1, backgroundColor: colors.background },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   contentArea: { flex: 1 },
+  offlineBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.danger,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  offlineText: { color: '#ffffff', fontSize: 13, fontWeight: '700', flex: 1, marginRight: 8 },
+  offlineRetryButton: {
+    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 4,
+  },
+  offlineRetryText: { color: '#ffffff', fontSize: 13, fontWeight: '700' },
+  pressed: { opacity: 0.6 },
   tabBar: {
     flexDirection: 'row',
     borderTopWidth: 1,

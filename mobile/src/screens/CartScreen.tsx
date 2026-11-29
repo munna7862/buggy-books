@@ -1,12 +1,14 @@
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MOBILE_TEST_IDS, cartItemRemoveTestId, cartItemRowTestId } from '@buggybooks/contracts';
 import { type CartItemSummary, useCart } from '../cart/CartContext';
+import { useChaos } from '../chaos/ChaosContext';
 import { colors } from '../theme';
 
 const ids = MOBILE_TEST_IDS.cart;
 
 export function CartScreen({ onProceedToCheckout }: { onProceedToCheckout: () => void }) {
   const { cartSummary, itemCount, total, loading, error, removeFromCart, clearCart, refreshCart } = useCart();
+  const { tid } = useChaos();
 
   function renderItem({ item }: { item: CartItemSummary }) {
     const subtotal = item.book.price * item.quantity;
@@ -83,7 +85,7 @@ export function CartScreen({ onProceedToCheckout }: { onProceedToCheckout: () =>
 
             <View style={styles.actionRow}>
               <Pressable
-                testID={ids.clear}
+                testID={tid(ids.clear)}
                 accessibilityRole="button"
                 accessibilityLabel="Clear cart"
                 onPress={() => void clearCart()}
@@ -93,7 +95,7 @@ export function CartScreen({ onProceedToCheckout }: { onProceedToCheckout: () =>
               </Pressable>
 
               <Pressable
-                testID={ids.checkout}
+                testID={tid(ids.checkout)}
                 accessibilityRole="button"
                 accessibilityLabel="Proceed to checkout"
                 onPress={onProceedToCheckout}

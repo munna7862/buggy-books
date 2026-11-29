@@ -4,6 +4,7 @@ import { API_ROUTES, MOBILE_TEST_IDS, bookRowTestId } from '@buggybooks/contract
 import type { Book, PaginatedBooks } from '@buggybooks/types';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { useChaos } from '../chaos/ChaosContext';
 import { colors } from '../theme';
 
 const ids = MOBILE_TEST_IDS.catalog;
@@ -28,6 +29,7 @@ function countLabel(total: number): string {
 
 export function CatalogScreen({ onOpenBook }: { onOpenBook: (bookId: string) => void }) {
   const { state, logout } = useAuth();
+  const { config, tid } = useChaos();
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<PaginatedBooks | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +80,7 @@ export function CatalogScreen({ onOpenBook }: { onOpenBook: (bookId: string) => 
 
   const username = state.status === 'signedIn' ? state.username : '';
   const hasMore = result !== null && result.page < result.totalPages;
+  const isShifted = config.mobileLandscapeShift;
 
   function renderBook({ item }: { item: Book }) {
     return (
@@ -86,7 +89,7 @@ export function CatalogScreen({ onOpenBook }: { onOpenBook: (bookId: string) => 
         accessibilityRole="button"
         accessibilityLabel={`${item.title} by ${item.author}`}
         onPress={() => onOpenBook(item.id)}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.row, isShifted && styles.rowShifted, pressed && styles.pressed]}
       >
         <View style={styles.rowText}>
           <Text style={styles.rowTitle}>{item.title}</Text>
@@ -99,7 +102,7 @@ export function CatalogScreen({ onOpenBook }: { onOpenBook: (bookId: string) => 
 
   return (
     <View style={styles.container} testID={ids.screen}>
-      <View style={styles.header}>
+      <View style={[styles.header, isShifted && styles.headerShifted]}>
         <Text testID={ids.welcome} style={styles.title} accessibilityRole="header">
           Signed in as {username}
         </Text>
@@ -115,7 +118,7 @@ export function CatalogScreen({ onOpenBook }: { onOpenBook: (bookId: string) => 
       </View>
 
       <TextInput
-        testID={ids.search}
+        testID={tid(ids.search)}
         accessibilityLabel="Search books"
         placeholder="Search by title, author or genre"
         placeholderTextColor={colors.muted}
@@ -150,6 +153,8 @@ export function CatalogScreen({ onOpenBook }: { onOpenBook: (bookId: string) => 
 
       {result ? (
         <FlatList
+          key={isShifted ? 'grid' : 'list'}
+          numColumns={isShifted ? 2 : 1}
           testID={ids.list}
           style={styles.list}
           data={result.books}
@@ -170,7 +175,7 @@ export function CatalogScreen({ onOpenBook }: { onOpenBook: (bookId: string) => 
               ) : null}
               {hasMore ? (
                 <Pressable
-                  testID={ids.loadMore}
+                  testID={tid(ids.loadMore)}
                   accessibilityRole="button"
                   accessibilityLabel="Load more books"
                   accessibilityState={{ busy: loadingMore }}
@@ -213,6 +218,19 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomColor: colors.border,
     borderBottomWidth: 1,
+  },
+  rowShifted: {
+    flex: 1,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    paddingHorizontal: 8,
+    margin: 4,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 6,
+  },
+  headerShifted: {
+    marginBottom: 4,
   },
   rowText: { flex: 1 },
   rowTitle: { fontSize: 16, fontWeight: '600', color: colors.text, marginBottom: 2 },

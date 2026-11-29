@@ -1,0 +1,37 @@
+# MOB_M2_01: With mobileObfuscatedIds enabled, baseline action IDs are hidden and automation falls back to accessibility labels.
+appId: ${APP_ID}
+name: Chaos - obfuscated testIDs fallback to accessibility labels
+tags:
+  - chaos
+  - catalog
+---
+- runScript: ../scripts/reset_backend.js
+- runScript: ../scripts/set_chaos_obfuscated_ids.js
+- runFlow: ../subflows/sign_in_testuser.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_1}
+    timeout: 20000
+- assertNotVisible:
+    id: ${CATALOG_SEARCH}
+- tapOn: "Search books"
+- inputText: "1984"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_3}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_ROW_3}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_TITLE}
+    timeout: 20000
+- assertNotVisible:
+    id: ${BOOK_DETAIL_ADD_TO_CART}
+- tapOn: "Add to cart"
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_ADDED_FEEDBACK}
+    timeout: 10000
+- runScript: ../scripts/reset_backend.js

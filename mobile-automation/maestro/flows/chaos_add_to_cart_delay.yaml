@@ -1,0 +1,38 @@
+# MOB_M2_03: With mobileAddToCartDelayMs set to 2500ms, feedback does not show immediately and requires dynamic waiting.
+appId: ${APP_ID}
+name: Chaos - delayed add to cart resolved via dynamic wait
+tags:
+  - chaos
+  - cart
+---
+- runScript: ../scripts/reset_backend.js
+- runScript: ../scripts/set_chaos_add_to_cart_delay.js
+- runFlow: ../subflows/sign_in_testuser.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_1}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_ROW_1}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_ADD_TO_CART}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_DETAIL_ADD_TO_CART}
+- assertNotVisible:
+    id: ${BOOK_DETAIL_ADDED_FEEDBACK}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_ADDED_FEEDBACK}
+    timeout: 15000
+- tapOn:
+    id: ${BOOK_DETAIL_BACK}
+- extendedWaitUntil:
+    visible:
+      id: ${NAV_CART_BADGE}
+    timeout: 10000
+- assertVisible:
+    id: ${NAV_CART_BADGE}
+    text: "1"
+- runScript: ../scripts/reset_backend.js

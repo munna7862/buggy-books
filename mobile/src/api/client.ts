@@ -1,6 +1,19 @@
-import { type ApiRoute, buildPath } from '@buggybooks/contracts';
+import { type ApiRoute, API_ROUTES, buildPath } from '@buggybooks/contracts';
 
 const DEFAULT_ANDROID_EMULATOR_URL = 'http://10.0.2.2:4000';
+
+let simulatedOffline = false;
+
+/** Enables or disables client-side simulated offline mode (used by ChaosContext). */
+export function setSimulatedOffline(offline: boolean): void {
+  simulatedOffline = offline;
+}
+
+const OFFLINE_EXEMPT_PATHS = new Set<string>([
+  API_ROUTES.testConfig.path,
+  API_ROUTES.updateTestConfig.path,
+  API_ROUTES.testReset.path,
+]);
 
 /** Base URL of the backend. Inlined at bundle time by Expo from EXPO_PUBLIC_API_URL. */
 export function getBaseUrl(): string {
@@ -36,6 +49,9 @@ interface ErrorBody {
  * always come from the shared contract, never from a string in the app.
  */
 export async function apiRequest<T>(route: ApiRoute, options: RequestOptions = {}): Promise<T> {
+  if (simulatedOffline && !OFFLINE_EXEMPT_PATHS.has(route.path)) {
+    throw new ApiError('Simulated offline mode: Cannot reach the BuggyBooks server', 0);
+  }
   const { params, query, body, token, timeoutMs = 10000 } = options;
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
   const headers: Record<string, string> = { Accept: 'application/json' };

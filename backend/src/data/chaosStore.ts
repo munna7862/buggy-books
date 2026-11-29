@@ -12,7 +12,12 @@ class ChaosStore {
     uploadFailureRate: 0.0,
     injectA11yViolations: false,
     visualChaos: false,
-    inventoryLockingRate: 0.0
+    inventoryLockingRate: 0.0,
+    mobileObfuscatedIds: false,
+    mobileKeyboardOcclusion: false,
+    mobileAddToCartDelayMs: 0,
+    mobileSimulatedOffline: false,
+    mobileLandscapeShift: false
   };
 
   public getConfig(sessionId?: string): ChaosConfig {

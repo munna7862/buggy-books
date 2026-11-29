@@ -1,4 +1,5 @@
 import { API_ROUTES, SEEDED_USERS } from '@buggybooks/contracts';
+import type { ChaosConfig } from '@buggybooks/types';
 
 /**
  * A fake of the backend at the network boundary (global fetch). It only answers
@@ -31,6 +32,7 @@ export interface FakeBackendOptions {
   ordersError?: { status: number; message: string } | null;
   profileError?: { status: number; message: string } | null;
   uploadError?: { status: number; message: string } | null;
+  initialChaos?: Partial<ChaosConfig>;
 }
 
 export interface RecordedRequest {
@@ -40,6 +42,22 @@ export interface RecordedRequest {
   headers: Record<string, string>;
   body: unknown;
 }
+
+const DEFAULT_CHAOS: ChaosConfig = {
+  checkoutFailureRate: 0,
+  inventoryDelayMs: 0,
+  jwtExpirySeconds: 900,
+  websocketDropRate: 0,
+  uploadFailureRate: 0,
+  injectA11yViolations: false,
+  visualChaos: false,
+  inventoryLockingRate: 0,
+  mobileObfuscatedIds: false,
+  mobileKeyboardOcclusion: false,
+  mobileAddToCartDelayMs: 0,
+  mobileSimulatedOffline: false,
+  mobileLandscapeShift: false,
+};
 
 const DEFAULT_BOOKS: FakeBook[] = [
   { id: '1', title: 'Clean Code', author: 'Robert Martin', price: 30, description: 'On craftsmanship.', stock: 4 },
@@ -75,6 +93,7 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
   let profileError = options.profileError ?? null;
   let uploadError = options.uploadError ?? null;
   let avatarUrl = options.avatarUrl ?? null;
+  let chaosConfig: ChaosConfig = { ...DEFAULT_CHAOS, ...options.initialChaos };
   const registered = new Set<string>();
   const requests: RecordedRequest[] = [];
 
@@ -220,6 +239,19 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
       if (profileError) return json(profileError.status, { error: profileError.message });
       return json(200, { username: SEEDED_USERS.testuser.username, fullName: 'Test User', avatarUrl });
     }
+    if (is(API_ROUTES.testConfig)) {
+      return json(200, chaosConfig);
+    }
+    if (is(API_ROUTES.updateTestConfig)) {
+      chaosConfig = { ...chaosConfig, ...(body as Partial<ChaosConfig>) };
+      return json(200, { success: true, config: chaosConfig });
+    }
+    if (is(API_ROUTES.testReset)) {
+      chaosConfig = { ...DEFAULT_CHAOS };
+      userCart = [];
+      userOrders = [];
+      return json(200, { success: true, message: 'Test state reset successfully' });
+    }
     return json(404, { error: `Not Found: ${method} ${pathname}` });
   });
 
@@ -245,6 +277,10 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
     setUploadError: (err: { status: number; message: string } | null) => {
       uploadError = err;
     },
+    setChaosConfig: (patch: Partial<ChaosConfig>) => {
+      chaosConfig = { ...chaosConfig, ...patch };
+    },
+    getChaosConfig: () => chaosConfig,
     getUserCart: () => userCart,
     getUserOrders: () => userOrders,
     /** Makes the access token the app holds invalid, as if it had expired. */
