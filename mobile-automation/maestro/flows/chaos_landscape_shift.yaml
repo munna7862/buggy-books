@@ -1,0 +1,34 @@
+# MOB_M2_05: With mobileLandscapeShift + LANDSCAPE_LEFT orientation, scrolling locates actions and orientation restores cleanly.
+appId: ${APP_ID}
+name: Chaos - landscape orientation and layout shift resilience
+tags:
+  - chaos
+---
+- runScript: ../scripts/reset_backend.js
+- runScript: ../scripts/set_chaos_landscape_shift.js
+- runFlow: ../subflows/sign_in_testuser.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_1}
+    timeout: 20000
+- setOrientation: LANDSCAPE_LEFT
+- scrollUntilVisible:
+    element:
+      id: ${BOOK_ROW_1}
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: ${BOOK_ROW_1}
+- scrollUntilVisible:
+    element:
+      id: ${BOOK_DETAIL_ADD_TO_CART}
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: ${BOOK_DETAIL_ADD_TO_CART}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_ADDED_FEEDBACK}
+    timeout: 10000
+- setOrientation: PORTRAIT
+- runScript: ../scripts/reset_backend.js

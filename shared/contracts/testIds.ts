@@ -13,12 +13,15 @@ export const MOBILE_APP_ID = 'com.buggybooks.app';
 export const MOBILE_TEST_IDS = {
   app: {
     loading: 'app-loading',
+    offlineBanner: 'app-offline-banner',
+    offlineRetry: 'app-offline-retry',
   },
   nav: {
     catalogTab: 'nav-tab-catalog',
     cartTab: 'nav-tab-cart',
     ordersTab: 'nav-tab-orders',
     profileTab: 'nav-tab-profile',
+    chaosTab: 'nav-tab-chaos',
     cartBadge: 'nav-cart-badge',
   },
   login: {
@@ -108,7 +111,37 @@ export const MOBILE_TEST_IDS = {
     uploadSuccess: 'profile-upload-success',
     logout: 'profile-logout',
   },
+  chaos: {
+    screen: 'chaos-screen',
+    obfuscatedIdsToggle: 'chaos-obfuscated-ids-toggle',
+    keyboardOcclusionToggle: 'chaos-keyboard-occlusion-toggle',
+    addToCartDelayInput: 'chaos-add-to-cart-delay-input',
+    simulatedOfflineToggle: 'chaos-simulated-offline-toggle',
+    landscapeShiftToggle: 'chaos-landscape-shift-toggle',
+    apply: 'chaos-apply',
+    reset: 'chaos-reset',
+    status: 'chaos-status',
+    error: 'chaos-error',
+  },
 } as const;
+
+export const OBFUSCATED_TEST_IDS: Record<string, string> = {
+  [MOBILE_TEST_IDS.catalog.search]: 'x_q9_srch_box',
+  [MOBILE_TEST_IDS.catalog.loadMore]: 'btn_pg_nxt_4k',
+  [MOBILE_TEST_IDS.bookDetail.addToCart]: 'btn_a2c_7x9z',
+  [MOBILE_TEST_IDS.cart.checkout]: 'btn_chk_3z8m',
+  [MOBILE_TEST_IDS.cart.clear]: 'btn_clr_2w5p',
+  [MOBILE_TEST_IDS.checkout.firstName]: 'fld_fn_1a9q',
+  [MOBILE_TEST_IDS.checkout.lastName]: 'fld_ln_4b7w',
+  [MOBILE_TEST_IDS.checkout.creditCard]: 'fld_cc_8c2e',
+  [MOBILE_TEST_IDS.checkout.submit]: 'btn_ord_9v1n',
+};
+
+/** Returns an obfuscated testID when mobileObfuscatedIds chaos is active. */
+export function resolveMobileTestId(cleanId: string, obfuscated: boolean): string {
+  if (!obfuscated) return cleanId;
+  return OBFUSCATED_TEST_IDS[cleanId] ?? cleanId;
+}
 
 /** `testID` of a book's row in the catalog list. */
 export function bookRowTestId(bookId: string): string {

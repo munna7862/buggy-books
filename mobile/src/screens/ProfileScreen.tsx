@@ -7,9 +7,30 @@ import { colors } from '../theme';
 
 const ids = MOBILE_TEST_IDS.profile;
 
-// Valid 1x1 PNG encoded as base64 so React Native's RequestBodyUtil resolves a data URI natively.
+// Valid 1x1 PNG encoded as base64; decoded into bytes for expo/fetch FormData compatibility.
 const AVATAR_PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function decodeBase64(base64: string): Uint8Array<ArrayBuffer> {
+  const clean = base64.replace(/[^A-Za-z0-9+/]/g, '');
+  const byteLength = Math.floor((clean.length * 3) / 4);
+  const buffer = new ArrayBuffer(byteLength);
+  const output = new Uint8Array(buffer);
+  let outIdx = 0;
+  for (let i = 0; i < clean.length; i += 4) {
+    const a = BASE64_ALPHABET.indexOf(clean.charAt(i));
+    const b = BASE64_ALPHABET.indexOf(clean.charAt(i + 1));
+    const c = i + 2 < clean.length ? BASE64_ALPHABET.indexOf(clean.charAt(i + 2)) : 0;
+    const d = i + 3 < clean.length ? BASE64_ALPHABET.indexOf(clean.charAt(i + 3)) : 0;
+    const combined = (a << 18) | (b << 12) | (c << 6) | d;
+    if (outIdx < byteLength) output[outIdx++] = (combined >> 16) & 0xff;
+    if (outIdx < byteLength) output[outIdx++] = (combined >> 8) & 0xff;
+    if (outIdx < byteLength) output[outIdx++] = combined & 0xff;
+  }
+  return output;
+}
 
 interface ProfileData {
   username: string;
@@ -66,19 +87,18 @@ export function ProfileScreen() {
 
     try {
       const formData = new FormData();
-      // React Native FormData defines getParts() and expects { uri, name, type } (RN Blob fails NetworkingModule).
+      // Expo fetch's convertFormDataAsync rejects plain `{ uri }` objects and reads `bytes()`, while RN `FormData.getParts()` preserves both `bytes` and `uri`.
       const isReactNativeFormData = typeof (formData as unknown as { getParts?: unknown }).getParts === 'function';
+      const avatarBytes = decodeBase64(AVATAR_PNG_BASE64);
       if (isReactNativeFormData) {
         formData.append('avatar', {
           uri: `data:image/png;base64,${AVATAR_PNG_BASE64}`,
           name: 'avatar.png',
           type: 'image/png',
+          bytes: () => avatarBytes,
         } as unknown as Blob);
       } else if (typeof Blob !== 'undefined') {
-        const binary = atob(AVATAR_PNG_BASE64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-        formData.append('avatar', new Blob([bytes], { type: 'image/png' }), 'avatar.png');
+        formData.append('avatar', new Blob([avatarBytes], { type: 'image/png' }), 'avatar.png');
       }
 
       const res = await authedRequest<UploadResponse>(API_ROUTES.profileUpload, {

@@ -15,6 +15,11 @@ const chaosConfigSchema = z.object({
   injectA11yViolations: z.boolean().optional(),
   visualChaos: z.boolean().optional(),
   inventoryLockingRate: z.number().min(0).max(1).optional(),
+  mobileObfuscatedIds: z.boolean().optional(),
+  mobileKeyboardOcclusion: z.boolean().optional(),
+  mobileAddToCartDelayMs: z.number().int().min(0).max(30000).optional(),
+  mobileSimulatedOffline: z.boolean().optional(),
+  mobileLandscapeShift: z.boolean().optional(),
 }).strict(); // reject unknown keys
 
 const bookStockSchema = z.object({

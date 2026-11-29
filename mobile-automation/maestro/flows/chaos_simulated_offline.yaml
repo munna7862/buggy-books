@@ -1,0 +1,36 @@
+# MOB_M2_04: Turning on mobileSimulatedOffline shows the offline banner and blocks APIs until reset and Retry.
+appId: ${APP_ID}
+name: Chaos - simulated offline banner and recovery on retry
+tags:
+  - chaos
+---
+- runScript: ../scripts/reset_backend.js
+- runFlow: ../subflows/sign_in_testuser.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_1}
+    timeout: 20000
+- runScript: ../scripts/set_chaos_simulated_offline.js
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: ${APP_OFFLINE_BANNER}
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: ${CATALOG_ERROR}
+    timeout: 15000
+- runScript: ../scripts/reset_backend.js
+- tapOn:
+    id: ${APP_OFFLINE_RETRY}
+- extendedWaitUntil:
+    notVisible:
+      id: ${APP_OFFLINE_BANNER}
+    timeout: 15000
+- tapOn:
+    id: ${CATALOG_RETRY}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_1}
+    timeout: 15000

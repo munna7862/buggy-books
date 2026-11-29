@@ -4,6 +4,7 @@ import { API_ROUTES, MOBILE_TEST_IDS } from '@buggybooks/contracts';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
+import { useChaos } from '../chaos/ChaosContext';
 import { colors } from '../theme';
 
 const ids = MOBILE_TEST_IDS.checkout;
@@ -17,6 +18,7 @@ interface CheckoutResponse {
 export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => void; onOrderCompleted: () => void }) {
   const { authedRequest } = useAuth();
   const { itemCount, total, refreshCart } = useCart();
+  const { config, tid } = useChaos();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [creditCard, setCreditCard] = useState('');
@@ -150,10 +152,13 @@ export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => voi
           </Text>
         ) : null}
 
+        {config.mobileKeyboardOcclusion ? <View style={styles.occlusionSpacer} /> : null}
+
         <View style={styles.formGroup}>
           <Text style={styles.label}>First Name</Text>
           <TextInput
-            testID={ids.firstName}
+            testID={tid(ids.firstName)}
+            accessibilityLabel="First Name"
             style={styles.input}
             value={firstName}
             onChangeText={setFirstName}
@@ -167,7 +172,8 @@ export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => voi
         <View style={styles.formGroup}>
           <Text style={styles.label}>Last Name</Text>
           <TextInput
-            testID={ids.lastName}
+            testID={tid(ids.lastName)}
+            accessibilityLabel="Last Name"
             style={styles.input}
             value={lastName}
             onChangeText={setLastName}
@@ -181,7 +187,8 @@ export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => voi
         <View style={styles.formGroup}>
           <Text style={styles.label}>Credit Card Number</Text>
           <TextInput
-            testID={ids.creditCard}
+            testID={tid(ids.creditCard)}
+            accessibilityLabel="Credit Card Number"
             style={styles.input}
             value={creditCard}
             onChangeText={setCreditCard}
@@ -194,7 +201,7 @@ export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => voi
         </View>
 
         <Pressable
-          testID={ids.submit}
+          testID={tid(ids.submit)}
           accessibilityRole="button"
           accessibilityLabel="Place order"
           disabled={!isValid || submitting}
@@ -219,6 +226,7 @@ export function CheckoutScreen({ onBack, onOrderCompleted }: { onBack: () => voi
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: colors.background },
   scrollContent: { paddingBottom: 32 },
+  occlusionSpacer: { height: 320 },
   backButton: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', marginBottom: 8 },
   buttonText: { color: colors.text, fontSize: 16, fontWeight: '600' },
   header: { fontSize: 24, fontWeight: '800', color: colors.text, marginBottom: 16 },

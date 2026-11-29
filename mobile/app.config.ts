@@ -11,10 +11,13 @@ const config: ExpoConfig = {
   name: 'BuggyBooks',
   slug: 'buggybooks',
   version: '1.0.0',
-  orientation: 'portrait',
+  orientation: 'default',
   icon: './assets/icon.png',
   scheme: 'buggybooks',
   platforms: ['android'],
+  extra: {
+    appVariant: process.env.APP_VARIANT ?? process.env.EXPO_PUBLIC_APP_VARIANT ?? 'production',
+  },
   android: {
     // Must equal MOBILE_APP_ID in @buggybooks/contracts (checked by src/__tests__/appConfig.test.ts).
     // Expo's config loader can't import the workspace package, so the value is repeated here.

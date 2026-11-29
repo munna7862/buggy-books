@@ -1,12 +1,7 @@
 # Resets the backend, launches a clean app and signs in as the seeded test user.
 appId: ${APP_ID}
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible:
-      id: ${LOGIN_SCREEN}
-    timeout: 30000
+- runFlow: launch_clean.yaml
 - tapOn:
     id: ${LOGIN_USERNAME}
 - inputText: ${USER_TESTUSER_USERNAME}

@@ -1,0 +1,79 @@
+# MOB_M2_02: With mobileKeyboardOcclusion enabled, checkout pushes submit down; hideKeyboard + scroll reveals it cleanly.
+appId: ${APP_ID}
+name: Chaos - keyboard occlusion handled by hideKeyboard and scroll
+tags:
+  - chaos
+  - checkout
+---
+- runScript: ../scripts/reset_backend.js
+- runScript: ../scripts/set_chaos_keyboard_occlusion.js
+- runFlow: ../subflows/sign_in_testuser.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_1}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_ROW_1}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_ADD_TO_CART}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_DETAIL_ADD_TO_CART}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_ADDED_FEEDBACK}
+    timeout: 10000
+- tapOn:
+    id: ${BOOK_DETAIL_BACK}
+- tapOn:
+    id: ${NAV_CART_TAB}
+- extendedWaitUntil:
+    visible:
+      id: ${CART_CHECKOUT}
+    timeout: 10000
+- tapOn:
+    id: ${CART_CHECKOUT}
+- extendedWaitUntil:
+    visible:
+      id: ${CHECKOUT_SCREEN}
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: ${CHECKOUT_FIRST_NAME}
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: ${CHECKOUT_FIRST_NAME}
+- inputText: "Jane"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: ${CHECKOUT_LAST_NAME}
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: ${CHECKOUT_LAST_NAME}
+- inputText: "Doe"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: ${CHECKOUT_CREDIT_CARD}
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: ${CHECKOUT_CREDIT_CARD}
+- inputText: "4111222233334444"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: ${CHECKOUT_SUBMIT}
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: ${CHECKOUT_SUBMIT}
+- extendedWaitUntil:
+    visible:
+      id: ${CHECKOUT_CONFIRMATION}
+    timeout: 20000
+- runScript: ../scripts/reset_backend.js

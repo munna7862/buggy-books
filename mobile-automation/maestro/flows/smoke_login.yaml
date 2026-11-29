@@ -8,12 +8,7 @@ tags:
   - auth
 ---
 - runScript: ../scripts/reset_backend.js
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible:
-      id: ${LOGIN_SCREEN}
-    timeout: 30000
+- runFlow: ../subflows/launch_clean.yaml
 - tapOn:
     id: ${LOGIN_USERNAME}
 - inputText: ${USER_TESTUSER_USERNAME}

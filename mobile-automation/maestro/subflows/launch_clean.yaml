@@ -1,0 +1,14 @@
+# Cleanly stops, clears state, and launches the app to the login screen, retrying if Android drops the cold start.
+appId: ${APP_ID}
+---
+- retry:
+    maxRetries: 2
+    commands:
+      - stopApp
+      - clearState
+      - launchApp:
+          stopApp: false
+      - extendedWaitUntil:
+          visible:
+            id: ${LOGIN_SCREEN}
+          timeout: 20000
