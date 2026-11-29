@@ -1,8 +1,8 @@
 # BuggyBooks Mobile App Master Plan (v2, re-plan)
 
-**Document Identifier**: `PLAN-MASTER-MOBILE-APP-002` (replaces `PLAN-MASTER-MOBILE-APP-001`)
-**Status**: Approved by Product Owner (scope decisions in section 6)
-**Date**: 2026-11-04
+**Document Identifier**: `PLAN-MASTER-MOBILE-APP-002` (replaces `PLAN-MASTER-MOBILE-APP-001`)  
+**Status**: Completed through Android M3.1 (PRs #108, #109, #112, #113, #114); iOS deferred per section 6  
+**Date**: 2026-11-04 (updated 2026-11-29)
 
 ---
 
@@ -105,11 +105,11 @@ iOS is out of scope (see section 6). Revisit it only after M3.1 is stable.
 
 ## 5. Definition of Done additions for mobile sprints
 
-- [ ] The sprint's Maestro flows pass in the `mobile-ci.yml` emulator job against a real backend (not mocked). Because that job does not run on PRs by default, add the `run-mobile-e2e` label to the sprint PR (GitHub only allows `workflow_dispatch` for workflows already on `main`) and link the run in the PR.
-- [ ] No string-literal API paths or `testID`s in `mobile/` or `mobile-automation/`: only the `shared/contracts` imports.
-- [ ] `npx jest --no-cache` passes for `mobile/` (a cold-cache run).
-- [ ] The APK artifact is attached to the CI run.
-- [ ] `specs/test_cases_catalog.md` entries point to a real-device flow, not only to unit tests.
+- [x] The sprint's Maestro flows pass in the `mobile-ci.yml` emulator job against a real backend (not mocked). Because that job does not run on PRs by default, add the `run-mobile-e2e` label to the sprint PR (GitHub only allows `workflow_dispatch` for workflows already on `main`) and link the run in the PR.
+- [x] No string-literal API paths or `testID`s in `mobile/` or `mobile-automation/`: only the `shared/contracts` imports.
+- [x] `npx jest --no-cache` passes for `mobile/` (a cold-cache run).
+- [x] The APK artifact is attached to the CI run.
+- [x] `specs/test_cases_catalog.md` entries point to a real-device flow, not only to unit tests.
 
 ## 6. Product Owner decisions (2026-11-04)
 
