@@ -17,11 +17,9 @@ tags:
     visible:
       id: ${APP_OFFLINE_BANNER}
     timeout: 20000
-- tapOn:
-    id: ${BOOK_ROW_1}
 - extendedWaitUntil:
     visible:
-      id: ${BOOK_DETAIL_ERROR}
+      id: ${CATALOG_ERROR}
     timeout: 15000
 - runScript: ../scripts/reset_backend.js
 - tapOn:
@@ -31,8 +29,8 @@ tags:
       id: ${APP_OFFLINE_BANNER}
     timeout: 15000
 - tapOn:
-    id: ${BOOK_DETAIL_RETRY}
+    id: ${CATALOG_RETRY}
 - extendedWaitUntil:
     visible:
-      id: ${BOOK_DETAIL_TITLE}
+      id: ${BOOK_ROW_1}
     timeout: 15000

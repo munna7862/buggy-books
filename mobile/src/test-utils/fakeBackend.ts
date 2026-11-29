@@ -67,12 +67,16 @@ const DEFAULT_BOOKS: FakeBook[] = [
 function isValidAvatarFormData(body: unknown): boolean {
   if (!body || typeof body !== 'object') return false;
   const fd = body as {
-    getParts?: () => { fieldName?: string; uri?: string; type?: string }[];
+    getParts?: () => { fieldName?: string; uri?: string; bytes?: unknown; type?: string }[];
     get?: (key: string) => unknown;
   };
   if (typeof fd.getParts === 'function') {
     const part = fd.getParts().find((p) => p.fieldName === 'avatar');
-    return Boolean(part && typeof part.uri === 'string' && part.uri.length > 0 && part.type?.startsWith('image/'));
+    return Boolean(
+      part &&
+        part.type?.startsWith('image/') &&
+        (typeof part.bytes === 'function' || (typeof part.uri === 'string' && part.uri.length > 0)),
+    );
   }
   if (typeof fd.get === 'function') {
     return Boolean(fd.get('avatar'));

@@ -103,8 +103,10 @@ function SignedInRoot() {
             <View style={styles.cartTabContainer}>
               <Text style={[styles.tabLabel, currentTab === 'cart' && styles.tabLabelActive]}>Cart</Text>
               {itemCount > 0 ? (
-                <View testID={nav.cartBadge} style={styles.badge}>
-                  <Text style={styles.badgeText}>{itemCount}</Text>
+                <View style={styles.badge}>
+                  <Text testID={nav.cartBadge} style={styles.badgeText}>
+                    {itemCount}
+                  </Text>
                 </View>
               ) : null}
             </View>
