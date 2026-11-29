@@ -2,21 +2,37 @@
   "name": "mobile-automation",
   "version": "1.0.0",
   "private": true,
-  "description": "Maestro flows for the BuggyBooks Android app. Every id and credential comes from @buggybooks/contracts.",
+  "description": "Maestro flows and Appium WebdriverIO proving ground for the BuggyBooks Android app. Every id and credential comes from @buggybooks/contracts.",
   "scripts": {
     "maestro:env": "tsx scripts/maestro-env.ts",
     "test:maestro": "tsx scripts/run-maestro.ts",
+    "test:appium": "wdio run appium/wdio.conf.ts",
+    "generate-allure:appium": "allure generate --clean appium/reports/allure-results -o appium/reports/allure-report",
     "e2e:local": "tsx scripts/run-local.ts",
     "check:flows": "tsx scripts/check-flows.ts",
+    "check:appium": "tsx scripts/check-appium.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "npm run check:flows && npm run typecheck"
+    "lint": "npm run check:flows && npm run check:appium && npm run typecheck"
   },
   "dependencies": {
     "@buggybooks/contracts": "*"
   },
   "devDependencies": {
+    "@types/mocha": "^10.0.10",
     "@types/node": "^22.19.0",
+    "@wdio/allure-reporter": "^10.2.0",
+    "@wdio/appium-service": "^10.2.0",
+    "@wdio/cli": "^10.2.0",
+    "@wdio/globals": "^10.2.0",
+    "@wdio/local-runner": "^10.2.0",
+    "@wdio/mocha-framework": "^10.2.0",
+    "@wdio/spec-reporter": "^10.2.0",
+    "@wdio/types": "^10.2.0",
+    "allure-commandline": "^2.46.2",
+    "allure-js-commons": "^3.12.1",
+    "appium": "^4.0.2",
     "tsx": "^4.23.15",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "webdriverio": "^10.2.0"
   }
 }

@@ -52,4 +52,7 @@ auth-state.json
 **/blob-report/
 **/allure-results/
 **/allure-report/
+mobile-automation/appium/reports/
+mobile-automation/.appium/
+mobile-automation/reports/
 
