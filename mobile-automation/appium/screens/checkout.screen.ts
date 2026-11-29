@@ -62,6 +62,7 @@ export class CheckoutScreen extends BaseMobileScreen {
   }
 
   public async waitForRetryBanner(timeoutMs?: number): Promise<void> {
+    await this.scrollToTop('Scroll up to checkout retry banner');
     await this.waitForVisible(this.retryBanner, 'Wait for checkout retry banner', timeoutMs);
   }
 

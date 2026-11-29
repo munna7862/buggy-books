@@ -59,14 +59,16 @@ describe('Appium Proving Ground - Mobile Chaos Anti-Patterns', () => {
 
     await loginScreen.relaunchApp(MOBILE_TEST_IDS.login.screen, { clearData: true });
     const user = SEEDED_USERS.testuser;
+    const targetBook = SEEDED_BOOKS[2];
     await loginScreen.login(user.username, user.password);
     await catalogScreen.waitForReady();
     await catalogScreen.waitForBookVisible(SEEDED_BOOKS[0].id);
 
     await api.setChaosConfig({ mobileSimulatedOffline: true });
-    await catalogScreen.relaunchApp(MOBILE_TEST_IDS.app.offlineBanner, { clearData: false });
+    await catalogScreen.backgroundAndResume(1);
 
     await navBar.waitForOfflineBannerVisible();
+    await catalogScreen.searchBooks('1984');
     await catalogScreen.waitForErrorVisible();
 
     await api.resetBackend();
@@ -74,6 +76,6 @@ describe('Appium Proving Ground - Mobile Chaos Anti-Patterns', () => {
     await navBar.waitForOfflineBannerDismissed();
 
     await catalogScreen.tapRetry();
-    await catalogScreen.waitForBookVisible(SEEDED_BOOKS[0].id);
+    await catalogScreen.waitForBookVisible(targetBook.id);
   });
 });

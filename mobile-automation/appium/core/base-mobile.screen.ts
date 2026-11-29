@@ -19,7 +19,7 @@ export class BaseMobileScreen {
   protected logStep(level: 'INFO' | 'PASS' | 'FAIL', message: string): void {
     const status = level === 'FAIL' ? Status.FAILED : Status.PASSED;
     try {
-      addStep(`[${level}] ${message}`, undefined, status);
+      void addStep(`[${level}] ${message}`, undefined, status).catch(() => undefined);
     } catch {
       // Safe outside active Allure test contexts (e.g., hooks or typecheck smoke calls)
     }
@@ -171,6 +171,10 @@ export class BaseMobileScreen {
    */
   public async scrollToA11yLabel(label: string, logMessage: string = `Scroll to "${label}"`): Promise<RawMobileElement> {
     this.logStep('INFO', logMessage);
+    const direct = await this.byA11yLabel(label);
+    if (await direct.isDisplayed().catch(() => false)) {
+      return direct;
+    }
     const scrollable = await $(
       `android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().description("${label}"))`,
     );
@@ -182,6 +186,23 @@ export class BaseMobileScreen {
       await target.waitForDisplayed({ timeout: BaseMobileScreen.DEFAULT_TIMEOUT });
       return target;
     }
+  }
+
+  /** Scrolls the active scrollable container back to the top (e.g., after bottom form submission). */
+  public async scrollToTop(logMessage: string = 'Scroll to top of view'): Promise<void> {
+    this.logStep('INFO', logMessage);
+    try {
+      const container = await $(`android=new UiScrollable(new UiSelector().scrollable(true)).scrollToBeginning(5)`);
+      await container.isExisting();
+    } catch {
+      // View may not be scrollable on larger viewports
+    }
+  }
+
+  /** Backgrounds and resumes the app cleanly, triggering `AppState` `'active'` listeners. */
+  public async backgroundAndResume(seconds: number = 1): Promise<void> {
+    this.logStep('INFO', `Background app for ${seconds}s to trigger resume handlers`);
+    await browser.background(seconds);
   }
 
   /** Dismisses the Android soft keyboard if currently shown. */

@@ -79,8 +79,12 @@ export const config: WebdriverIO.Config = {
 
   afterTest: async function (_test, _context, { passed }) {
     if (!passed) {
-      const screenshot = await browser.takeScreenshot();
-      await addAttachment('Failure Screenshot', Buffer.from(screenshot, 'base64'), 'image/png');
+      try {
+        const screenshot = await browser.takeScreenshot();
+        await addAttachment('Failure Screenshot', Buffer.from(screenshot, 'base64'), 'image/png');
+      } catch {
+        // Ignore if session already terminated
+      }
     }
   },
 };
