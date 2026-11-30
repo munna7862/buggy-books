@@ -1,0 +1,10 @@
+[2026-11-30 21:28:27] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1796036307755-6c62f9a3
+[2026-11-30 21:28:28] INFO: Total Books displayed in Catalog page are: 8
+[2026-11-30 21:28:28] INFO: Verifying if Books count in Catalog page is correct - Matched: [8]
+[2026-11-30 21:28:28] INFO: Clicking on Pagination button number 2
+[2026-11-30 21:28:28] INFO: Total Books displayed in Catalog page are: 7
+[2026-11-30 21:28:28] INFO: Verifying if Books count in Catalog page is correct - Matched: [7]
+[2026-11-30 21:28:28] INFO: Clicking on Pagination button number 1
+[2026-11-30 21:28:28] INFO: Total Books displayed in Catalog page are: 8
+[2026-11-30 21:28:28] INFO: Verifying if Books count in Catalog page is correct - Matched: [8]
+[2026-11-30 21:28:28] INFO: Cleaned up ephemeral test session: pw-w3-2-1796036307755-6c62f9a3

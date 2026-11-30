@@ -1,0 +1,9 @@
+[2026-11-30 21:29:01] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1796036341445-2f060812
+[2026-11-30 21:29:01] INFO: Clicking on Sign Up link
+[2026-11-30 21:29:01] INFO: Entering password: 123
+[2026-11-30 21:29:01] INFO: Getting password strength text
+[2026-11-30 21:29:02] INFO: Verifying if password strength is Weak - Matched: [Weak]
+[2026-11-30 21:29:02] INFO: Entering password: ComplexPass123!
+[2026-11-30 21:29:02] INFO: Getting password strength text
+[2026-11-30 21:29:02] INFO: Verifying if password strength is Strong - Matched: [Strong]
+[2026-11-30 21:29:02] INFO: Cleaned up ephemeral test session: pw-w3-2-1796036341445-2f060812
