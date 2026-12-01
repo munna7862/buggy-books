@@ -1,0 +1,28 @@
+[2026-12-02 05:02:53] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1796149973517-9202bde4
+[2026-12-02 05:02:54] INFO: Clicking on Sign Up link
+[2026-12-02 05:02:54] INFO: Entering full name: Full wiz_user_6SgrP
+[2026-12-02 05:02:54] INFO: Entering username: wiz_user_6SgrP
+[2026-12-02 05:02:54] INFO: Entering password: Password123!
+[2026-12-02 05:02:54] INFO: Entering confirming password: Password123!
+[2026-12-02 05:02:54] INFO: Clicking on Create Account button
+[2026-12-02 05:02:55] INFO: Verifying landing on Checkout Page
+[2026-12-02 05:02:55] INFO: Checking if Checkout label is visible
+[2026-12-02 05:02:55] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2026-12-02 05:02:55] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2026-12-02 05:02:56] INFO: Total Books displayed in Catalog page are: 8
+[2026-12-02 05:02:56] INFO: Clicking on Add to Cart button for book id: 1
+[2026-12-02 05:02:57] INFO: Waiting for cart status message: added to cart
+[2026-12-02 05:02:57] INFO: Cart status message "added to cart" is visible
+[2026-12-02 05:02:57] INFO: Clicking on Cart link
+[2026-12-02 05:02:57] INFO: Clicking on Proceed to Checkout button
+[2026-12-02 05:02:57] INFO: Verifying Step 1 indicator is active - Matched: [true]
+[2026-12-02 05:02:57] INFO: Verifying Shipping step content is visible - Matched: [true]
+[2026-12-02 05:02:57] INFO: Entering first name: John
+[2026-12-02 05:02:57] INFO: Entering last name: Doe
+[2026-12-02 05:02:58] INFO: Entering shipping address: 123 Buggy Lane
+[2026-12-02 05:02:58] INFO: Entering city: Stack City
+[2026-12-02 05:02:58] INFO: Clicking on Next Step button to trigger validation
+[2026-12-02 05:02:58] INFO: Verifying Step 2 indicator is active - Matched: [true]
+[2026-12-02 05:02:58] INFO: Verifying Shipping step content is hidden - Matched: [false]
+[2026-12-02 05:02:58] INFO: Verifying Payment step content is visible - Matched: [true]
+[2026-12-02 05:02:58] INFO: Cleaned up ephemeral test session: pw-w3-2-1796149973517-9202bde4
