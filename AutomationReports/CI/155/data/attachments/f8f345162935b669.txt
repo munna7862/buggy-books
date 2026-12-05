@@ -1,0 +1,2 @@
+[2026-12-05 20:36:46] INFO: Verifying GET /api/test/config status is 200
+[2026-12-05 20:36:46] INFO: Verifying visualChaos default value is false
