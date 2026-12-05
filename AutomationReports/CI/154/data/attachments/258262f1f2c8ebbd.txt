@@ -1,0 +1,2 @@
+[2026-12-05 18:39:52] INFO: Verifying x-correlation-id header is present in response
+[2026-12-05 18:39:52] INFO: Verifying x-correlation-id matches valid UUIDv4 format
