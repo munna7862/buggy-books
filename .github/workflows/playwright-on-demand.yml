@@ -695,6 +695,13 @@ jobs:
           cache: "npm"
           cache-dependency-path: package-lock.json
 
+      - name: Set up Java 17
+        if: github.event.inputs.publish_report == 'true' || github.event.inputs.publish_report == true
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install Monorepo Dependencies
         run: npm ci
 
@@ -774,40 +781,18 @@ jobs:
           find allure-results -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} + 2>/dev/null || true
           echo "Total Allure result files prepared: $(find allure-results -maxdepth 1 -type f | wc -l)"
 
-      - name: Generate Allure Report
+      - name: Generate Allure Report & Sync History
         if: github.event.inputs.publish_report == 'true' || github.event.inputs.publish_report == true
-        uses: simple-elf/allure-report-action@385367cde61ac68c2568a117f7579f7f148dc459 # v1.12
-        with:
-          allure_results: allure-results
-          gh_pages: gh-pages
-          allure_report: allure-report
-          allure_history: allure-history
-          keep_reports: 7
-          subfolder: AutomationReports/OnDemand
-
-      - name: Sync gh-pages history and prune old reports (keep max 7)
-        if: (github.event.inputs.publish_report == 'true' || github.event.inputs.publish_report == true) && always()
         run: |
-          sudo chown -R $USER:$USER allure-history/ allure-results/ || true
-          mkdir -p allure-history
-          if [ -d "gh-pages" ]; then
-            rsync -av --exclude="AutomationReports/OnDemand" --exclude=".git" gh-pages/ allure-history/ || true
-            cp -n gh-pages/.nojekyll allure-history/ 2>/dev/null || true
-            cp -n gh-pages/.gitignore allure-history/ 2>/dev/null || true
-          fi
-          TARGET_DIR="allure-history/AutomationReports/OnDemand"
-          if [ -d "$TARGET_DIR" ]; then
-            RUNS=$(find "$TARGET_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | grep -E '^[0-9]+$' | sort -n -r)
-            COUNT=0
-            for RUN in $RUNS; do
-              COUNT=$((COUNT + 1))
-              if [ $COUNT -gt 7 ]; then
-                echo "Pruning old OnDemand report run: $RUN from $TARGET_DIR"
-                rm -rf "$TARGET_DIR/$RUN"
-              fi
-            done
-          fi
-          sudo chown -R $USER:$USER allure-history/ || true
+          node scripts/generate-allure-report.js \
+            --results-dir allure-results \
+            --gh-pages-dir gh-pages \
+            --report-dir allure-report \
+            --history-dir allure-history \
+            --subfolder AutomationReports/OnDemand \
+            --run-number "${{ github.run_number }}" \
+            --keep-reports 7 \
+            --repo "${{ github.repository }}"
 
       - name: Deploy to GitHub Pages
         if: github.event.inputs.publish_report == 'true' || github.event.inputs.publish_report == true
