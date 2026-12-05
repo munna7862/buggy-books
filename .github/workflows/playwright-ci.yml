@@ -356,6 +356,12 @@ jobs:
           cache: "npm"
           cache-dependency-path: package-lock.json
 
+      - name: Set up Java 17
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install Monorepo Dependencies
         run: npm ci
 
@@ -440,39 +446,17 @@ jobs:
           echo "- **Allure Report Link:** https://${{ github.repository_owner }}.github.io/${REPO_NAME}/AutomationReports/CI/${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Monocart Offline Report:** Download \`playwright-monocart-report-ci\` artifact below for offline single-file interactive viewing." >> $GITHUB_STEP_SUMMARY
 
-      - name: Generate Allure Report
-        uses: simple-elf/allure-report-action@385367cde61ac68c2568a117f7579f7f148dc459 # v1.12
-        with:
-          allure_results: allure-results
-          gh_pages: gh-pages
-          allure_report: allure-report
-          allure_history: allure-history
-          keep_reports: 7
-          subfolder: AutomationReports/CI
-
-      - name: Sync gh-pages history and prune old reports (keep max 7)
-        if: always()
+      - name: Generate Allure Report & Sync History
         run: |
-          sudo chown -R $USER:$USER allure-history/ allure-results/ || true
-          mkdir -p allure-history
-          if [ -d "gh-pages" ]; then
-            rsync -av --exclude="AutomationReports/CI" --exclude=".git" gh-pages/ allure-history/ || true
-            cp -n gh-pages/.nojekyll allure-history/ 2>/dev/null || true
-            cp -n gh-pages/.gitignore allure-history/ 2>/dev/null || true
-          fi
-          TARGET_DIR="allure-history/AutomationReports/CI"
-          if [ -d "$TARGET_DIR" ]; then
-            RUNS=$(find "$TARGET_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | grep -E '^[0-9]+$' | sort -n -r)
-            COUNT=0
-            for RUN in $RUNS; do
-              COUNT=$((COUNT + 1))
-              if [ $COUNT -gt 7 ]; then
-                echo "Pruning old CI report run: $RUN from $TARGET_DIR"
-                rm -rf "$TARGET_DIR/$RUN"
-              fi
-            done
-          fi
-          sudo chown -R $USER:$USER allure-history/ || true
+          node scripts/generate-allure-report.js \
+            --results-dir allure-results \
+            --gh-pages-dir gh-pages \
+            --report-dir allure-report \
+            --history-dir allure-history \
+            --subfolder AutomationReports/CI \
+            --run-number "${{ github.run_number }}" \
+            --keep-reports 7 \
+            --repo "${{ github.repository }}"
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@373f7f263a76c20808c831209c920827a82a2847 # v3.9.3

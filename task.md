@@ -1,24 +1,24 @@
-# Task Backlog: Sprint M3.1 - Appium + WebdriverIO Proving Ground
+# Task Backlog: Fix Playwright CI Allure Report Generation
 
-## Current Focus: `BaseMobileScreen`, Appium Screen Objects using `MOBILE_TEST_IDS`, Allure reporting, and Android CI Emulator Integration
+## Current Focus: Replace Dockerized `simple-elf/allure-report-action` with local `allure-commandline` script
 
-**Goal**: Implement the `mobile-automation/appium/` proving ground extending `BaseMobileScreen` (mirroring `playwright-e2e`'s `BasePage`), encapsulate all Android UiAutomator2 locators cleanly via `MOBILE_TEST_IDS` / `accessibilityLabel` fallbacks, cover core commerce + checkout retry + mobile chaos scenarios (`MOB_M3_01`–`MOB_M3_04`), generate Allure reports, and verify on a real Android 14 CI emulator.
+**Goal**: Eliminate `ERROR 429: Too Many Requests` from `repo.maven.apache.org` during `simple-elf/allure-report-action` Docker image builds by generating Allure reports, syncing `gh-pages` history, and pruning old runs with `scripts/generate-allure-report.js` using the repository's installed `allure-commandline`.
+
+> **Previous Sprint (M3.1)**: Completed and merged in PR #114 (`54a307c6`) with green Android emulator CI (`Maestro` + `Appium`).
 
 ---
 
-## 1. Sprint Backlog & Personas
+## 1. Task Checklist & Personas
 
-- [x] **SDET Architect**:
-  - [x] Design `BaseMobileScreen` (`mobile-automation/appium/core/base-mobile.screen.ts`) mirroring `BasePage` (`doClick`, `doEnterText`, `doGetText`, `doGetAttribute`, `doesElementExist`, `resolveWithFallback`, `scrollToA11yLabel`, `relaunchApp`, `verifyValue`, `verifyCondition`).
-  - [x] Update `specs/test_cases_catalog.md` with Section 24 (`MOB_M3_01` – `MOB_M3_04`).
-- [x] **Mobile QA & Automation Specialist**:
-  - [x] Implement `MobileApiUtil` (`API_ROUTES` contract wrapper) & Page Objects: `LoginScreen`, `NavigationBar`, `CatalogScreen`, `BookDetailScreen`, `CartScreen`, `CheckoutScreen`, `OrdersScreen`, `ProfileScreen`.
-  - [x] Implement Mocha/WDIO specs: `smoke-auth-catalog.spec.ts`, `checkout-resilience.spec.ts`, `mobile-chaos-proving.spec.ts`.
-  - [x] Configure `mobile-automation/appium/wdio.conf.ts` with UiAutomator2, `@wdio/appium-service`, `@wdio/allure-reporter`, and failure screenshot attachments.
-  - [x] Add static contract guard `mobile-automation/scripts/check-appium.ts` into `npm run lint --workspace=mobile-automation`.
 - [x] **DevOps Engineer**:
-  - [x] Add parallel `appium-e2e` (`Appium on Android Emulator`) job in `.github/workflows/mobile-ci.yml` installing UiAutomator2, running WDIO suite, generating Allure HTML reports, and uploading `appium-reports` artifact.
-  - [ ] Verify local checks (`typecheck`, `lint`, unit tests), open Sprint M3.1 PR with `run-mobile-e2e` label, complete independent PR review, confirm 100% green CI, and merge to `main`.
+  - [x] Sync local `main` with `origin/main` and branch `bugfix/fix-allure-report-ci`.
+  - [x] Add `scripts/generate-allure-report.js` using installed `allure-commandline` to restore `last-history`, generate Allure HTML, stage `gh-pages`, write redirect `index.html`, and prune runs > 7.
+  - [x] Replace `simple-elf/allure-report-action` and duplicated inline pruning bash blocks in `playwright-ci.yml`, `playwright-docker.yml`, and `playwright-on-demand.yml`.
+- [x] **SDET / Verification**:
+  - [x] Smoke-test `scripts/generate-allure-report.js` locally with real `allure generate`, history restoration, redirect `index.html`, and run pruning.
+  - [x] Run monorepo `npm run typecheck` and `npm run lint`.
+- [ ] **DevOps / Release**:
+  - [ ] Push `bugfix/fix-allure-report-ci`, open PR, monitor CI checks until 100% green, merge to `main`, and verify `Playwright Automation CI` workflow dispatch if applicable.
 
 ---
 
@@ -26,6 +26,4 @@
 
 | Gate / Reviewer | Target Role | Review Feedback & Comments | Gate Status |
 | :--- | :--- | :--- | :--- |
-| **SDET Architect** | Mobile QA | `BaseMobileScreen` mirrors `BasePage`; `MOB_M3_01`–`MOB_M3_04` registered cleanly in catalog. | `[APPROVED]` |
-| **Dev Architect** | Mobile QA | Strict TypeScript (0 `any`), ESM/CJS `tsx` verified locally, `check-appium.ts` enforces zero literal paths/selectors. | `[APPROVED]` |
-| **Product Owner** | DevOps Engineer | Pending green Android CI emulator run (`Maestro` + `Appium`). | `[PENDING CI]` |
+| **DevOps Engineer** | Self | Consolidated Allure generation & `gh-pages` history sync into `scripts/generate-allure-report.js` across all 3 Playwright workflows. | `[IN REVIEW]` |
