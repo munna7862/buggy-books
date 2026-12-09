@@ -1,0 +1,4 @@
+[2026-12-10 00:42:26] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1796825546282-67cd6d5a
+[2026-12-10 00:42:26] INFO: Clicking on WebSocket Notification Bell button
+[2026-12-10 00:42:26] INFO: Verifying live updates notification dropdown is visible upon clicking bell icon - Matched: [true]
+[2026-12-10 00:42:26] INFO: Cleaned up ephemeral test session: pw-w3-2-1796825546282-67cd6d5a
