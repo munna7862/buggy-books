@@ -1,2 +1,0 @@
-[2026-12-06 20:20:47] INFO:  Initial registration response status Success !! Actual and Expected Values are:: 201
-[2026-12-06 20:20:47] INFO:  Duplicate registration status Success !! Actual and Expected Values are:: true
