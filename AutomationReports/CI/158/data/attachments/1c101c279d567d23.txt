@@ -1,2 +1,0 @@
-[2026-12-08 23:17:14] INFO: Verifying POST /api/test/config status is 200
-[2026-12-08 23:17:14] INFO: Verifying visualChaos field is true in response config
