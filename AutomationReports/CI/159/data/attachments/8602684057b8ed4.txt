@@ -1,3 +1,0 @@
-[2026-12-10 00:41:45] INFO: Verifying Set-Cookie contains access token
-[2026-12-10 00:41:45] INFO: Verifying Set-Cookie contains refresh token
-[2026-12-10 00:41:45] INFO: Verifying Set-Cookie includes HttpOnly security flag
