@@ -1,0 +1,1 @@
+[2026-12-17 18:32:27] INFO: Verifying 400 Bad Request returned for invalid data type

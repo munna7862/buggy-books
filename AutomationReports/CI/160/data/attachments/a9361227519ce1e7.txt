@@ -1,3 +1,0 @@
-[2026-12-11 02:52:36] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1796919756878-ddc00409
-[2026-12-11 02:52:39] INFO: Asserting search form has translateX(-18px) transform, actual: matrix(1, 0, 0, 1, -18, 0) - Condition met (true)
-[2026-12-11 02:52:39] INFO: Cleaned up ephemeral test session: pw-w1-0-1796919756878-ddc00409

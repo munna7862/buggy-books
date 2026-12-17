@@ -1,0 +1,3 @@
+[2026-12-17 18:32:24] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1797494544097-3476bc56
+[2026-12-17 18:32:26] INFO: Verifying Axe detects color contrast ratio violation on result count tag under chaos mode - Condition met (true)
+[2026-12-17 18:32:27] INFO: Cleaned up ephemeral test session: pw-w4-3-1797494544097-3476bc56
