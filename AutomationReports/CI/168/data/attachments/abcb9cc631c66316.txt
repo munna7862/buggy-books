@@ -1,0 +1,3 @@
+[2026-12-18 18:15:30] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1797579930350-36813a82
+[2026-12-18 18:15:31] INFO: Verifying status dot reflects disconnected or reconnecting state under socket chaos - Matched: [true]
+[2026-12-18 18:15:31] INFO: Cleaned up ephemeral test session: pw-w1-0-1797579930350-36813a82

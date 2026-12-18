@@ -1,0 +1,3 @@
+[2026-12-18 18:15:29] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1797579929028-47f9acfc
+[2026-12-18 18:15:29] INFO: Verifying WebSocket status dot has status-connected class - Matched: [true]
+[2026-12-18 18:15:29] INFO: Cleaned up ephemeral test session: pw-w3-2-1797579929028-47f9acfc

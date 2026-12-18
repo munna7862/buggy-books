@@ -1,3 +1,0 @@
-[2026-12-12 04:06:19] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1797010579147-a874983d
-[2026-12-12 04:06:22] INFO: Verifying visual pixel diff detected under chaos mode - Matched: [true]
-[2026-12-12 04:06:22] INFO: Cleaned up ephemeral test session: pw-w1-0-1797010579147-a874983d
