@@ -1,0 +1,1 @@
+[2026-12-20 18:04:15] INFO: Verifying API preserves custom x-correlation-id header
