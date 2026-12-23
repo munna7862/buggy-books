@@ -1,0 +1,5 @@
+[2026-12-23 18:48:06] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798013886937-e5ea59da
+[2026-12-23 18:48:07] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2026-12-23 18:48:08] INFO: Total Books displayed in Catalog page are: 8
+[2026-12-23 18:48:08] INFO: Verifying initial catalog book count - Matched: [8]
+[2026-12-23 18:48:08] INFO: Cleaned up ephemeral test session: pw-w4-3-1798013886937-e5ea59da
