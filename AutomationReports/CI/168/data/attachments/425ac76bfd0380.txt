@@ -1,3 +1,0 @@
-[2026-12-18 18:15:26] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w2-1-1797579926611-ffc733c5
-[2026-12-18 18:15:27] INFO: Asserting price tag has rotation transform, actual: matrix(0.99863, -0.052336, 0.052336, 0.99863, 7.98904, -0.418688) - Condition met (true)
-[2026-12-18 18:15:27] INFO: Cleaned up ephemeral test session: pw-w2-1-1797579926611-ffc733c5
