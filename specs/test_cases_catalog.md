@@ -166,6 +166,12 @@ These test cases verify the logic, security, and integrity of backend endpoints 
 | **API_DB_02** | Queue Concurrency and Serialization | Perform multiple rapid concurrent sets. Verify that only the final value is persisted in order, without blocking the event loop or causing corruption. | Smoke | Jest Unit Test | `@smoke` | **Yes**<br>- File: `src/__tests__/storage.test.ts`<br>- Test: `should handle rapid concurrent sets and serialize the latest state correctly` |
 | **API_DB_03** | Parallel Write Resilience | Fire 100 sets in parallel and verify that no errors or file locking contentions are thrown, event loop is not blocked, and database remains intact. | Regression | Jest Unit Test | `@regression` | **Yes**<br>- File: `src/__tests__/storage.test.ts`<br>- Test: `should not block the event loop or throw during parallel writes` |
 
+### **Suite: Optional catalog tracing**
+| ID | Title | Description | Priority | Target Coverage | Tags | Covered |
+|:---|:---|:---|:---|:---|:---|:---|
+| **API_TRACE_01** | Off by default | Disabled or arbitrary destinations attach no middleware. | Regression | Jest | `@regression` | Yes, `backend/src/__tests__/tracing.test.ts` |
+| **API_TRACE_02** | Sampled parent and privacy | Accept one valid sampled GET, reject invalid headers and HEAD, and verify parent IDs, resource, exact attributes and empty events. | Regression | Jest | `@regression` | Yes, `backend/src/__tests__/tracing.test.ts` |
+
 ---
 
 ## 3. Frontend Component Mocking Test Cases (Vitest)
