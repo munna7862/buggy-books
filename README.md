@@ -159,3 +159,17 @@ specs/              test case catalogue
 planning/           master plans, phases, sprints
 docker-compose.yml  backend and frontend containers
 ```
+
+### Optional request metrics
+
+Start the backend with `BB_METRICS=1` to scrape
+`http://127.0.0.1:9464/api/metrics/prometheus`. The listener is off by default.
+For isolated container networks only, set `BB_METRICS_HOST=0.0.0.0` and keep
+9464 unpublished. The scrape listener has no authentication. It runs separately
+from API sessions, chaos, rate limits and logging. Existing JSON metrics are unchanged.
+
+Use `rate(http_request_duration_seconds_count[1m])` for completed requests/s,
+filter `status=~"5.."` for server errors, and calculate p95 with
+`histogram_quantile(0.95, sum by (le, route, method) (rate(http_request_duration_seconds_bucket[1m])))`.
+Labels use registered templates, including query variants under the same route.
+Pre-routing failures and unknown URLs share `unmatched`. Aborted responses are excluded.

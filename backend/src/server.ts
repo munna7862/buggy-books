@@ -1,3 +1,4 @@
+import { metricsApp } from './metrics';
 import http from 'http';
 import { Server } from 'socket.io';
 import app from './app';
@@ -105,6 +106,10 @@ export const stopEventSimulation = (): void => {
 
 if (process.env.NODE_ENV !== 'test') {
   startEventSimulation();
+  if (process.env.BB_METRICS === '1') {
+    const host = process.env.BB_METRICS_HOST === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1';
+    metricsApp.listen(9464, host);
+  }
   server.listen(PORT, () => {
     logger.info(`BuggyBooks Backend API Server running on port ${PORT}`, {
       port: PORT,

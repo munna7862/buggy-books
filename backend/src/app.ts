@@ -1,3 +1,4 @@
+import { measureRequests } from './metrics';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -14,6 +15,7 @@ import { errorHandler } from './middleware/error.middleware';
 import { ForbiddenError } from './errors/app-error';
 
 const app = express();
+if (process.env.BB_METRICS === '1') app.use(measureRequests);
 
 app.use(cookieParser());
 app.use(correlationIdMiddleware);
