@@ -173,3 +173,19 @@ filter `status=~"5.."` for server errors, and calculate p95 with
 `histogram_quantile(0.95, sum by (le, route, method) (rate(http_request_duration_seconds_bucket[1m])))`.
 Labels use registered templates, including query variants under the same route.
 Pre-routing failures and unknown URLs share `unmatched`. Aborted responses are excluded.
+
+### Disposable catalog traces
+
+Tracing is off unless `BB_TRACING=loopback` (local Jaeger at 127.0.0.1:4318)
+or `BB_TRACING=compose` (isolated test network with Jaeger at jaeger:4318).
+Use only on an isolated synthetic backend. Keep the collector unpublished.
+For native tests start Jaeger with loopback-only listeners, then run the built
+backend with `BB_TRACING=loopback npm start --prefix backend`.
+
+Only GET requests handled by the catalog list route with a sampled W3C version
+00 traceparent produce spans. The caller supplies the trace and parent IDs.
+Use fresh random IDs, never application identifiers. The OpenTelemetry SDK
+records handler time, method, route template and completed response status.
+No automatic instrumentation, baggage, tracestate or request payload is exported.
+The fixed OTLP transport uses a bounded queue and timeout. A missing collector
+can drop spans without blocking the API. In-flight spans can be lost on exit.
