@@ -31,3 +31,4 @@
 ## Sprint Review Comments & Refinement Loop
 
 - PR #117 independent review caught an incomplete workspace lockfile during transfer. Restore the intact tested file, parse both lockfiles and compare uploaded Git blob hashes with local files before updating the branch.
+- PR #118 independent review identified missing coverage records. Added API_TRACE_01 and API_TRACE_02 to the backend catalog for both passing Jest tests.

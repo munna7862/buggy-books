@@ -1,3 +1,4 @@
+import { catalogTracing } from '../tracing';
 import { Router, Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { monitorEventLoopDelay } from 'perf_hooks';
@@ -64,7 +65,7 @@ const authenticateToken = (req: Request, res: Response, next: NextFunction) => {
 };
 
 // --- Standard API Routes ---
-router.get('/books', asyncHandler(bookController.getBooks));
+router.get('/books', ...catalogTracing(process.env.BB_TRACING), asyncHandler(bookController.getBooks));
 router.get('/books/:id', asyncHandler(bookController.getBookById));
 router.post('/login', asyncHandler(authController.login));
 router.post('/register', asyncHandler(authController.register));
