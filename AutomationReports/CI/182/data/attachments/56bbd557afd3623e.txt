@@ -1,0 +1,160 @@
+[2026-12-30 19:30:02] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798621202707-fb3cc3fb
+[2026-12-30 19:30:02] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/test/reset
+[2026-12-30 19:30:02] INFO: ✅ Resetting test database to baseline Success! Status: 200 OK
+[2026-12-30 19:30:02] INFO: 📥 Response Payload: {
+  "success": true,
+  "message": "Session pw-w3-2-1798621202707-fb3cc3fb test state reset successfully",
+  "sessionId": "pw-w3-2-1798621202707-fb3cc3fb"
+}
+[2026-12-30 19:30:02] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/test/books/1/stock
+[2026-12-30 19:30:02] INFO: 📤 Request Payload: {
+  "stock": 1
+}
+[2026-12-30 19:30:02] INFO: ✅ Setting Book 1 stock count to 1 Success! Status: 200 OK
+[2026-12-30 19:30:02] INFO: 📥 Response Payload: {
+  "success": true,
+  "bookId": "1",
+  "stock": 1,
+  "version": 2
+}
+[2026-12-30 19:30:02] INFO: Verifying stock is set to exactly 1 - Matched: [1]
+[2026-12-30 19:30:02] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/register
+[2026-12-30 19:30:02] INFO: 📤 Request Payload: {
+  "username": "racer_a_1798621202874",
+  "password": "Password123!",
+  "fullName": "Alice Racer"
+}
+[2026-12-30 19:30:03] INFO: ✅ Registering Buyer A Success! Status: 201 Created
+[2026-12-30 19:30:03] INFO: 📥 Response Payload: {
+  "message": "Registration successful",
+  "username": "racer_a_1798621202874",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJhY2VyX2FfMTc5ODYyMTIwMjg3NCIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTg2MjEyMDMsImV4cCI6MTc5ODYyMjEwM30.b1a7SsBzZ-sunvsiSeMr9kP0N0E03LUiiibsNxgfYFQ",
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJhY2VyX2FfMTc5ODYyMTIwMjg3NCIsInR5cGUiOiJyZWZyZXNoIiwiZmFtaWx5IjoiNTJmNGM1MzEtMDQ0Ni00NzMyLTgxMTQtMDAyYmUyOWMzYWJmIiwiaWF0IjoxNzk4NjIxMjAzLCJleHAiOjE4MDEyMTMyMDMsImp0aSI6ImRjYzJjMjI4LTUwMDEtNDI1Zi1hM2M2LWQyMzk3MzVlNDQyNSJ9.8_RLzrKdXXHzW7PUAKzYHSuomhiRh-6CjvGk1wwVjTA"
+}
+[2026-12-30 19:30:03] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/login
+[2026-12-30 19:30:03] INFO: 📤 Request Payload: {
+  "username": "racer_a_1798621202874",
+  "password": "Password123!"
+}
+[2026-12-30 19:30:03] INFO: ✅ Authenticating Buyer A Success! Status: 200 OK
+[2026-12-30 19:30:03] INFO: 📥 Response Payload: {
+  "message": "Login successful",
+  "username": "racer_a_1798621202874",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJhY2VyX2FfMTc5ODYyMTIwMjg3NCIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTg2MjEyMDMsImV4cCI6MTc5ODYyMjEwM30.b1a7SsBzZ-sunvsiSeMr9kP0N0E03LUiiibsNxgfYFQ",
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJhY2VyX2FfMTc5ODYyMTIwMjg3NCIsInR5cGUiOiJyZWZyZXNoIiwiZmFtaWx5IjoiZDllZGE3NDctM2RjZi00OWJiLTlmYzgtOWZiNjE2NzRkNWJlIiwiaWF0IjoxNzk4NjIxMjAzLCJleHAiOjE4MDEyMTMyMDMsImp0aSI6ImRjYjM2OTEzLWFiOTgtNDE2Yy1hNWI0LWVhZGFlY2Q5OGY3NSJ9.8HTwH5KDPc5G2SRlx0pQYiAoib8qgUwOfnqYaLmpjZ0"
+}
+[2026-12-30 19:30:03] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/register
+[2026-12-30 19:30:03] INFO: 📤 Request Payload: {
+  "username": "racer_b_1798621202874",
+  "password": "Password123!",
+  "fullName": "Bob Racer"
+}
+[2026-12-30 19:30:03] INFO: ✅ Registering Buyer B Success! Status: 201 Created
+[2026-12-30 19:30:03] INFO: 📥 Response Payload: {
+  "message": "Registration successful",
+  "username": "racer_b_1798621202874",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJhY2VyX2JfMTc5ODYyMTIwMjg3NCIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTg2MjEyMDMsImV4cCI6MTc5ODYyMjEwM30.P1ma7QmIwK_n_J8-S4_ztDRpf3IL7mpjpbJ_GoSnRcY",
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJhY2VyX2JfMTc5ODYyMTIwMjg3NCIsInR5cGUiOiJyZWZyZXNoIiwiZmFtaWx5IjoiYWJmMDAxYTgtMzUzYS00ZWM0LTkyZGUtZDA4N2M4OGE5Y2QxIiwiaWF0IjoxNzk4NjIxMjAzLCJleHAiOjE4MDEyMTMyMDMsImp0aSI6ImRkMjUwNzk0LWE5NmQtNGZlZC1hNjYwLTg0MGIxYjVmNmNhZSJ9.k6_84-avymi4rjS_eMDHMWbInzLhp5s_XbwN-fbb_oI"
+}
+[2026-12-30 19:30:03] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/login
+[2026-12-30 19:30:03] INFO: 📤 Request Payload: {
+  "username": "racer_b_1798621202874",
+  "password": "Password123!"
+}
+[2026-12-30 19:30:03] INFO: ✅ Authenticating Buyer B Success! Status: 200 OK
+[2026-12-30 19:30:03] INFO: 📥 Response Payload: {
+  "message": "Login successful",
+  "username": "racer_b_1798621202874",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJhY2VyX2JfMTc5ODYyMTIwMjg3NCIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTg2MjEyMDMsImV4cCI6MTc5ODYyMjEwM30.P1ma7QmIwK_n_J8-S4_ztDRpf3IL7mpjpbJ_GoSnRcY",
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJhY2VyX2JfMTc5ODYyMTIwMjg3NCIsInR5cGUiOiJyZWZyZXNoIiwiZmFtaWx5IjoiZmE0MTY1YjEtZDcwZC00ZWUwLTlhMjEtYmRjOWI1MmUwN2JkIiwiaWF0IjoxNzk4NjIxMjAzLCJleHAiOjE4MDEyMTMyMDMsImp0aSI6ImI2YjE3MmMxLTQ4YWUtNDI4MS04YzM0LWViODhmNDEwNmVmMSJ9.zGO4InZSF7pwRHWBMbHbzoskLdE7EZxTcOidc0wSluo"
+}
+[2026-12-30 19:30:03] INFO: Verifying Buyer A session cookie exists - Condition met (true)
+[2026-12-30 19:30:03] INFO: Verifying Buyer B session cookie exists - Condition met (true)
+[2026-12-30 19:30:03] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/cart
+[2026-12-30 19:30:03] INFO: 📤 Request Payload: {
+  "bookId": "1"
+}
+[2026-12-30 19:30:03] INFO: ✅ Buyer A adding last stock book to cart Success! Status: 200 OK
+[2026-12-30 19:30:03] INFO: 📥 Response Payload: [
+  {
+    "id": "1",
+    "title": "The Great Buggy Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "price": 10.99,
+    "genre": "Classic",
+    "description": "A story of wealth, obsession, and bugs in the Jazz Age.",
+    "image": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=600&auto=format&fit=crop",
+    "stock": 1,
+    "version": 2
+  }
+]
+[2026-12-30 19:30:03] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/cart
+[2026-12-30 19:30:03] INFO: 📤 Request Payload: {
+  "bookId": "1"
+}
+[2026-12-30 19:30:03] INFO: ✅ Buyer B adding last stock book to cart Success! Status: 200 OK
+[2026-12-30 19:30:03] INFO: 📥 Response Payload: [
+  {
+    "id": "1",
+    "title": "The Great Buggy Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "price": 10.99,
+    "genre": "Classic",
+    "description": "A story of wealth, obsession, and bugs in the Jazz Age.",
+    "image": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=600&auto=format&fit=crop",
+    "stock": 1,
+    "version": 2
+  }
+]
+[2026-12-30 19:30:03] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/checkout/process
+[2026-12-30 19:30:03] INFO: 🚀 Making POST request to http://127.0.0.1:4000/api/checkout/process
+[2026-12-30 19:30:03] INFO: 📤 Request Payload: {
+  "firstName": "Alice",
+  "lastName": "Racer",
+  "creditCard": "1111222233334444"
+}
+[2026-12-30 19:30:03] INFO: 📤 Request Payload: {
+  "firstName": "Bob",
+  "lastName": "Racer",
+  "creditCard": "5555666677778888"
+}
+[2026-12-30 19:30:03] INFO: ✅ Buyer A initiating concurrent checkout Success! Status: 200 OK
+[2026-12-30 19:30:03] INFO: 📥 Response Payload: {
+  "success": true,
+  "message": "Order processed successfully",
+  "orderId": "326b3356-b7ac-4c73-9da0-3499e0b9c02d"
+}
+[2026-12-30 19:30:03] ERROR: ❌ Buyer B initiating concurrent checkout Failed! Status: 409 Conflict | Response: {
+  "error": "Conflict: Optimistic lock conflict: version mismatch (expected 2, found 3)",
+  "errorName": "ConflictError",
+  "correlationId": "603327c1-9941-4e5a-9602-0a8d5b15fbac"
+}
+[2026-12-30 19:30:03] ERROR: ❌ Buyer B initiating concurrent checkout Failed! Status: 409 Conflict | Response: {
+  "error": "Conflict: Optimistic lock conflict: version mismatch (expected 2, found 3)",
+  "errorName": "ConflictError",
+  "correlationId": "603327c1-9941-4e5a-9602-0a8d5b15fbac"
+}
+[2026-12-30 19:30:03] INFO: Verifying exactly one request succeeded with 200 - Condition met (true)
+[2026-12-30 19:30:03] INFO: Verifying competing request rejected with 409 Conflict - Condition met (true)
+[2026-12-30 19:30:03] INFO: 🚀 Making GET request to http://127.0.0.1:4000/api/books/1
+[2026-12-30 19:30:03] INFO: ✅ Fetching updated inventory stock for Book 1 Success! Status: 200 OK
+[2026-12-30 19:30:03] INFO: 📥 Response Payload: {
+  "id": "1",
+  "title": "The Great Buggy Gatsby",
+  "author": "F. Scott Fitzgerald",
+  "price": 10.99,
+  "genre": "Classic",
+  "description": "A story of wealth, obsession, and bugs in the Jazz Age.",
+  "image": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=600&auto=format&fit=crop",
+  "stock": 0,
+  "version": 3
+}
+[2026-12-30 19:30:03] INFO: Asserting stock count is exactly 0 - Matched: [0]
+[2026-12-30 19:30:04] INFO: Navigating to Chaos Control Dashboard: http://127.0.0.1:5173/admin/chaos
+[2026-12-30 19:30:05] INFO: Verifying Chaos Dashboard container is visible - Element is visible
+[2026-12-30 19:30:05] INFO: Asserting chaos dashboard is visible - Matched: [true]
+[2026-12-30 19:30:05] INFO: Reading status badge text
+[2026-12-30 19:30:05] INFO: Selecting High Contention preset
+[2026-12-30 19:30:05] INFO: Clicking Apply Chaos Config button
+[2026-12-30 19:30:05] INFO: Clicking Reset Factory Defaults button
+[2026-12-30 19:30:06] INFO: Cleaned up ephemeral test session: pw-w3-2-1798621202707-fb3cc3fb
