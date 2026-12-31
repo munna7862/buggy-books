@@ -1,3 +1,0 @@
-[2026-12-27 05:45:25] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798312525436-e4858b02
-[2026-12-27 05:45:26] INFO: Verifying orphaned form label and unlinked input ID under chaos mode - Condition met (true)
-[2026-12-27 05:45:27] INFO: Cleaned up ephemeral test session: pw-w3-2-1798312525436-e4858b02
