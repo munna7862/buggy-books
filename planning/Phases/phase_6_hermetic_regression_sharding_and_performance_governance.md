@@ -51,7 +51,7 @@ graph LR
      - Session-scoped chaos isolation in [testController.ts](file:///c:/BuggyBooks/buggy-books/backend/src/controllers/testController.ts) via `x-test-session-id`.
      - Global Playwright `auth.setup.ts` generating `.auth/user.json` storageState.
      - Migration of API contract specs from Axios wrapper to native Playwright `request: APIRequestContext`.
-   - *Status*: `[PLANNED]`
+   - *Status*: `[COMPLETED]`
 
 2. **[Sprint 6.2: Playwright Native Dynamic Sharding, Matrix Decoupling & Engine-Scoped Visual Regression](file:///c:/BuggyBooks/buggy-books/planning/Sprints/sprint_6_2_native_sharding_and_engine_scoped_visual_regression.md)**
    - *Estimated Effort*: 5 Story Points
@@ -60,7 +60,7 @@ graph LR
      - Playwright `@playwright/test` blob reporter and consolidated `merge-reports` workflow job.
      - Decoupling API regression tests from browser matrix into a single lightweight Node runner.
      - Engine-scoping visual regression diffs to prevent WebKit/Firefox snapshot errors.
-   - *Status*: `[PLANNED]`
+   - *Status*: `[COMPLETED]`
 
 3. **[Sprint 6.3: Multi-Tiered Performance Baselines, Endurance Telemetry & Flaky Quarantine Governance](file:///c:/BuggyBooks/buggy-books/planning/Sprints/sprint_6_3_performance_telemetry_baselines_and_quarantine_governance.md)**
    - *Estimated Effort*: 5 Story Points
@@ -69,7 +69,7 @@ graph LR
      - Multi-tiered golden baselines: `baseline-smoke.json` (5 VUs), `baseline-catalog.json` (50 VUs), `baseline-soak.json` (25 VUs).
      - Production benchmarking mode (`NODE_ENV=production`) and monotonic heap drift telemetry in [soak-load.js](file:///c:/BuggyBooks/buggy-books/performance/scenarios/soak-load.js).
      - Closed-loop quarantine workflow `.github/workflows/quarantine-audit.yml` and universal Playwright trace upload on failure.
-   - *Status*: `[PLANNED]`
+   - *Status*: `[COMPLETED]`
 
 ---
 

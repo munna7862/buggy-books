@@ -141,7 +141,7 @@ Always-on hurdles: obfuscated form field names (for example `txt_usr_77`), a del
 | `quarantine-audit.yml` | schedule, manual | Repeats quarantined tests to check stability |
 | `publish-images.yml` | push to `main`, manual | Builds and pushes the backend and frontend images to GHCR |
 | `codacy.yml` | push, pull request, schedule | Codacy security scan |
-| `mobile-ci.yml` | pull request, push to `main`, nightly, manual | Mobile lint, typecheck, Jest and APK build; Maestro on an Android emulator on `main`, nightly, or a PR labelled `run-mobile-e2e` |
+| `mobile-ci.yml` | pull request, push to `main`, nightly, manual | Mobile lint, typecheck, Jest and APK build; Maestro and Appium on an Android emulator on `main`, nightly, or a PR labelled `run-mobile-e2e` |
 
 The Playwright test cases are listed in [specs/test_cases_catalog.md](specs/test_cases_catalog.md).
 

@@ -51,7 +51,7 @@ graph LR
      - Native `webServer` orchestration in `playwright.config.ts` for zero-configuration local runs.
      - Local seed credential fallbacks in `env.config.ts` (`testuser` / `password123`).
      - Cross-browser and mobile device emulation (Chromium, WebKit/Safari, Firefox, Pixel 5, iPhone 13).
-   - *Status*: `[PLANNED]`
+   - *Status*: `[COMPLETED]`
 
 3. **[Sprint 5.3: Performance Endurance, Soak Testing & Automated Baseline Regression Detection](file:///c:/BuggyBooks/buggy-books/planning/Sprints/sprint_5_3_performance_endurance_and_baseline_regression.md)**
    - *Estimated Effort*: 5 Story Points
@@ -59,7 +59,7 @@ graph LR
      - 15–30 minute soak benchmark (`soak-load.js`) and capacity saturation benchmark (`breakpoint-test.js`).
      - Relative delta latency regression checks in `performance/report-perf-summary.js` (fail on > +20% delta).
      - Dedicated scheduled/nightly GitHub Actions workflow for long-running endurance suites.
-   - *Status*: `[PLANNED]`
+   - *Status*: `[COMPLETED]`
 
 ---
 
