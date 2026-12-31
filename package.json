@@ -49,5 +49,8 @@
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
+  },
+  "overrides": {
+    "ws@^8.0.0": "^8.23.4"
   }
 }
