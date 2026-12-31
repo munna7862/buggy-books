@@ -21,9 +21,9 @@ Both Render services are on the free tier and sleep after about 15 minutes idle.
 
 ## Status
 
-Version `1.0.0`. Phases 1-10 of the roadmap are delivered, plus the backend dual-auth (Bearer token) part of Phase 11. The first mobile app attempt (Phases 11-12) was reviewed and removed. The revised Android plan is in [planning/Master/mobile_app_master_plan.md](planning/Master/mobile_app_master_plan.md); Sprint M0.1 (contracts, APK build, Maestro smoke login) is in progress. The latest change publishes the backend and frontend images to GHCR.
+Version `1.0.0`. Phases 1-10 of the roadmap are delivered, plus the backend dual-auth (Bearer token) part of Phase 11. The first mobile app attempt (Phases 11-12) was reviewed and removed. Its replacement, an Android app, is done through Sprint M3.1: sign-in, catalog, cart, checkout, orders and profile, opt-in mobile chaos, and Maestro and Appium suites. iOS is deferred. The plan is in [planning/Master/mobile_app_master_plan.md](planning/Master/mobile_app_master_plan.md).
 
-The roadmap is in [planning/Master/master_plan.md](planning/Master/master_plan.md) and [planning/Master/mobile_app_master_plan.md](planning/Master/mobile_app_master_plan.md). Some phase files under `planning/Phases/` still show "Planned" in their header although their sprints have merged.
+The roadmap is in [planning/Master/master_plan.md](planning/Master/master_plan.md) and [planning/Master/mobile_app_master_plan.md](planning/Master/mobile_app_master_plan.md).
 
 ## Tech stack
 
@@ -150,8 +150,8 @@ The Playwright test cases are listed in [specs/test_cases_catalog.md](specs/test
 ```
 backend/            Express API: controllers, services, repositories, middleware, chaos store, Jest tests
 frontend/           React app: catalog, book detail, cart, checkout, profile, login, register, chaos dashboard
-mobile/             Android app (Expo SDK 58 development build): login and placeholder catalog so far
-mobile-automation/  Maestro flows; ids and credentials come from shared/contracts
+mobile/             Android app (Expo SDK 58): sign-in, catalog, cart, checkout, orders, profile, chaos settings
+mobile-automation/  Maestro flows and Appium + WebdriverIO specs; ids and credentials come from shared/contracts
 playwright-e2e/     Playwright UI and API tests
 performance/        k6 scenarios, baselines and reporting scripts
 shared/             shared TypeScript types; contracts/ holds API routes, mobile test IDs and seeded fixtures
