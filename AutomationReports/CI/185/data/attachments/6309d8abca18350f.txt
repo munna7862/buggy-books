@@ -1,0 +1,2 @@
+[2026-12-31 19:26:02] INFO:  Registration setup status Success !! Actual and Expected Values are:: 201
+[2026-12-31 19:26:02] INFO:  Security status for SQL injection pattern in username Success !! Actual and Expected Values are:: true

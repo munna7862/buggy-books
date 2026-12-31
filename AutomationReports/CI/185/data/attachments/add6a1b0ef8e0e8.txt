@@ -1,0 +1,3 @@
+[2026-12-31 19:27:07] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798707427110-a1c0e7b4
+[2026-12-31 19:27:08] INFO: Asserting book card border-color is red (red >= 200), actual: rgb(240, 66, 66) - Condition met (true)
+[2026-12-31 19:27:08] INFO: Cleaned up ephemeral test session: pw-w4-3-1798707427110-a1c0e7b4
