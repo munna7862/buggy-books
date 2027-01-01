@@ -1,0 +1,6 @@
+{
+  "USER_PREFIX": "api_wish_",
+  "PASSWORD": "Password123!",
+  "BOOK_IDS": ["1", "2", "3"],
+  "REORDER_IDS": ["3", "1", "2"]
+}

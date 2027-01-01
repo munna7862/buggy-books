@@ -29,3 +29,15 @@ export interface PaginatedBooks {
   totalPages: number;
   limit: number;
 }
+
+/** Item saved in a user's prioritized reading wishlist. */
+export interface WishlistItem {
+  id: string;
+  title: string;
+  author: string;
+  price: number;
+  image: string;
+  genre?: string;
+  priority: number;
+  addedAt: string;
+}

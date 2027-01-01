@@ -105,6 +105,7 @@ All routes are under `/api`. Session auth uses an httpOnly `token` cookie; non-b
 | Auth | `POST /login`, `POST /register`, `POST /logout`, `POST /auth/refresh` |
 | Books | `GET /books` (search and paging), `GET /books/:id`, `GET /inventory/report` (slow on purpose when chaos is on) |
 | Cart | `GET /cart`, `POST /cart`, `DELETE /cart/:bookId`, `DELETE /cart` |
+| Wishlist | `GET /wishlist`, `POST /wishlist`, `PUT /wishlist/reorder`, `POST /wishlist/:bookId/move-to-cart`, `DELETE /wishlist/:bookId`, `DELETE /wishlist` |
 | Checkout and orders | `POST /checkout/process`, `GET /orders` |
 | Profile | `GET /profile`, `POST /profile/upload` (avatar) |
 | Ops | `GET /health`, `GET /metrics`, `GET /csrf-token` |
@@ -114,7 +115,7 @@ A WebSocket server (Socket.IO) runs on the same port as the API.
 
 ## Chaos switches
 
-`POST /api/test/config` changes these at runtime. `POST /api/test/reset` restores the defaults and clears carts and orders. The settings are global to the server, so reset them after each test.
+`POST /api/test/config` changes these at runtime. `POST /api/test/reset` restores the defaults and clears carts, orders, and wishlists. The settings are global to the server, so reset them after each test.
 
 | Setting | Default | Effect |
 | --- | --- | --- |

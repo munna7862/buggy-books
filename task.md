@@ -1,29 +1,29 @@
-# Task Backlog: Feature #6 PR 1 — Sandboxed Payment iFrame & 3DS Challenge
+# Task Backlog: Feature #6 PR 2 — Drag-and-Drop Reading Wishlist
 
-## Current Focus: Opt-in `usePaymentIframe` chaos toggle, isolated embed routes, 3DS OTP challenge modal, and Playwright E2E coverage
+## Current Focus: Full-stack `/api/wishlist` (session-sandboxed), native HTML5 Drag-and-Drop `/wishlist` UI, authenticated save buttons, and E2E coverage
 
-**Branch**: `feature/payment-iframe-hurdle`  
-**Plan Sequence**: PR 1 of 3 (Payment iFrame & 3DS -> Drag-and-Drop Wishlist -> Virtualized/Infinite-Scroll Catalog)
+**Branch**: `feature/drag-drop-wishlist`  
+**Plan Sequence**: PR 2 of 3 (PR #124 merged -> **Drag-and-Drop Wishlist** -> Virtualized/Infinite-Scroll Catalog)
 
 ---
 
 ## 1. Task Checklist & Personas
 
+- [x] **DevOps / Setup**:
+  - [x] Squash-merge PR #124 (`de61485`), sync local `main`, and branch `feature/drag-drop-wishlist`.
 - [x] **Dev Architect / Senior SDE**:
-  - [x] Add `usePaymentIframe?: boolean` to `shared/types/chaos.types.d.ts`, `backend/src/data/chaosStore.ts`, and `backend/src/controllers/testController.ts` (strict Zod schema).
-  - [x] Add same-origin `postMessage` protocol helper (`paymentIframeProtocol.ts`) with runtime type guards and per-mount `channelId`.
-  - [x] Add isolated `/embed/payment-frame` (`PaymentFramePage.tsx`) and `/embed/three-ds-frame` (`ThreeDSFramePage.tsx`) routes outside `AppShell`.
-  - [x] Add `PaymentIframeForm.tsx`, `ThreeDSChallengeModal.tsx`, wire `PaymentStep.tsx`, `Checkout.tsx`, `ChaosContext.tsx` (`refreshConfig`), `ChaosDashboard.tsx` (`#toggle-payment-iframe`), and HSL styles (`_pages.css`).
+  - [x] Add `WishlistItem` to `shared/types/book.types.d.ts` and export from `shared/types/index.d.ts`.
+  - [x] Add prototype-safe `wishlists` store and CRUD/reorder methods to `backend/src/data/dataStore.ts` (reset cleanly by `resetData()`).
+  - [x] Add `backend/src/services/wishlist.service.ts`, `backend/src/controllers/wishlistController.ts`, and authenticated `/api/wishlist*` routes in `backend/src/routes/api.ts`.
+  - [x] Add frontend API methods (`frontend/src/api.ts`), MSW handlers (`frontend/src/mocks/handlers.ts`), `useWishlist.ts`, `Wishlist.tsx`, `/wishlist` protected route and authenticated navbar link (`App.tsx`), authenticated-only toggle buttons (`Catalog.tsx`, `BookDetail.tsx`), and HSL styles (`_pages.css`).
 - [x] **SDET / QA Specialist**:
-  - [x] Add backend Jest tests in `testController.test.ts` (default, validation, isolation, reset).
-  - [x] Add frontend Vitest tests in `PaymentIframe.test.tsx`, `Checkout.test.tsx`, and `ChaosDashboard.test.tsx`.
-  - [x] Extend `CheckoutPage` and `ChaosDashboardPage` POMs with `frameLocator` getters and wrappers.
-  - [x] Create `Test_008_PaymentIframeAnd3DS.spec.ts`, mirrored JSON test data, and sync `specs/test_cases_catalog.md`, `intentional_bugs.md`, and `README.md`.
+  - [x] Add backend Jest tests (`backend/src/__tests__/wishlist.test.ts`).
+  - [x] Add frontend Vitest tests (`Wishlist.test.tsx` + `Catalog.test.tsx`).
+  - [x] Create `WishlistPage` POM, register fixture in `base.fixture.ts`, extend `CatalogPage`, add `Test_001_DragDropWishlist.spec.ts` + `Test_001_WishlistApi.spec.ts` with mirrored JSON data.
+  - [x] Synchronize `specs/test_cases_catalog.md`, `README.md`, and `intentional_bugs.md`.
 - [x] **Verification & Review**:
-  - [x] Initial local verification passed (`lint`, `typecheck`, `build`, Jest `141/141`, Vitest `86/86`, Mobile `53/53`, `contracts.test.ts` `29/29`, `finalize-spec` `33/33` & `11/11`).
-  - [x] Initial Playwright Chromium E2E caught real button-reuse auto-submit bug (`UI_IFRAME_01`, `UI_IFRAME_03`) and hidden switch label click (`UI_IFRAME_04`).
-  - [x] Complete independent review via fresh `research` subagent and resolve all valid findings (`CHANGES_REQUESTED` -> fixed).
-  - [x] Re-verify full suite and Playwright Chromium E2E post-fixes (`12/12` passed, `0` retries).
+  - [x] Run local `lint`, `typecheck`, `test:unit`, `test:mobile`, `contracts.test.ts`, `finalize-spec`, and Playwright Chromium/API specs (including `VIS_REG_01`).
+  - [x] Complete independent review via fresh `research` subagent and resolve all valid findings.
 - [ ] **DevOps / Release**:
   - [ ] Sync with `origin/main`, push branch, open PR, wait for all CI checks green, squash-merge, and sync local `main`.
 
@@ -33,15 +33,13 @@
 
 | Gate / Reviewer | Target Role | Review Feedback & Comments | Gate Status |
 | :--- | :--- | :--- | :--- |
-| **Independent Reviewer** | Dev / Security / QA | Initial verdict `CHANGES_REQUESTED` (0 CRITICAL, 0 HIGH, 4 MEDIUM, 8 LOW, 6 NIT). All valid findings + E2E button-reuse, switch-label, and legacy `CheckoutPage` caller fixes verified 100% green (`lint`, `typecheck`, Jest `141/141`, Vitest `89/89`, Mobile `53/53`, `finalize-spec` `33/33` & `11/11`, Playwright Checkout E2E `12/12`). | `[APPROVED]` |
+| **Independent Reviewer** | Dev / Security / QA | Initial verdict `CHANGES_REQUESTED` (1 HIGH, 5 MEDIUM, 8 LOW, 6 NIT). All findings resolved and verified green. | `[APPROVED]` |
 
 ## Sprint Review Comments & Refinement Loop
 
-- `[E2E_RUN] -> [SDE]`: Clicking `#wizard-next-btn` on Step 2 swapped in `<button type="submit">Complete Payment</button>` without distinct React `key` props, causing immediate form submit and opening `#three-ds-modal` automatically on Step 3 arrival. **Fix**: Added `key="wizard-next"` and `key="wizard-submit"` in `Checkout.tsx`.
-- `[E2E_RUN] -> [QA]`: `.chaos-switch` hides `#toggle-payment-iframe` checkbox visually (`opacity: 0; width: 0; height: 0`). **Fix**: Click `label[for="toggle-payment-iframe"]` in `ChaosDashboardPage.togglePaymentIframe`.
-- `[E2E_RUN] -> [QA]`: Legacy `completePaymentSuccessfully` and `completePaymentAfterInvalidCardRetry` in `CheckoutPage` had relied on the old Step 2 -> Step 3 auto-submit bug. **Fix**: Explicitly advance to Step 3 (`waitForStepActive(3)`) before calling `submitPaymentUntilConfirmation`. Verified across `Test_001`, `Test_002`, `Test_004`, `Test_005`, and `Test_008_PaymentIframeAnd3DS` (`12/12` passed, `0` retries).
-- `[INDEPENDENT_REVIEW] -> [SDE]` (MEDIUM #1): Stale `formData` closure in `PaymentFramePage.updateField` could overwrite batched/autofill updates. **Fix**: Added synchronous `formDataRef` (plus `dirtyFieldsRef` for LOW #9 early-typing protection).
-- `[INDEPENDENT_REVIEW] -> [SDE]` (MEDIUM #2): 3DS approval lacked double-submit guard. **Fix**: Added `submittedRef`/disabled buttons in `ThreeDSFramePage`, `settledRef` in `ThreeDSChallengeModal`, and `status === 'loading'` guard in `useCheckout.submit()`.
-- `[INDEPENDENT_REVIEW] -> [SDE]` (MEDIUM #3): `ChaosContext` polling could overwrite newer `refreshConfig()` response or fire after unmount. **Fix**: Added shared monotonic `requestIdRef` and `mountedRef`.
-- `[INDEPENDENT_REVIEW] -> [QA]` (MEDIUM #4 & LOW #11–#12): `UI_IFRAME_01`/`03` used non-polling `isStepIndicatorActive(3)`; `UI_IFRAME_02`/`03` omitted `POST /api/test/config` status check; iframe clicks called `BasePage.doClick` mobile-menu logic. **Fix**: Added `waitForStepActive`, `clickInFrame`, `isThreeDsErrorBannerVisible`, HTTP 200 checks, and expanded `PaymentIframe.test.tsx`.
-- `[INDEPENDENT_REVIEW] -> [SDE/DOCS]` (LOW #5–#8, #10 & NIT #13–#17): Upgraded `createFrameChannelId` to `crypto.getRandomValues`, gated `BB_PAYMENT_META` behind `isFrameReadyRef`, added `extractPaymentData`, Escape cancel + focus restore + `max-height: 90vh` on 3DS modal, `inputMode="numeric"`/`maxLength={6}` on OTP, redacted CVV log, aligned type imports and `PaymentStep` indentation, and clarified isolated same-origin iframe / demo OTP behavior in `intentional_bugs.md`.
+- `[Independent Reviewer] -> [Senior SDE / QA]`: **HIGH #1** `BookDetail.test.tsx` lacked `<AuthProvider>` and wishlist API mocks -> Fixed: wrapped renders in `<AuthProvider>`, added wishlist mocks + `localStorage.clear()`, added unauth/auth toggle tests.
+- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #2** `useWishlist.ts`/`Wishlist.tsx` concurrent drag/action race could stall busy flags -> Fixed: added `activeMutationRef`, `isAnyBusy`, `clearing` flag, disabled drags/controls while busy, released flags cleanly in `finally`.
+- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #3 & #4** `Catalog.tsx`/`BookDetail.tsx` stale wishlist state across logout/user/`:id` switch, scalar toggle lock, and `401` `undefined` crash -> Fixed: keyed wishlist state by `username` (and `username:id`), `Set<string>` for `Catalog` toggles, seq/mounted guards, and `if (!res || !Array.isArray(res.items)) return;`.
+- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #5** `wishlist.service.ts` non-atomic `moveToCart` -> Fixed: added atomic `dataStore.moveWishlistItemToCart(username, book)` saving once with prototype-safe key assignment.
+- `[Independent Reviewer] -> [QA]`: **MEDIUM #6** Reset tests registered a new username instead of re-registering the same user -> Fixed in both `wishlist.test.ts` and `Test_001_WishlistApi.spec.ts`.
+- `[Independent Reviewer] -> [Dev / Security / QA]`: **LOW #7–#14 & NIT #15–#20** -> Fixed: `401`/undefined guards & duplicate-ID check in `useWishlist.ts`; `encodeURIComponent` + empty guard in `api.ts`; `BadRequestError` on unsafe username in `dataStore.ts`; `.max(1000)` on `reorderWishlistSchema`; CSRF cookie/Bearer test in `wishlist.test.ts`; exact `URL.pathname` matcher + `evaluateAll` in `wishlist.page.ts`; per-test `x-test-session-id` + cleanup + random suffix + `201` asserts in `Test_001_WishlistApi.spec.ts`; `#2`/`#3` badge asserts in `Test_001_DragDropWishlist.spec.ts`; `handleDragLeave` `contains(relatedTarget)` check; aligned `'In Wishlist'` label, `aria-label`, and `aria-hidden` icons; WCAG AA hover contrast & `.sr-only` `clip-path`; MSW handler validation; `README.md` reset doc update.

@@ -24,6 +24,10 @@ export class CatalogPage extends BasePage {
     return this.page.locator(`#add-to-cart-${bookId}`);
   }
 
+  private getWishlistToggleButton(bookId: number): Locator {
+    return this.page.locator(`#wishlist-toggle-${bookId}`);
+  }
+
   private get alertStatus(): Locator {
     return this.page.getByRole('status');
   }
@@ -190,6 +194,16 @@ export class CatalogPage extends BasePage {
     await this.clickAddToCartForBook(bookId);
     await responsePromise;
     await this.waitForCartStatusMessage('added to cart');
+  }
+
+  public async saveBookToWishlist(bookId: number): Promise<void> {
+    const btn = this.getWishlistToggleButton(bookId);
+    const responsePromise = this.page.waitForResponse(
+      res => res.url().includes('/api/wishlist') && res.request().method() === 'POST' && (res.status() === 200 || res.status() === 201),
+    );
+    await this.doClick(btn, `Saving book id ${bookId} to wishlist`);
+    await responsePromise;
+    await expect(btn).toContainText('In Wishlist', { timeout: 15000 });
   }
 
   public async getGridWrapperCount(): Promise<number> {

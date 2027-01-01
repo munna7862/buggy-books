@@ -130,6 +130,70 @@ export const handlers = [
   }),
 
   // -------------------------------------------------------------------------
+  // Wishlist
+  // -------------------------------------------------------------------------
+  http.get(`${BASE}/wishlist`, () => {
+    return HttpResponse.json([]);
+  }),
+
+  http.post(`${BASE}/wishlist`, async ({ request }) => {
+    const body = (await request.json()) as { bookId: string };
+    const book = MOCK_BOOKS.find((b) => b.id === body.bookId);
+    if (!book) {
+      return HttpResponse.json({ error: "Book not found" }, { status: 404 });
+    }
+    return HttpResponse.json(
+      {
+        added: true,
+        items: [{ ...book, priority: 1, addedAt: new Date().toISOString() }],
+      },
+      { status: 201 }
+    );
+  }),
+
+  http.put(`${BASE}/wishlist/reorder`, async ({ request }) => {
+    const body = (await request.json()) as { bookIds?: unknown };
+    if (!Array.isArray(body.bookIds)) {
+      return HttpResponse.json({ error: "bookIds must be an array" }, { status: 400 });
+    }
+    const seen = new Set<string>();
+    const items = [];
+    for (let idx = 0; idx < body.bookIds.length; idx++) {
+      const id = body.bookIds[idx];
+      if (typeof id !== "string" || seen.has(id)) {
+        return HttpResponse.json({ error: "bookIds must contain unique book IDs" }, { status: 400 });
+      }
+      const book = MOCK_BOOKS.find((b) => b.id === id);
+      if (!book) {
+        return HttpResponse.json({ error: "Unknown bookId in reorder payload" }, { status: 400 });
+      }
+      seen.add(id);
+      items.push({ ...book, priority: idx + 1, addedAt: new Date().toISOString() });
+    }
+    return HttpResponse.json({ items });
+  }),
+
+  http.post(`${BASE}/wishlist/:bookId/move-to-cart`, ({ params }) => {
+    const book = MOCK_BOOKS.find((b) => b.id === params.bookId);
+    if (!book) {
+      return HttpResponse.json({ error: "Book not in wishlist" }, { status: 404 });
+    }
+    return HttpResponse.json({ wishlist: [], cart: [book] });
+  }),
+
+  http.delete(`${BASE}/wishlist`, () => {
+    return HttpResponse.json({ success: true, items: [] });
+  }),
+
+  http.delete(`${BASE}/wishlist/:bookId`, ({ params }) => {
+    const book = MOCK_BOOKS.find((b) => b.id === params.bookId);
+    if (!book) {
+      return HttpResponse.json({ error: "Book not in wishlist" }, { status: 404 });
+    }
+    return HttpResponse.json({ items: [] });
+  }),
+
+  // -------------------------------------------------------------------------
   // Checkout (intentionally flaky — 15% of the time returns 500)
   // -------------------------------------------------------------------------
   http.post(`${BASE}/checkout/process`, () => {
