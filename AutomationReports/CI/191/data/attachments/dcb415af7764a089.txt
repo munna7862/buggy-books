@@ -1,0 +1,16 @@
+[2027-01-02 04:50:53] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w7-2-1798827653701-065df865
+[2027-01-02 04:50:53] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 04:50:54] INFO: Clicking on Sign Up link
+[2027-01-02 04:50:55] INFO: Entering full name: Profile Summary User
+[2027-01-02 04:50:55] INFO: Entering username: profile_user_1798827653841_a2fb75e6
+[2027-01-02 04:50:55] INFO: Entering password: Password123!
+[2027-01-02 04:50:55] INFO: Entering confirming password: Password123!
+[2027-01-02 04:50:55] INFO: Clicking on Create Account button
+[2027-01-02 04:50:56] INFO: Verifying landing on Checkout Page
+[2027-01-02 04:50:56] INFO: Checking if Checkout label is visible
+[2027-01-02 04:50:56] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 04:50:56] INFO: Clicking on Profile navbar link
+[2027-01-02 04:50:57] INFO: Getting profile info section text
+[2027-01-02 04:50:57] INFO: Getting profile avatar preview image src
+[2027-01-02 04:51:02] INFO: Verifying profile page renders registered full name, username, and avatar preview - Condition met (true)
+[2027-01-02 04:51:02] INFO: Cleaned up ephemeral test session: pw-w7-2-1798827653701-065df865

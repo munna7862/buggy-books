@@ -1,0 +1,18 @@
+[2027-01-02 04:50:16] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798827616545-486e5f3e
+[2027-01-02 04:50:17] INFO: Clicking on Sign Up link
+[2027-01-02 04:50:17] INFO: Entering full name: Full profile_user_cyWsq
+[2027-01-02 04:50:17] INFO: Entering username: profile_user_cyWsq
+[2027-01-02 04:50:17] INFO: Entering password: Password123!
+[2027-01-02 04:50:17] INFO: Entering confirming password: Password123!
+[2027-01-02 04:50:18] INFO: Clicking on Create Account button
+[2027-01-02 04:50:18] INFO: Verifying landing on Checkout Page
+[2027-01-02 04:50:18] INFO: Checking if Checkout label is visible
+[2027-01-02 04:50:18] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 04:50:18] INFO: Clicking on Profile navbar link
+[2027-01-02 04:50:19] INFO: Selecting file for avatar upload: /home/runner/work/buggy-books/buggy-books/playwright-e2e/src/test-data/ui/Profile/valid_avatar.png
+[2027-01-02 04:50:19] INFO: Clicking Upload Image button
+[2027-01-02 04:50:19] INFO: Getting profile avatar preview image src
+[2027-01-02 04:50:19] INFO: Verifying avatar preview image src points to uploads path - Condition met (true)
+[2027-01-02 04:50:19] INFO: Getting upload success message text
+[2027-01-02 04:50:19] INFO: Verifying avatar upload success status message - Matched: [Avatar updated successfully!]
+[2027-01-02 04:50:19] INFO: Cleaned up ephemeral test session: pw-w3-2-1798827616545-486e5f3e

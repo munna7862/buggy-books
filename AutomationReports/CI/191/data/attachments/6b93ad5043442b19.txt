@@ -1,0 +1,38 @@
+[2027-01-02 04:50:05] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w2-1-1798827605735-a9711178
+[2027-01-02 04:50:05] INFO: Verifying chaos config update returns 200 - Matched: [200]
+[2027-01-02 04:50:06] INFO: Clicking on Sign Up link
+[2027-01-02 04:50:06] INFO: Entering full name: Full iframe_xOX9wv
+[2027-01-02 04:50:07] INFO: Entering username: iframe_xOX9wv
+[2027-01-02 04:50:07] INFO: Entering password: Password123!
+[2027-01-02 04:50:07] INFO: Entering confirming password: Password123!
+[2027-01-02 04:50:07] INFO: Clicking on Create Account button
+[2027-01-02 04:50:07] INFO: Verifying landing on Checkout Page
+[2027-01-02 04:50:07] INFO: Checking if Checkout label is visible
+[2027-01-02 04:50:08] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 04:50:08] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 04:50:08] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 04:50:08] INFO: Clicking on Add to Cart button for book id: 1
+[2027-01-02 04:50:10] INFO: Waiting for cart status message: added to cart
+[2027-01-02 04:50:10] INFO: Cart status message "added to cart" is visible
+[2027-01-02 04:50:10] INFO: Clicking on Cart link
+[2027-01-02 04:50:10] INFO: Clicking on Proceed to Checkout button
+[2027-01-02 04:50:11] INFO: Entering first name: Grace
+[2027-01-02 04:50:11] INFO: Entering last name: Hopper
+[2027-01-02 04:50:11] INFO: Entering shipping address: 742 Sandbox Way
+[2027-01-02 04:50:11] INFO: Entering city: Frame City
+[2027-01-02 04:50:11] INFO: Clicking on Next Step button to trigger validation
+[2027-01-02 04:50:11] INFO: Waiting for sandboxed payment card iframe and inputs to load
+[2027-01-02 04:50:12] INFO: Checking if direct card input is present - Element is not visible
+[2027-01-02 04:50:12] INFO: Verifying direct card input is replaced by payment iframe - Matched: [false]
+[2027-01-02 04:50:12] INFO: Entering card number inside payment iframe
+[2027-01-02 04:50:12] INFO: Entering expiry inside payment iframe: 12/30
+[2027-01-02 04:50:12] INFO: Entering CVV inside payment iframe
+[2027-01-02 04:50:12] INFO: Clicking on Next Step button to trigger validation
+[2027-01-02 04:50:12] INFO: Verifying Step 3 indicator is active after iframe card entry - Matched: [true]
+[2027-01-02 04:50:12] INFO: Clicking Complete Payment button
+[2027-01-02 04:50:13] INFO: Waiting for 3DS challenge modal and OTP iframe to be visible
+[2027-01-02 04:50:13] INFO: Entering 3DS OTP code inside iframe
+[2027-01-02 04:50:13] INFO: Clicking Verify & Authorize inside 3DS iframe
+[2027-01-02 04:50:13] INFO: Waiting for 3DS challenge modal to close
+[2027-01-02 04:50:13] INFO: Waiting for order confirmation message: Payment Successful
+[2027-01-02 04:50:13] INFO: Cleaned up ephemeral test session: pw-w2-1-1798827605735-a9711178

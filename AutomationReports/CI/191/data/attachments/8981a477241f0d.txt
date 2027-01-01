@@ -1,0 +1,3 @@
+[2027-01-02 04:51:05] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w5-0-1798827665728-7e7917d0
+[2027-01-02 04:51:06] INFO: Verifying WebSocket status dot has status-connected class - Matched: [true]
+[2027-01-02 04:51:06] INFO: Cleaned up ephemeral test session: pw-w5-0-1798827665728-7e7917d0
