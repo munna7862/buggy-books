@@ -206,6 +206,33 @@ describe('Wishlist API (/api/wishlist)', () => {
       .send({ bookId: '1' });
     expect(cookieRes.status).toBe(403);
 
+    // Fetch valid double-submit CSRF token tied to the auth cookie
+    const csrfRes = await request(app)
+      .get('/api/csrf-token')
+      .set('Cookie', [tokenCookie]);
+    expect(csrfRes.status).toBe(200);
+    const csrfCookies = csrfRes.headers['set-cookie'] as unknown as string[];
+    const csrfCookie = csrfCookies.find((c) => c.startsWith('psifi.x-csrf-token='))!;
+    const csrfToken = csrfRes.body.csrfToken as string;
+
+    // Cookie-auth mutation with mismatched x-csrf-token is rejected with 403
+    const badCsrfRes = await request(app)
+      .post('/api/wishlist')
+      .set('Cookie', [tokenCookie, csrfCookie])
+      .set('x-csrf-token', 'invalid')
+      .set('x-enforce-csrf', 'true')
+      .send({ bookId: '2' });
+    expect(badCsrfRes.status).toBe(403);
+
+    // Cookie-auth mutation with valid matching x-csrf-token succeeds with 201
+    const validCsrfRes = await request(app)
+      .post('/api/wishlist')
+      .set('Cookie', [tokenCookie, csrfCookie])
+      .set('x-csrf-token', csrfToken)
+      .set('x-enforce-csrf', 'true')
+      .send({ bookId: '2' });
+    expect(validCsrfRes.status).toBe(201);
+
     // Bearer-auth mutation is exempt from CSRF
     const bearerRes = await request(app)
       .post('/api/wishlist')

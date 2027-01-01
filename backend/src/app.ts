@@ -32,8 +32,33 @@ const hasVerifiedBearerToken = (authHeader?: string): boolean => {
   }
 };
 
+const shouldSkipCsrfProtection = (req: express.Request): boolean => {
+  // Native clients authenticate with a Bearer token and have no CSRF exposure,
+  // but only a token that verifies may skip the check.
+  if (hasVerifiedBearerToken(req.headers.authorization)) return true;
+
+  // Skip for auth endpoints (login, register, logout, refresh)
+  const authPaths = ['/api/login', '/api/register', '/api/logout', '/api/auth/refresh'];
+  if (authPaths.includes(req.path)) return true;
+
+  // Skip for test/chaos endpoints
+  if (req.path.startsWith('/api/test/')) return true;
+
+  // Allow test suite to explicitly enforce CSRF testing in test mode
+  if (req.headers['x-enforce-csrf'] === 'true') return false;
+
+  // Skip in test mode or if bypass headers are set (allows E2E tests to bypass CSRF)
+  if (
+    config.isTest ||
+    req.headers['x-bypass-csrf'] === 'true' ||
+    req.headers['x-bypass-rate-limit'] === 'true'
+  ) return true;
+
+  return false;
+};
+
 // --- CSRF Protection (Double-Submit Cookie Pattern) ---
-const { doubleCsrfProtection, generateCsrfToken } = doubleCsrf({
+const { generateCsrfToken, invalidCsrfTokenError, validateRequest } = doubleCsrf({
   getSecret: () => config.jwtSecret,
   getSessionIdentifier: (req) => req.cookies?.token || '',
   cookieName: 'psifi.x-csrf-token',
@@ -46,35 +71,33 @@ const { doubleCsrfProtection, generateCsrfToken } = doubleCsrf({
   size: 64,
   ignoredMethods: ['GET', 'HEAD', 'OPTIONS'],
   getCsrfTokenFromRequest: (req) => req.headers['x-csrf-token'] as string,
-  skipCsrfProtection: (req) => {
-    // Native clients authenticate with a Bearer token and have no CSRF exposure,
-    // but only a token that verifies may skip the check.
-    if (hasVerifiedBearerToken(req.headers.authorization)) return true;
-
-    // Skip for auth endpoints (login, register, logout, refresh)
-    const authPaths = ['/api/login', '/api/register', '/api/logout', '/api/auth/refresh'];
-    if (authPaths.includes(req.path)) return true;
-
-    // Skip for test/chaos endpoints
-    if (req.path.startsWith('/api/test/')) return true;
-
-    // Allow test suite to explicitly enforce CSRF testing in test mode
-    if (req.headers['x-enforce-csrf'] === 'true') return false;
-
-    // Skip in test mode or if bypass headers are set (allows E2E tests to bypass CSRF)
-    if (
-      config.isTest ||
-      req.headers['x-bypass-csrf'] === 'true' ||
-      req.headers['x-bypass-rate-limit'] === 'true'
-    ) return true;
-
-    return false;
-  },
+  skipCsrfProtection: shouldSkipCsrfProtection,
 });
 
 export { generateCsrfToken };
 
-app.use(doubleCsrfProtection);
+const CSRF_IGNORED_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+const verifyCsrfToken = (
+  csrfCookie: unknown,
+  csrfHeader: unknown,
+  req: express.Request,
+): boolean => {
+  if (typeof csrfCookie !== 'string' || csrfCookie.length === 0) return false;
+  if (typeof csrfHeader !== 'string' || csrfHeader.length === 0) return false;
+  return validateRequest(req);
+};
+
+app.use((req, res, next) => {
+  req.csrfToken = (options) => generateCsrfToken(req, res, options);
+  if (CSRF_IGNORED_METHODS.has(req.method) || shouldSkipCsrfProtection(req)) {
+    return next();
+  }
+  if (!req.cookies || !verifyCsrfToken(req.cookies['psifi.x-csrf-token'], req.headers['x-csrf-token'], req)) {
+    return next(invalidCsrfTokenError);
+  }
+  return next();
+});
 
 // Structured request logging
 app.use((req, res, next) => {
