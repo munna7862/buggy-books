@@ -1,0 +1,5 @@
+[2027-01-01 21:40:50] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1798801850669-ece76040
+[2027-01-01 21:40:51] INFO: Verifying .catalog-book-cover has transform CSS property before hover (value: none) - Condition met (true)
+[2027-01-01 21:40:51] INFO: Hovering over first book card
+[2027-01-01 21:40:51] INFO: Verifying .catalog-book-cover transform contains matrix values after hover (value: matrix(1.01173, 0.00345421, -0.00345421, 1.01173, 0, 0)) - Condition met (true)
+[2027-01-01 21:40:51] INFO: Cleaned up ephemeral test session: pw-w1-0-1798801850669-ece76040
