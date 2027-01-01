@@ -1,0 +1,9 @@
+[2027-01-02 00:21:27] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w2-1-1798811487463-1c2eb9f7
+[2027-01-02 00:21:27] INFO: Validating matching string scalar values - Matched: [BuggyBooks Diagnostic Test]
+[2027-01-02 00:21:27] INFO: Validating matching number scalar values - Matched: [42]
+[2027-01-02 00:21:27] INFO: Validating positive number condition - Condition met (true)
+[2027-01-02 00:21:27] ERROR: Testing intentional mismatch failure diff - Expected: [42] but Received: [99]
+[2027-01-02 00:21:27] ERROR: Testing intentional mismatch failure diff - Expected: [42] but Received: [99]
+[2027-01-02 00:21:27] ERROR: Testing intentional false condition - Condition failed (false)
+[2027-01-02 00:21:27] ERROR: Testing intentional false condition - Condition failed (false)
+[2027-01-02 00:21:27] INFO: Cleaned up ephemeral test session: pw-w2-1-1798811487463-1c2eb9f7

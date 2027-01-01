@@ -1,0 +1,2 @@
+[2027-01-02 00:21:39] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798811499975-29ba5361
+[2027-01-02 00:21:40] INFO: Cleaned up ephemeral test session: pw-w4-3-1798811499975-29ba5361
