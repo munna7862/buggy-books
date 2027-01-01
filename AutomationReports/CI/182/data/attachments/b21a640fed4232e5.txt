@@ -1,3 +1,0 @@
-[2026-12-30 19:30:24] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798621224939-29900b92
-[2026-12-30 19:30:25] INFO: Asserting book cover has blur filter, actual: blur(1.5px) - Condition met (true)
-[2026-12-30 19:30:25] INFO: Cleaned up ephemeral test session: pw-w4-3-1798621224939-29900b92

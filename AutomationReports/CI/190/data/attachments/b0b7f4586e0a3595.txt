@@ -1,0 +1,14 @@
+[2027-01-02 04:14:14] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1798825454395-beb14242
+[2027-01-02 04:14:14] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 04:14:15] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 04:14:15] INFO: Filling search input with: Mockingbird
+[2027-01-02 04:14:15] INFO: Clicking Search button
+[2027-01-02 04:14:15] INFO: Verifying search results books count - Matched: [1]
+[2027-01-02 04:14:15] INFO: Getting catalog result count text
+[2027-01-02 04:14:16] INFO: Verifying result count text contains search query - Condition met (true)
+[2027-01-02 04:14:16] INFO: Getting first book title in catalog
+[2027-01-02 04:14:16] INFO: Verifying search result book title - Matched: [To Kill a Mockingbird Exception]
+[2027-01-02 04:14:16] INFO: Clicking Clear search button
+[2027-01-02 04:14:16] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 04:14:16] INFO: Verifying catalog count after search clear - Matched: [8]
+[2027-01-02 04:14:16] INFO: Cleaned up ephemeral test session: pw-w1-0-1798825454395-beb14242

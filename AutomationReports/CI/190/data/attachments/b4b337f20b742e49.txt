@@ -1,0 +1,16 @@
+[2027-01-02 04:14:51] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798825491598-9e9d342c
+[2027-01-02 04:14:52] INFO: Clicking on Sign Up link
+[2027-01-02 04:14:53] INFO: Entering full name: Full profile_user_Rq4Qv
+[2027-01-02 04:14:53] INFO: Entering username: profile_user_Rq4Qv
+[2027-01-02 04:14:53] INFO: Entering password: Password123!
+[2027-01-02 04:14:53] INFO: Entering confirming password: Password123!
+[2027-01-02 04:14:53] INFO: Clicking on Create Account button
+[2027-01-02 04:14:53] INFO: Verifying landing on Checkout Page
+[2027-01-02 04:14:53] INFO: Checking if Checkout label is visible
+[2027-01-02 04:14:54] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 04:14:54] INFO: Clicking on Profile navbar link
+[2027-01-02 04:14:54] INFO: Selecting file for avatar upload: /home/runner/work/buggy-books/buggy-books/playwright-e2e/src/test-data/ui/Profile/valid_avatar.png
+[2027-01-02 04:14:54] INFO: Clicking Upload Image button
+[2027-01-02 04:14:54] INFO: Getting upload error message text
+[2027-01-02 04:14:54] INFO: Verifying upload chaos 500 error message - Condition met (true)
+[2027-01-02 04:14:54] INFO: Cleaned up ephemeral test session: pw-w4-3-1798825491598-9e9d342c

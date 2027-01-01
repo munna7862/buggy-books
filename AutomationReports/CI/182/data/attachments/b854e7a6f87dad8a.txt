@@ -1,3 +1,0 @@
-[2026-12-30 19:29:37] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w2-1-1798621177257-90825a9b
-[2026-12-30 19:29:39] INFO: Verifying Axe detects missing image alt text under chaos mode - Condition met (true)
-[2026-12-30 19:29:39] INFO: Cleaned up ephemeral test session: pw-w2-1-1798621177257-90825a9b

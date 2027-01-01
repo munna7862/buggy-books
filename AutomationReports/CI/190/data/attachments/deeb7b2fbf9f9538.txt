@@ -1,0 +1,16 @@
+[2027-01-02 04:14:15] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798825455101-7c6031f3
+[2027-01-02 04:14:15] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 04:14:16] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 04:14:16] INFO: Clicking on book title link for book ID: 2
+[2027-01-02 04:14:16] INFO: Verifying book detail URL - Condition met (true)
+[2027-01-02 04:14:16] INFO: Getting book detail title
+[2027-01-02 04:14:16] INFO: Verifying book detail title - Matched: [To Kill a Mockingbird Exception]
+[2027-01-02 04:14:16] INFO: Getting book detail author
+[2027-01-02 04:14:16] INFO: Verifying book detail author - Matched: [by Harper Lee]
+[2027-01-02 04:14:16] INFO: Getting book detail price
+[2027-01-02 04:14:16] INFO: Verifying book detail price - Matched: [$15.50]
+[2027-01-02 04:14:16] INFO: Getting book detail description
+[2027-01-02 04:14:16] INFO: Verifying book detail description - Matched: [A coming-of-age tale with unhandled exceptions.]
+[2027-01-02 04:14:16] INFO: Clicking Back to Catalog link
+[2027-01-02 04:14:16] INFO: Verifying back to catalog URL - Condition met (true)
+[2027-01-02 04:14:16] INFO: Cleaned up ephemeral test session: pw-w4-3-1798825455101-7c6031f3

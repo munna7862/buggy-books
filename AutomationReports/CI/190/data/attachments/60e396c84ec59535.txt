@@ -1,0 +1,7 @@
+[2027-01-02 04:14:47] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798825487264-2a3f9e37
+[2027-01-02 04:14:47] INFO:  Legacy equality comparison Success !! Actual and Expected Values are:: alpha
+[2027-01-02 04:14:47] INFO: Verifying legacy compareTwoValues returns true - Matched: [true]
+[2027-01-02 04:14:47] ERROR:  Legacy inequality comparison Failed!! Expected Value:: beta || Actual Value:: alpha
+[2027-01-02 04:14:47] ERROR:  Legacy inequality comparison Failed!! Expected Value:: beta || Actual Value:: alpha
+[2027-01-02 04:14:47] INFO: Verifying legacy compareTwoValues returns false on mismatch - Matched: [false]
+[2027-01-02 04:14:47] INFO: Cleaned up ephemeral test session: pw-w4-3-1798825487264-2a3f9e37
