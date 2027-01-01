@@ -88,6 +88,21 @@ const verifyCsrfToken = (
   return validateRequest(req);
 };
 
+// Real-world production rate limiter (600 max per IP per minute)
+const limiter = rateLimit({
+  windowMs: config.rateLimit.windowMs,
+  max: config.rateLimit.max,
+  message: 'Too many requests, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => {
+    return config.isTest || req.headers['x-bypass-rate-limit'] === 'true';
+  }
+});
+
+// Apply rate limiter before CSRF/JWT verification and all routes
+app.use(limiter);
+
 app.use((req, res, next) => {
   req.csrfToken = (options) => generateCsrfToken(req, res, options);
   if (CSRF_IGNORED_METHODS.has(req.method) || shouldSkipCsrfProtection(req)) {
@@ -157,21 +172,6 @@ app.get('/api/csrf-token', (req, res) => {
   const token = generateCsrfToken(req, res);
   res.json({ csrfToken: token });
 });
-
-// Real-world production rate limiter (600 max per IP per minute)
-const limiter = rateLimit({
-  windowMs: config.rateLimit.windowMs,
-  max: config.rateLimit.max,
-  message: 'Too many requests, please try again later.',
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: (req) => {
-    return config.isTest || req.headers['x-bypass-rate-limit'] === 'true';
-  }
-});
-
-// Apply rate limiter to all routes
-app.use(limiter);
 
 // Serve uploads statically
 app.use('/uploads', express.static(config.uploadsDir));
