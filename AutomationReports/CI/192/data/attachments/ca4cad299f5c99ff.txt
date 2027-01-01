@@ -1,0 +1,11 @@
+[2027-01-02 05:09:43] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w10-3-1798828783699-b42f1332
+[2027-01-02 05:09:44] INFO: Clicking on Login link
+[2027-01-02 05:09:44] INFO: Entering username: chaosUser_1798828783807
+[2027-01-02 05:09:44] INFO: Entering password: Password123!
+[2027-01-02 05:09:44] INFO: Clicking on Sign In button
+[2027-01-02 05:09:45] INFO: Verifying landing on Checkout Page
+[2027-01-02 05:09:45] INFO: Checking if Checkout label is visible
+[2027-01-02 05:09:46] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 05:09:46] INFO: Clicking on Checkout link
+[2027-01-02 05:09:46] INFO: Asserting checkout button has margin-left: 15px, actual: 15px - Condition met (true)
+[2027-01-02 05:09:46] INFO: Cleaned up ephemeral test session: pw-w10-3-1798828783699-b42f1332

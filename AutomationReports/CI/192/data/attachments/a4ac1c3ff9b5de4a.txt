@@ -1,0 +1,30 @@
+[2027-01-02 05:09:46] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w10-3-1798828786530-ec0af6ec
+[2027-01-02 05:09:46] INFO: Clicking on Sign Up link
+[2027-01-02 05:09:47] INFO: Entering full name: Full wish_VotPoX
+[2027-01-02 05:09:47] INFO: Entering username: wish_VotPoX
+[2027-01-02 05:09:47] INFO: Entering password: Password123!
+[2027-01-02 05:09:47] INFO: Entering confirming password: Password123!
+[2027-01-02 05:09:47] INFO: Clicking on Create Account button
+[2027-01-02 05:09:47] INFO: Verifying landing on Checkout Page
+[2027-01-02 05:09:47] INFO: Checking if Checkout label is visible
+[2027-01-02 05:09:47] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 05:09:47] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 05:09:48] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 05:09:48] INFO: Saving book id 1 to wishlist
+[2027-01-02 05:09:48] INFO: Saving book id 2 to wishlist
+[2027-01-02 05:09:48] INFO: Saving book id 3 to wishlist
+[2027-01-02 05:09:48] INFO: Clicking Wishlist link in navbar
+[2027-01-02 05:09:48] INFO: Verifying initial wishlist book order matches added order - Matched: [["1","2","3"]]
+[2027-01-02 05:09:48] INFO: Reading priority badge for book 1
+[2027-01-02 05:09:48] INFO: Verifying Book 1 priority #1 - Matched: [#1]
+[2027-01-02 05:09:48] INFO: Reading priority badge for book 3
+[2027-01-02 05:09:48] INFO: Verifying Book 3 priority #3 - Matched: [#3]
+[2027-01-02 05:09:48] INFO: Dragging wishlist book 3 onto book 1
+[2027-01-02 05:09:48] INFO: Reading priority badge for book 3
+[2027-01-02 05:09:48] INFO: Verifying Book 3 moved to priority #1 - Matched: [#1]
+[2027-01-02 05:09:48] INFO: Reading priority badge for book 1
+[2027-01-02 05:09:48] INFO: Verifying Book 1 moved to priority #2 - Matched: [#2]
+[2027-01-02 05:09:48] INFO: Reading priority badge for book 2
+[2027-01-02 05:09:48] INFO: Verifying Book 2 moved to priority #3 - Matched: [#3]
+[2027-01-02 05:09:49] INFO: Verifying dragged wishlist order persisted across reload - Matched: [["3","1","2"]]
+[2027-01-02 05:09:49] INFO: Cleaned up ephemeral test session: pw-w10-3-1798828786530-ec0af6ec

@@ -1,0 +1,14 @@
+[2027-01-02 05:08:30] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1798828710711-05e6426a
+[2027-01-02 05:08:30] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 05:08:31] INFO: Filling search input with: Classic
+[2027-01-02 05:08:31] INFO: Clicking Search button
+[2027-01-02 05:08:31] INFO: Getting catalog result count text
+[2027-01-02 05:08:31] INFO: Verifying search count text matches 8 Classic books - Condition met (true)
+[2027-01-02 05:08:32] INFO: Checking if virtualized catalog end marker is visible - Element is visible
+[2027-01-02 05:08:32] INFO: Verifying end marker visible after loading all search matches - Matched: [true]
+[2027-01-02 05:08:32] INFO: Clicking Clear search button
+[2027-01-02 05:08:32] INFO: Verifying viewport reset to windowStart 0 after clear - Matched: [0]
+[2027-01-02 05:08:32] INFO: Verifying initial batch size restored after clear - Matched: [5]
+[2027-01-02 05:08:32] INFO: Checking if virtual book row 1 is rendered - Element is visible
+[2027-01-02 05:08:32] INFO: Verifying Book 1 is rendered again at top after clearing search - Matched: [true]
+[2027-01-02 05:08:32] INFO: Cleaned up ephemeral test session: pw-w1-0-1798828710711-05e6426a

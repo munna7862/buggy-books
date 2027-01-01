@@ -1,0 +1,8 @@
+[2027-01-02 05:09:42] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w9-1-1798828782393-9b9c6cf6
+[2027-01-02 05:09:42] INFO: Clicking on Login link
+[2027-01-02 05:09:43] INFO: Entering username: admin
+[2027-01-02 05:09:43] INFO: Entering password: wrongPassword123@
+[2027-01-02 05:09:43] INFO: Clicking on Sign In button
+[2027-01-02 05:09:44] INFO: Getting error banner text
+[2027-01-02 05:09:44] INFO: Verifying if error message is correct - Matched: [Unauthorized: Invalid credentials]
+[2027-01-02 05:09:44] INFO: Cleaned up ephemeral test session: pw-w9-1-1798828782393-9b9c6cf6

@@ -1,0 +1,18 @@
+[2027-01-02 05:09:17] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w5-1-1798828757628-0e633e2a
+[2027-01-02 05:09:18] INFO: Clicking on Sign Up link
+[2027-01-02 05:09:18] INFO: Entering full name: Full profile_user_x2cWD
+[2027-01-02 05:09:18] INFO: Entering username: profile_user_x2cWD
+[2027-01-02 05:09:18] INFO: Entering password: Password123!
+[2027-01-02 05:09:18] INFO: Entering confirming password: Password123!
+[2027-01-02 05:09:18] INFO: Clicking on Create Account button
+[2027-01-02 05:09:19] INFO: Verifying landing on Checkout Page
+[2027-01-02 05:09:19] INFO: Checking if Checkout label is visible
+
+[Failure Hook] Capturing state for failing test: "UI_UPL_04: Upload Chaos Failure Recovery @regression @chaos"...
+[Failure Hook] Failure state successfully captured and written to:
+  DOM Snapshot:  file:////home/runner/work/buggy-books/buggy-books/playwright-e2e/reports/snapshots/failure-dom.html
+  ARIA Snapshot: file:////home/runner/work/buggy-books/buggy-books/playwright-e2e/reports/snapshots/failure-aria.yaml
+  Context JSON:  file:////home/runner/work/buggy-books/buggy-books/playwright-e2e/reports/snapshots/failure-context.json
+[Failure Hook] You can now ask Antigravity to heal this test using these failure reports.
+
+[2027-01-02 05:09:34] INFO: Cleaned up ephemeral test session: pw-w5-1-1798828757628-0e633e2a

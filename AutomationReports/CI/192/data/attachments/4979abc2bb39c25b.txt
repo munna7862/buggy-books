@@ -1,0 +1,34 @@
+[2027-01-02 05:08:29] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798828709639-7e5ab1b5
+[2027-01-02 05:08:30] INFO: Clicking on Sign Up link
+[2027-01-02 05:08:30] INFO: Entering full name: Full virt_user_fVu9Se
+[2027-01-02 05:08:30] INFO: Entering username: virt_user_fVu9Se
+[2027-01-02 05:08:30] INFO: Entering password: Password123!
+[2027-01-02 05:08:30] INFO: Entering confirming password: Password123!
+[2027-01-02 05:08:30] INFO: Clicking on Create Account button
+[2027-01-02 05:08:31] INFO: Verifying landing on Checkout Page
+[2027-01-02 05:08:31] INFO: Checking if Checkout label is visible
+[2027-01-02 05:08:31] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 05:08:31] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 05:08:31] INFO: Checking if virtualized catalog viewport is visible - Element is visible
+[2027-01-02 05:08:31] INFO: Verifying virtualized viewport is visible - Matched: [true]
+[2027-01-02 05:08:31] INFO: Checking if classic pagination bar is visible - Element is not visible
+[2027-01-02 05:08:31] INFO: Verifying classic pagination is hidden - Matched: [false]
+[2027-01-02 05:08:31] INFO: Verifying initial batch loaded 5 books - Matched: [5]
+[2027-01-02 05:08:31] INFO: Verifying total books count is 15 - Matched: [15]
+[2027-01-02 05:08:31] INFO: Verifying DOM windowing mounts fewer rows than loaded batch - Condition met (true)
+[2027-01-02 05:08:31] INFO: Checking if virtual book row 15 is rendered - Element is not visible
+[2027-01-02 05:08:31] INFO: Verifying Book 15 is not initially in DOM - Matched: [false]
+[2027-01-02 05:08:32] INFO: Verifying all 15 books loaded after scrolling - Matched: [15]
+[2027-01-02 05:08:32] INFO: Verifying DOM windowing remains active at bottom - Condition met (true)
+[2027-01-02 05:08:33] INFO: Checking if virtual book row 1 is rendered - Element is not visible
+[2027-01-02 05:08:33] INFO: Verifying Book 1 was recycled out of DOM at bottom - Matched: [false]
+[2027-01-02 05:08:33] INFO: Checking if virtualized catalog end marker is visible - Element is visible
+[2027-01-02 05:08:33] INFO: Verifying end-of-catalog marker is visible - Matched: [true]
+[2027-01-02 05:08:33] INFO: Clicking on Add to Cart button for book id: 15
+[2027-01-02 05:08:33] INFO: Waiting for cart status message: added to cart
+[2027-01-02 05:08:33] INFO: Cart status message "added to cart" is visible
+[2027-01-02 05:08:33] INFO: Clicking on Cart link
+[2027-01-02 05:08:34] INFO: Verifying Cart contains 1 book - Matched: [1]
+[2027-01-02 05:08:34] INFO: Getting cart item text
+[2027-01-02 05:08:34] INFO: Verifying Cart contains Book 15 (Don Quixote de la Repository) - Condition met (true)
+[2027-01-02 05:08:34] INFO: Cleaned up ephemeral test session: pw-w3-2-1798828709639-7e5ab1b5
