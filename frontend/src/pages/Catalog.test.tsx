@@ -189,4 +189,84 @@ describe('Catalog Component Features', () => {
     await waitFor(() => expect(api.removeFromWishlist).toHaveBeenCalledWith('1'));
     await waitFor(() => expect(toggleBtn).toHaveTextContent('Save to Wishlist'));
   });
+
+  it('uses virtualized infinite-scroll mode via ?mode=virtual, loads next page on scroll, and resets on search', async () => {
+    const page1 = {
+      books: Array.from({ length: 5 }, (_, i) => ({
+        id: String(i + 1),
+        title: `Virtual Book ${i + 1}`,
+        author: `Author ${i + 1}`,
+        price: 10,
+        image: `v${i + 1}.png`,
+      })),
+      total: 8,
+      page: 1,
+      totalPages: 2,
+      limit: 5,
+    };
+    const page2 = {
+      books: Array.from({ length: 3 }, (_, i) => ({
+        id: String(i + 6),
+        title: `Virtual Book ${i + 6}`,
+        author: `Author ${i + 6}`,
+        price: 12,
+        image: `v${i + 6}.png`,
+      })),
+      total: 8,
+      page: 2,
+      totalPages: 2,
+      limit: 5,
+    };
+    const searchPage1 = {
+      books: [{ id: '2', title: 'Virtual Book 2', author: 'Author 2', price: 10, image: 'v2.png' }],
+      total: 1,
+      page: 1,
+      totalPages: 1,
+      limit: 5,
+    };
+
+    vi.mocked(api.getBooks)
+      .mockResolvedValueOnce(page1)
+      .mockResolvedValueOnce(page2)
+      .mockResolvedValueOnce(searchPage1)
+      .mockResolvedValueOnce(page1);
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/?mode=virtual']}>
+          <Catalog />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      expect(document.getElementById('virtual-catalog-viewport')).toHaveAttribute('data-loaded-count', '5');
+    });
+    expect(document.getElementById('catalog-pagination')).not.toBeInTheDocument();
+    expect(api.getBooks).toHaveBeenCalledWith({ q: '', page: 1, limit: 5 });
+
+    const viewport = document.getElementById('virtual-catalog-viewport')!;
+    Object.defineProperty(viewport, 'clientHeight', { value: 480, configurable: true });
+    Object.defineProperty(viewport, 'scrollTop', { value: 300, configurable: true, writable: true });
+    fireEvent.scroll(viewport);
+
+    await waitFor(() => {
+      expect(api.getBooks).toHaveBeenCalledWith({ q: '', page: 2, limit: 5 });
+      expect(document.getElementById('virtual-catalog-viewport')).toHaveAttribute('data-loaded-count', '8');
+    });
+
+    fireEvent.change(screen.getByPlaceholderText(/search by title/i), { target: { value: 'Book 2' } });
+    fireEvent.click(screen.getByRole('button', { name: /search/i }));
+
+    await waitFor(() => {
+      expect(api.getBooks).toHaveBeenCalledWith({ q: 'Book 2', page: 1, limit: 5 });
+      expect(document.getElementById('virtual-catalog-viewport')).toHaveAttribute('data-total-books', '1');
+    });
+
+    fireEvent.click(document.getElementById('book-search-clear-btn')!);
+    await waitFor(() => {
+      expect(document.getElementById('virtual-catalog-viewport')).toHaveAttribute('data-total-books', '8');
+      expect(document.getElementById('virtual-catalog-viewport')).toHaveAttribute('data-window-start', '0');
+    });
+  });
 });

@@ -1,31 +1,31 @@
-# Task Backlog: Feature #6 PR 2 — Drag-and-Drop Reading Wishlist
+# Task Backlog: Feature #6 PR 3 — Virtualized / Infinite-Scroll Catalog
 
-## Current Focus: Full-stack `/api/wishlist` (session-sandboxed), native HTML5 Drag-and-Drop `/wishlist` UI, authenticated save buttons, and E2E coverage
+## Current Focus: Opt-in `useVirtualizedCatalog` chaos flag (and `?mode=virtual`), DOM-windowed virtualized catalog viewport, progressive infinite loading, and E2E coverage
 
-**Branch**: `feature/drag-drop-wishlist`  
-**Plan Sequence**: PR 2 of 3 (PR #124 merged -> **Drag-and-Drop Wishlist** -> Virtualized/Infinite-Scroll Catalog)
+**Branch**: `feature/virtualized-catalog`  
+**Plan Sequence**: PR 3 of 3 (PR #124 merged -> PR #125 merged -> **Virtualized/Infinite-Scroll Catalog**)
 
 ---
 
 ## 1. Task Checklist & Personas
 
 - [x] **DevOps / Setup**:
-  - [x] Squash-merge PR #124 (`de61485`), sync local `main`, and branch `feature/drag-drop-wishlist`.
+  - [x] Squash-merge PR #125 (`bb79a24`), sync local `main`, and branch `feature/virtualized-catalog`.
 - [x] **Dev Architect / Senior SDE**:
-  - [x] Add `WishlistItem` to `shared/types/book.types.d.ts` and export from `shared/types/index.d.ts`.
-  - [x] Add prototype-safe `wishlists` store and CRUD/reorder methods to `backend/src/data/dataStore.ts` (reset cleanly by `resetData()`).
-  - [x] Add `backend/src/services/wishlist.service.ts`, `backend/src/controllers/wishlistController.ts`, and authenticated `/api/wishlist*` routes in `backend/src/routes/api.ts`.
-  - [x] Add frontend API methods (`frontend/src/api.ts`), MSW handlers (`frontend/src/mocks/handlers.ts`), `useWishlist.ts`, `Wishlist.tsx`, `/wishlist` protected route and authenticated navbar link (`App.tsx`), authenticated-only toggle buttons (`Catalog.tsx`, `BookDetail.tsx`), and HSL styles (`_pages.css`).
+  - [x] Add `useVirtualizedCatalog?: boolean` (default `false`) to `shared/types/chaos.types.d.ts`, `backend/src/data/chaosStore.ts`, and `backend/src/controllers/testController.ts`.
+  - [x] Add `#toggle-virtualized-catalog` switch and preset defaults in `frontend/src/pages/ChaosDashboard.tsx`.
+  - [x] Add optional `enabled` flag to `frontend/src/hooks/useBooks.ts` and create `frontend/src/hooks/useInfiniteBooks.ts`.
+  - [x] Create `frontend/src/components/catalog/VirtualizedCatalogList.tsx`, integrate into `frontend/src/pages/Catalog.tsx` (preserving default `/` DOM for `VIS_REG_01`), and add HSL styles in `frontend/src/styles/_pages.css`.
 - [x] **SDET / QA Specialist**:
-  - [x] Add backend Jest tests (`backend/src/__tests__/wishlist.test.ts`).
-  - [x] Add frontend Vitest tests (`Wishlist.test.tsx` + `Catalog.test.tsx`).
-  - [x] Create `WishlistPage` POM, register fixture in `base.fixture.ts`, extend `CatalogPage`, add `Test_001_DragDropWishlist.spec.ts` + `Test_001_WishlistApi.spec.ts` with mirrored JSON data.
+  - [x] Add Jest coverage in `backend/src/__tests__/testController.test.ts`.
+  - [x] Add Vitest coverage in `ChaosDashboard.test.tsx`, `VirtualizedCatalogList.test.tsx`, and `Catalog.test.tsx`.
+  - [x] Extend `ChaosDashboardPage` and `CatalogPage` POMs; create `Test_003_VirtualizedInfiniteScrollCatalog.spec.ts` + mirrored JSON data (`UI_VIRT_01`–`UI_VIRT_03`).
   - [x] Synchronize `specs/test_cases_catalog.md`, `README.md`, and `intentional_bugs.md`.
 - [x] **Verification & Review**:
-  - [x] Run local `lint`, `typecheck`, `test:unit`, `test:mobile`, `contracts.test.ts`, `finalize-spec`, and Playwright Chromium/API specs (including `VIS_REG_01`).
+  - [x] Run local `lint`, `typecheck`, `test:unit`, `test:mobile`, `contracts.test.ts`, `finalize-spec`, and Playwright Chromium specs (incl. `VIS_REG_01`, `UI_STYLE_01..04`, `UI_CAT_01..05`).
   - [x] Complete independent review via fresh `research` subagent and resolve all valid findings.
 - [ ] **DevOps / Release**:
-  - [ ] Sync with `origin/main`, push branch, open PR, wait for all CI checks green, squash-merge, and sync local `main`.
+  - [ ] Sync with `origin/main`, push branch, open PR 3, wait for all CI checks green, squash-merge, and sync local `main`.
 
 ---
 
@@ -33,13 +33,12 @@
 
 | Gate / Reviewer | Target Role | Review Feedback & Comments | Gate Status |
 | :--- | :--- | :--- | :--- |
-| **Independent Reviewer** | Dev / Security / QA | Initial verdict `CHANGES_REQUESTED` (1 HIGH, 5 MEDIUM, 8 LOW, 6 NIT). All findings resolved and verified green. | `[APPROVED]` |
+| **Independent Reviewer** | Dev / Security / QA | Initial verdict `CHANGES_REQUESTED` (1 HIGH, 5 MEDIUM, 6 LOW, 4 NIT). All findings resolved and verified green. | `[APPROVED]` |
 
 ## Sprint Review Comments & Refinement Loop
 
-- `[Independent Reviewer] -> [Senior SDE / QA]`: **HIGH #1** `BookDetail.test.tsx` lacked `<AuthProvider>` and wishlist API mocks -> Fixed: wrapped renders in `<AuthProvider>`, added wishlist mocks + `localStorage.clear()`, added unauth/auth toggle tests.
-- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #2** `useWishlist.ts`/`Wishlist.tsx` concurrent drag/action race could stall busy flags -> Fixed: added `activeMutationRef`, `isAnyBusy`, `clearing` flag, disabled drags/controls while busy, released flags cleanly in `finally`.
-- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #3 & #4** `Catalog.tsx`/`BookDetail.tsx` stale wishlist state across logout/user/`:id` switch, scalar toggle lock, and `401` `undefined` crash -> Fixed: keyed wishlist state by `username` (and `username:id`), `Set<string>` for `Catalog` toggles, seq/mounted guards, and `if (!res || !Array.isArray(res.items)) return;`.
-- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #5** `wishlist.service.ts` non-atomic `moveToCart` -> Fixed: added atomic `dataStore.moveWishlistItemToCart(username, book)` saving once with prototype-safe key assignment.
-- `[Independent Reviewer] -> [QA]`: **MEDIUM #6** Reset tests registered a new username instead of re-registering the same user -> Fixed in both `wishlist.test.ts` and `Test_001_WishlistApi.spec.ts`.
-- `[Independent Reviewer] -> [Dev / Security / QA]`: **LOW #7–#14 & NIT #15–#20** -> Fixed: `401`/undefined guards & duplicate-ID check in `useWishlist.ts`; `encodeURIComponent` + empty guard in `api.ts`; `BadRequestError` on unsafe username in `dataStore.ts`; `.max(1000)` on `reorderWishlistSchema`; CSRF cookie/Bearer test in `wishlist.test.ts`; exact `URL.pathname` matcher + `evaluateAll` in `wishlist.page.ts`; per-test `x-test-session-id` + cleanup + random suffix + `201` asserts in `Test_001_WishlistApi.spec.ts`; `#2`/`#3` badge asserts in `Test_001_DragDropWishlist.spec.ts`; `handleDragLeave` `contains(relatedTarget)` check; aligned `'In Wishlist'` label, `aria-label`, and `aria-hidden` icons; WCAG AA hover contrast & `.sr-only` `clip-path`; MSW handler validation; `README.md` reset doc update.
+- `[Independent Reviewer] -> [Senior SDE]`: **HIGH #1** Mobile (`<= 720px`) row overflow/overlap and tight desktop margins -> Fixed: reset inherited margins inside `.virtual-book-info`/`.virtual-book-actions`, added `overflow: hidden` on `.virtual-book-row`, switched row height via `matchMedia('(max-width: 720px)')` (`236px` mobile / `172px` desktop), tightened mobile button layout.
+- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #2, LOW #7 & #8** `useInfiniteBooks.ts` stuck `loading`/`loadingMore` on `401` (`undefined`), duplicated `fetchFirstPage`, fragile `mountedRef`, unguarded `retry()`, and non-advancing/empty page refetch loop -> Fixed: staleness guard before `!data` setting explicit error & clearing flags, single `fetchFirstPage` helper, split `mountedRef` effect, ref reset on disable, `retry()` busy guard, and `exhausted` flag for empty/non-advancing pages.
+- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #3** `useBooks({ enabled: false })` -> `true` flashed `"0 books available"` / `"No books found."` -> Fixed: tracked `loadedKey` and derived `loading = enabled && (fetching || loadedKey !== requestKey)`.
+- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #4 & #5, LOW #9** Empty `"0 of 0"` viewport while loading, `aria-live` scroll spam on banner, and unclamped `scrollTop` -> Fixed: return `null` when `loading && books.length === 0`, removed `aria-live` from `#virtual-catalog-banner` and added batch-only `#virtual-catalog-announcement` `sr-only` live region, clamped `scrollTop`.
+- `[Independent Reviewer] -> [QA]`: **MEDIUM #6, LOW #10–#12, NIT #13–#16** -> Fixed: created `useInfiniteBooks.test.ts`; expanded `VirtualizedCatalogList.test.tsx`; tightened `Catalog.test.tsx` (`data-loaded-count="5"` + clear search) and `ChaosDashboard.test.tsx` (preset reset); added `usePaymentIframe`/`useVirtualizedCatalog` to MSW `handlers.ts`; exact `/api/books` pathname & fetch-zone wait + removed unused helpers in `catalog.page.ts`; tightened assertions in `Test_003_VirtualizedInfiniteScrollCatalog.spec.ts` (`renderedCount < loadedCount`, Book 15 cart title, `TestData.TARGET_BOTTOM_BOOK_ID`, clear telemetry, toggle round-trip); documented `?mode=virtual` in `README.md`.

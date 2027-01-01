@@ -268,4 +268,43 @@ describe('Test Controller Session Isolation & Chaos Sandboxing', () => {
     expect(afterResetRes.status).toBe(200);
     expect(afterResetRes.body.usePaymentIframe).toBe(false);
   });
+
+  it('should default, isolate, validate, and reset useVirtualizedCatalog chaos flag', async () => {
+    const initialRes = await request(app).get('/api/test/config');
+    expect(initialRes.status).toBe(200);
+    expect(initialRes.body.useVirtualizedCatalog).toBe(false);
+
+    const invalidRes = await request(app)
+      .post('/api/test/config')
+      .set('x-test-session-id', sessionA)
+      .send({ useVirtualizedCatalog: 'yes' });
+    expect(invalidRes.status).toBe(400);
+
+    const updateRes = await request(app)
+      .post('/api/test/config')
+      .set('x-test-session-id', sessionA)
+      .send({ useVirtualizedCatalog: true });
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.config.useVirtualizedCatalog).toBe(true);
+
+    const sessionBRes = await request(app)
+      .get('/api/test/config')
+      .set('x-test-session-id', sessionB);
+    expect(sessionBRes.status).toBe(200);
+    expect(sessionBRes.body.useVirtualizedCatalog).toBe(false);
+
+    const globalRes = await request(app).get('/api/test/config');
+    expect(globalRes.status).toBe(200);
+    expect(globalRes.body.useVirtualizedCatalog).toBe(false);
+
+    await request(app)
+      .post('/api/test/reset')
+      .set('x-test-session-id', sessionA);
+
+    const afterResetRes = await request(app)
+      .get('/api/test/config')
+      .set('x-test-session-id', sessionA);
+    expect(afterResetRes.status).toBe(200);
+    expect(afterResetRes.body.useVirtualizedCatalog).toBe(false);
+  });
 });

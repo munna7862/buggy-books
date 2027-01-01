@@ -296,4 +296,119 @@ export class CatalogPage extends BasePage {
     await this.eleBooksCount.first().waitFor({ state: 'visible', timeout: 30000 });
   }
 
+  private get catalogPagination(): Locator {
+    return this.page.locator('#catalog-pagination');
+  }
+
+  private get virtualCatalogViewport(): Locator {
+    return this.page.locator('#virtual-catalog-viewport');
+  }
+
+  private get virtualCatalogBanner(): Locator {
+    return this.page.locator('#virtual-catalog-banner');
+  }
+
+  private get virtualBookRows(): Locator {
+    return this.page.locator('#virtual-catalog-viewport .virtual-book-row');
+  }
+
+  private getVirtualBookRow(bookId: string | number): Locator {
+    return this.page.locator(`#virtual-book-row-${bookId}`);
+  }
+
+  private get virtualCatalogEnd(): Locator {
+    return this.page.locator('#virtual-catalog-end');
+  }
+
+  public async isVirtualCatalogVisible(): Promise<boolean> {
+    return await this.doesElementExist(this.virtualCatalogViewport, 'Checking if virtualized catalog viewport is visible');
+  }
+
+  public async isPaginationVisible(): Promise<boolean> {
+    return await this.doesElementExist(this.catalogPagination, 'Checking if classic pagination bar is visible');
+  }
+
+  public async waitForVirtualCatalogLoaded(): Promise<void> {
+    await this.virtualCatalogViewport.waitFor({ state: 'visible', timeout: 30000 });
+    await this.virtualCatalogBanner.waitFor({ state: 'visible', timeout: 30000 });
+    await this.virtualBookRows.first().waitFor({ state: 'visible', timeout: 30000 });
+  }
+
+  public async getVirtualCatalogStats(): Promise<{
+    totalBooks: number;
+    loadedCount: number;
+    renderedCount: number;
+    windowStart: number;
+    windowEnd: number;
+  }> {
+    return await this.virtualCatalogViewport.evaluate((el) => ({
+      totalBooks: Number(el.getAttribute('data-total-books') || '0'),
+      loadedCount: Number(el.getAttribute('data-loaded-count') || '0'),
+      renderedCount: Number(el.getAttribute('data-rendered-count') || '0'),
+      windowStart: Number(el.getAttribute('data-window-start') || '0'),
+      windowEnd: Number(el.getAttribute('data-window-end') || '0'),
+    }));
+  }
+
+  public async isVirtualBookRowVisible(bookId: string | number): Promise<boolean> {
+    return await this.doesElementExist(this.getVirtualBookRow(bookId), `Checking if virtual book row ${bookId} is rendered`);
+  }
+
+  public async scrollVirtualCatalogUntilBookVisible(bookId: string | number, maxSteps = 20): Promise<void> {
+    const targetRow = this.getVirtualBookRow(bookId);
+    for (let step = 0; step < maxSteps; step++) {
+      if (await targetRow.isVisible().catch(() => false)) {
+        return;
+      }
+      const before = await this.getVirtualCatalogStats();
+      const willCrossFetchZone = before.loadedCount < before.totalBooks && await this.virtualCatalogViewport.evaluate((el, increment) => {
+        const nextTop = Math.min(el.scrollTop + increment, el.scrollHeight);
+        return nextTop + el.clientHeight >= el.scrollHeight - 244;
+      }, 340);
+
+      const responsePromise = willCrossFetchZone
+        ? this.page.waitForResponse(
+            (res) => {
+              if (res.status() !== 200) return false;
+              try {
+                return new URL(res.url()).pathname === '/api/books';
+              } catch {
+                return false;
+              }
+            },
+            { timeout: 5000 },
+          ).catch(() => null)
+        : null;
+
+      await this.virtualCatalogViewport.evaluate((el, increment) => {
+        const nextTop = Math.min(el.scrollTop + increment, el.scrollHeight);
+        el.scrollTop = nextTop;
+        el.dispatchEvent(new Event('scroll'));
+      }, 340);
+
+      if (responsePromise) {
+        await responsePromise;
+      }
+
+      await expect.poll(
+        async () => {
+          if (await targetRow.isVisible().catch(() => false)) return true;
+          const after = await this.getVirtualCatalogStats();
+          return (
+            after.windowStart !== before.windowStart ||
+            after.windowEnd !== before.windowEnd ||
+            after.loadedCount !== before.loadedCount ||
+            (after.loadedCount === after.totalBooks && after.totalBooks > 0)
+          );
+        },
+        { timeout: 4000 },
+      ).toBe(true);
+    }
+    await targetRow.waitFor({ state: 'visible', timeout: 10000 });
+  }
+
+  public async isVirtualEndMarkerVisible(): Promise<boolean> {
+    return await this.doesElementExist(this.virtualCatalogEnd, 'Checking if virtualized catalog end marker is visible');
+  }
+
 }
