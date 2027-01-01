@@ -9,7 +9,7 @@
  */
 
 // Book & catalog
-export type { Book, CartItem, PaginatedBooks } from './book.types';
+export type { Book, CartItem, PaginatedBooks, WishlistItem } from './book.types';
 
 // Orders
 export type { Order } from './order.types';

@@ -12,6 +12,7 @@ import * as cartController from '../controllers/cartController';
 import * as checkoutController from '../controllers/checkoutController';
 import * as testController from '../controllers/testController';
 import * as profileController from '../controllers/profileController';
+import * as wishlistController from '../controllers/wishlistController';
 
 const router = Router();
 
@@ -76,6 +77,13 @@ router.get('/cart', authenticateToken, asyncHandler(cartController.getCart));
 router.post('/cart', authenticateToken, asyncHandler(cartController.addToCart));
 router.delete('/cart', authenticateToken, asyncHandler(cartController.clearCart));
 router.delete('/cart/:bookId', authenticateToken, asyncHandler(cartController.removeFromCart));
+
+router.get('/wishlist', authenticateToken, asyncHandler(wishlistController.getWishlist));
+router.post('/wishlist', authenticateToken, asyncHandler(wishlistController.addToWishlist));
+router.put('/wishlist/reorder', authenticateToken, asyncHandler(wishlistController.reorderWishlist));
+router.post('/wishlist/:bookId/move-to-cart', authenticateToken, asyncHandler(wishlistController.moveToCart));
+router.delete('/wishlist', authenticateToken, asyncHandler(wishlistController.clearWishlist));
+router.delete('/wishlist/:bookId', authenticateToken, asyncHandler(wishlistController.removeFromWishlist));
 
 router.post('/checkout/process', authenticateToken, asyncHandler(checkoutController.processCheckout));
 router.get('/orders', authenticateToken, asyncHandler(checkoutController.getOrders));

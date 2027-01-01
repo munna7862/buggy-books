@@ -11,6 +11,9 @@ vi.mock('../api', () => ({
     getBooks: vi.fn(),
     addToCart: vi.fn(),
     getCart: vi.fn().mockResolvedValue([]),
+    getWishlist: vi.fn().mockResolvedValue([]),
+    addToWishlist: vi.fn(),
+    removeFromWishlist: vi.fn(),
   }
 }));
 
@@ -131,5 +134,59 @@ describe('Catalog Component Features', () => {
       expect(api.getBooks).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }));
       expect(screen.getByText('Book 8')).toBeInTheDocument();
     });
+  });
+
+  it('hides wishlist toggle and skips wishlist fetch when unauthenticated', async () => {
+    vi.mocked(api.getBooks).mockResolvedValue({
+      books: [{ id: '1', title: 'Test Book 1', author: 'Author One', price: 9.99, image: 'img1.png' }],
+      total: 1, page: 1, totalPages: 1, limit: 8
+    });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <Catalog />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    await waitFor(() => expect(screen.getByText('Test Book 1')).toBeInTheDocument());
+    expect(document.getElementById('wishlist-toggle-1')).not.toBeInTheDocument();
+    expect(api.getWishlist).not.toHaveBeenCalled();
+  });
+
+  it('renders wishlist toggle and saves/removes book when authenticated', async () => {
+    localStorage.setItem('authUser', 'testuser');
+    vi.mocked(api.getBooks).mockResolvedValue({
+      books: [{ id: '1', title: 'Test Book 1', author: 'Author One', price: 9.99, image: 'img1.png' }],
+      total: 1, page: 1, totalPages: 1, limit: 8
+    });
+    vi.mocked(api.getWishlist).mockResolvedValue([]);
+    vi.mocked(api.addToWishlist).mockResolvedValue({
+      added: true,
+      items: [{ id: '1', title: 'Test Book 1', author: 'Author One', price: 9.99, image: 'img1.png', priority: 1, addedAt: '2027-01-01T00:00:00.000Z' }]
+    });
+    vi.mocked(api.removeFromWishlist).mockResolvedValue({ items: [] });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <Catalog />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    await waitFor(() => expect(screen.getByText('Test Book 1')).toBeInTheDocument());
+    const toggleBtn = document.getElementById('wishlist-toggle-1') as HTMLButtonElement;
+    expect(toggleBtn).toBeInTheDocument();
+    expect(toggleBtn).toHaveTextContent('Save to Wishlist');
+
+    fireEvent.click(toggleBtn);
+    await waitFor(() => expect(api.addToWishlist).toHaveBeenCalledWith('1'));
+    await waitFor(() => expect(toggleBtn).toHaveTextContent('In Wishlist'));
+
+    fireEvent.click(toggleBtn);
+    await waitFor(() => expect(api.removeFromWishlist).toHaveBeenCalledWith('1'));
+    await waitFor(() => expect(toggleBtn).toHaveTextContent('Save to Wishlist'));
   });
 });

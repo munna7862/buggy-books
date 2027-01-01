@@ -64,6 +64,11 @@ The backend manages a dynamic config state in the [ChaosStore](backend/src/data/
 * **Bug/Behavior**: The "Secure Order Summary" component is rendered within a native Web Component (`<order-summary-box>`) utilizing an open **Shadow Root**.
 * **QA Goal**: Selenium or raw document query drivers (`document.querySelector`) fail to search inside this section unless scripts are written to explicitly retrieve and query the shadow root.
 
+### 🧲 Drag-and-Drop Reading Wishlist (`/wishlist`)
+* **File Locations**: [Wishlist.tsx](frontend/src/pages/Wishlist.tsx), [useWishlist.ts](frontend/src/hooks/useWishlist.ts), [wishlistController.ts](backend/src/controllers/wishlistController.ts)
+* **Behavior**: Authenticated users can save books from Catalog or Book Detail and reorder priority ranks via native HTML5 Drag-and-Drop (`draggable`, `dragstart`, `dragover`, `drop`) with optimistic updates persisted to `PUT /api/wishlist/reorder`. Accessible **Move Up / Move Down** buttons and an `aria-live` status region (`#wishlist-status`) provide keyboard parity. Unauthenticated `/` hides Wishlist controls to preserve the visual baseline.
+* **QA Goal**: Challenges automation engineers to perform HTML5 drag-and-drop (`source.dragTo(target)`), assert backend reorder persistence across reload, verify optimistic rollback on failure, and validate protected route redirects.
+
 ---
 
 ## 3. Dynamic Chaos Toggle-able Violations

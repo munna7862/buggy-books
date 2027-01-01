@@ -1,0 +1,8 @@
+{
+  "USER_PREFIX": "wish_",
+  "PASSWORD": "Password123!",
+  "BOOK_IDS": [1, 2, 3],
+  "EXPECTED_INITIAL_ORDER": ["1", "2", "3"],
+  "EXPECTED_DRAG_ORDER": ["3", "1", "2"],
+  "EXPECTED_BUTTON_ORDER": ["2", "1", "3"]
+}

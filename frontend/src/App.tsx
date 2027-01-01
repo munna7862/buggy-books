@@ -8,6 +8,7 @@ import Register from './pages/Register';
 import BookDetail from './pages/BookDetail';
 import Profile from './pages/Profile';
 import ChaosDashboard from './pages/ChaosDashboard';
+import Wishlist from './pages/Wishlist';
 import PaymentFramePage from './pages/embed/PaymentFramePage';
 import ThreeDSFramePage from './pages/embed/ThreeDSFramePage';
 import { Toaster } from 'react-hot-toast';
@@ -70,6 +71,7 @@ function Header() {
         <Link to="/admin/chaos" className="nav-link" id="nav-chaos-link" onClick={closeMobileMenu}>Chaos Control</Link>
         {isAuthenticated ? (
           <>
+            <Link to="/wishlist" className="nav-link" id="nav-wishlist-link" onClick={closeMobileMenu}>Wishlist</Link>
             <Link to="/cart" className="nav-link" onClick={closeMobileMenu}>Cart</Link>
             <Link to="/checkout" className="nav-link" onClick={closeMobileMenu}>Checkout</Link>
             <Link to="/profile" className="nav-link" id="nav-profile-link" onClick={closeMobileMenu}>Profile</Link>
@@ -118,6 +120,11 @@ function AppShell() {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/admin/chaos" element={<ChaosDashboard />} />
+              <Route path="/wishlist" element={
+                <ProtectedRoute>
+                  <Wishlist />
+                </ProtectedRoute>
+              } />
               <Route path="/cart" element={
                 <ProtectedRoute>
                   <Cart />

@@ -6,6 +6,7 @@ import { CartPage } from '../../pages/cart.page';
 import { CheckoutPage } from '../../pages/checkout.page';
 import { ProfilePage } from '../../pages/profile.page';
 import { ChaosDashboardPage } from '../../pages/chaos-dashboard.page';
+import { WishlistPage } from '../../pages/wishlist.page';
 import { NotificationCenterComponent } from '../../pages/notification-center.component';
 import { CommonFunctions } from '../../utils/common.util';
 import defaultApiUtil, { ApiUtil } from '../../utils/api.util';
@@ -28,6 +29,7 @@ type TestFixtures = {
   checkoutPage: CheckoutPage;
   profilePage: ProfilePage;
   chaosDashboardPage: ChaosDashboardPage;
+  wishlistPage: WishlistPage;
   notificationCenter: NotificationCenterComponent;
   commonFunctions: CommonFunctions;
   networkInterceptor: NetworkInterceptor;
@@ -127,6 +129,10 @@ const baseTest = base.extend<TestFixtures>({
 
   chaosDashboardPage: async ({ page }, use) => {
     await use(new ChaosDashboardPage(page));
+  },
+
+  wishlistPage: async ({ page }, use) => {
+    await use(new WishlistPage(page));
   },
 
   notificationCenter: async ({ page }, use) => {

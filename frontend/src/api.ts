@@ -1,4 +1,4 @@
-import type { Book, CartItem, PaginatedBooks, ChaosConfig, Order } from '@buggybooks/types';
+import type { Book, CartItem, PaginatedBooks, ChaosConfig, Order, WishlistItem } from '@buggybooks/types';
 
 export interface AuthResponse {
   message: string;
@@ -320,7 +320,49 @@ export const api = {
       method: 'POST',
     });
   },
+
+  getWishlist: async (): Promise<WishlistItem[]> => {
+    return apiRequest<WishlistItem[]>(`${BASE_URL}/wishlist`);
+  },
+
+  addToWishlist: async (bookId: string): Promise<{ items: WishlistItem[]; added: boolean }> => {
+    return apiRequest<{ items: WishlistItem[]; added: boolean }>(`${BASE_URL}/wishlist`, {
+      method: 'POST',
+      body: JSON.stringify({ bookId }),
+    });
+  },
+
+  reorderWishlist: async (bookIds: string[]): Promise<{ items: WishlistItem[] }> => {
+    return apiRequest<{ items: WishlistItem[] }>(`${BASE_URL}/wishlist/reorder`, {
+      method: 'PUT',
+      body: JSON.stringify({ bookIds }),
+    });
+  },
+
+  removeFromWishlist: async (bookId: string): Promise<{ items: WishlistItem[] }> => {
+    if (!bookId.trim()) {
+      throw new Error('bookId is required');
+    }
+    return apiRequest<{ items: WishlistItem[] }>(`${BASE_URL}/wishlist/${encodeURIComponent(bookId)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  clearWishlist: async (): Promise<{ success: boolean; items: WishlistItem[] }> => {
+    return apiRequest<{ success: boolean; items: WishlistItem[] }>(`${BASE_URL}/wishlist`, {
+      method: 'DELETE',
+    });
+  },
+
+  moveWishlistItemToCart: async (bookId: string): Promise<{ wishlist: WishlistItem[]; cart: Book[] }> => {
+    if (!bookId.trim()) {
+      throw new Error('bookId is required');
+    }
+    return apiRequest<{ wishlist: WishlistItem[]; cart: Book[] }>(`${BASE_URL}/wishlist/${encodeURIComponent(bookId)}/move-to-cart`, {
+      method: 'POST',
+    });
+  },
 };
 
-export type { Book, CartItem, PaginatedBooks, ChaosConfig, Order };
+export type { Book, CartItem, PaginatedBooks, ChaosConfig, Order, WishlistItem };
 

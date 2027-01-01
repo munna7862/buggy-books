@@ -1,12 +1,16 @@
-import type { Book, PaginatedBooks, Order } from '@buggybooks/types';
+import type { Book, PaginatedBooks, Order, WishlistItem } from '@buggybooks/types';
 import { storage } from './storage';
+import { BadRequestError } from '../errors/app-error';
 
-export type { Book, PaginatedBooks, Order };
+export type { Book, PaginatedBooks, Order, WishlistItem };
+
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 export interface AppData {
   books: Book[];
   cart: Record<string, Book[]>;
   orders: Record<string, Order[]>;
+  wishlists?: Record<string, WishlistItem[]>;
 }
 
 class DataStore {
@@ -32,7 +36,8 @@ class DataStore {
     return {
       books: this.defaultBooks.map((book) => ({ ...book })),
       cart: {},
-      orders: {}
+      orders: {},
+      wishlists: {}
     };
   }
 
@@ -160,6 +165,141 @@ class DataStore {
     this.save(data);
 
     return { success: true, currentStock: book.stock };
+  }
+
+  private isSafeUsername(username: string): boolean {
+    return typeof username === 'string' && username.length > 0 && !UNSAFE_KEYS.has(username);
+  }
+
+  private getWishlistsMap(data: AppData): Record<string, WishlistItem[]> {
+    if (!data.wishlists) {
+      data.wishlists = {};
+    }
+    return data.wishlists;
+  }
+
+  private readUserWishlist(data: AppData, username: string): WishlistItem[] {
+    if (!this.isSafeUsername(username)) return [];
+    const wishlists = this.getWishlistsMap(data);
+    if (!Object.prototype.hasOwnProperty.call(wishlists, username)) return [];
+    return wishlists[username] || [];
+  }
+
+  private writeUserWishlist(data: AppData, username: string, items: WishlistItem[]): WishlistItem[] {
+    if (!this.isSafeUsername(username)) {
+      throw new BadRequestError('Bad Request: Invalid username');
+    }
+    const normalized = items.map((item, idx) => ({ ...item, priority: idx + 1 }));
+    const wishlists = this.getWishlistsMap(data);
+    Object.defineProperty(wishlists, username, {
+      value: normalized,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
+    this.save(data);
+    return normalized.map((item) => ({ ...item }));
+  }
+
+  public getWishlist(username: string): WishlistItem[] {
+    const data = this.getData();
+    return this.readUserWishlist(data, username).map((item, idx) => ({
+      ...item,
+      priority: idx + 1,
+    }));
+  }
+
+  public addToWishlist(username: string, book: Book): { items: WishlistItem[]; added: boolean } {
+    const data = this.getData();
+    const existing = this.readUserWishlist(data, username);
+    if (existing.some((item) => item.id === book.id)) {
+      return {
+        items: existing.map((item, idx) => ({ ...item, priority: idx + 1 })),
+        added: false,
+      };
+    }
+
+    const newItem: WishlistItem = {
+      id: book.id,
+      title: book.title,
+      author: book.author,
+      price: book.price,
+      image: book.image,
+      genre: book.genre,
+      priority: existing.length + 1,
+      addedAt: new Date().toISOString(),
+    };
+
+    const items = this.writeUserWishlist(data, username, [...existing, newItem]);
+    return { items, added: true };
+  }
+
+  public reorderWishlist(username: string, bookIds: string[]): WishlistItem[] | null {
+    const data = this.getData();
+    const existing = this.readUserWishlist(data, username);
+    if (bookIds.length !== existing.length) return null;
+
+    const byId = new Map(existing.map((item) => [item.id, item]));
+    const seen = new Set<string>();
+    const reordered: WishlistItem[] = [];
+
+    for (const id of bookIds) {
+      if (seen.has(id)) return null;
+      const item = byId.get(id);
+      if (!item) return null;
+      seen.add(id);
+      reordered.push(item);
+    }
+
+    return this.writeUserWishlist(data, username, reordered);
+  }
+
+  public removeFromWishlist(username: string, bookId: string): WishlistItem[] | null {
+    const data = this.getData();
+    const existing = this.readUserWishlist(data, username);
+    const filtered = existing.filter((item) => item.id !== bookId);
+    if (filtered.length === existing.length) return null;
+    return this.writeUserWishlist(data, username, filtered);
+  }
+
+  public moveWishlistItemToCart(username: string, book: Book): { wishlist: WishlistItem[]; cart: Book[] } | null {
+    if (!this.isSafeUsername(username)) {
+      throw new BadRequestError('Bad Request: Invalid username');
+    }
+    const data = this.getData();
+    const existing = this.readUserWishlist(data, username);
+    const filtered = existing.filter((item) => item.id !== book.id);
+    if (filtered.length === existing.length) return null;
+
+    const normalizedWishlist = filtered.map((item, idx) => ({ ...item, priority: idx + 1 }));
+    const wishlists = this.getWishlistsMap(data);
+    Object.defineProperty(wishlists, username, {
+      value: normalizedWishlist,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
+
+    if (!Object.prototype.hasOwnProperty.call(data.cart, username)) {
+      Object.defineProperty(data.cart, username, {
+        value: [],
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    }
+    data.cart[username].push(book);
+    this.save(data);
+
+    return {
+      wishlist: normalizedWishlist.map((item) => ({ ...item })),
+      cart: data.cart[username].map((item) => ({ ...item })),
+    };
+  }
+
+  public clearWishlist(username: string): void {
+    const data = this.getData();
+    this.writeUserWishlist(data, username, []);
   }
 
   public resetData(): void {
