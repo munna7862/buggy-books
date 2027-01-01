@@ -81,7 +81,7 @@ playwright-e2e/
 
 Install the following before running the framework:
 
-- Node.js 18 or higher
+- Node.js 22.18 or higher
 - npm
 - Google Chrome
 - Java Runtime Environment, required only for Allure report generation
@@ -193,6 +193,8 @@ Generate and open Allure report:
 npm run report
 ```
 
+[Triageline](https://github.com/munna7862/TriageLine) groups the failures of a run by cause. After a run, open `triageline-results/report.html`. In the workflow "Playwright Automation CI", the artifacts `triageline-api` and `triageline-ui` hold the same page, and runs on `main` are added to the history at <https://munna7862.github.io/buggy-books/triage/>.
+
 Clean generated reports, logs, and test artifacts:
 
 ```bash
@@ -207,6 +209,7 @@ Generated output:
 | `reports/allure-results/` | Raw Allure results |
 | `reports/allure-report/` | Generated Allure report |
 | `reports/test-artifacts/` | Screenshots, videos, traces, and attachments |
+| `triageline-results/` | Triageline report and run file |
 | `logs/framework.log` | Framework execution logs |
 | `logs/errors.log` | Error-level framework logs |
 

@@ -40,10 +40,10 @@ jobs:
         with:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: package-lock.json
 
@@ -94,10 +94,10 @@ jobs:
         with:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: package-lock.json
 
@@ -147,6 +147,7 @@ jobs:
           API_BASE_URL: http://127.0.0.1:4000
           USER_NAME: ${{ secrets.E2E_USER_NAME || 'admin' }}
           PASSWORD: ${{ secrets.E2E_PASSWORD || 'password123' }}
+          TRIAGELINE_SUITE: api
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/api-results.json
           MONOCART_REPORT_PATH: reports/monocart-api/index.html
         run: |
@@ -193,6 +194,16 @@ jobs:
             playwright-e2e/allure-results
           retention-days: 7
 
+      - name: Upload Triageline Results (API)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        with:
+          name: triageline-api
+          path: playwright-e2e/triageline-results
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
       - name: Stop Ephemeral Servers
         if: always()
         run: |
@@ -226,10 +237,10 @@ jobs:
         with:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: package-lock.json
 
@@ -279,6 +290,7 @@ jobs:
           API_BASE_URL: http://127.0.0.1:4000
           USER_NAME: ${{ secrets.E2E_USER_NAME || 'admin' }}
           PASSWORD: ${{ secrets.E2E_PASSWORD || 'password123' }}
+          TRIAGELINE_SUITE: ui
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/ui-results-${{ matrix.project }}.json
           MONOCART_REPORT_PATH: reports/monocart-ui-${{ matrix.project }}/index.html
         run: |
@@ -325,6 +337,16 @@ jobs:
             playwright-e2e/allure-results
           retention-days: 7
 
+      - name: Upload Triageline Results (UI)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        with:
+          name: triageline-ui
+          path: playwright-e2e/triageline-results
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
       - name: Stop Ephemeral Servers
         if: always()
         run: |
@@ -349,10 +371,10 @@ jobs:
         with:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: package-lock.json
 
@@ -465,6 +487,32 @@ jobs:
           publish_branch: gh-pages
           publish_dir: allure-history
           keep_files: false
+
+      # Failures grouped by cause, with history, on <pages>/triage/. After the deploy above, which
+      # replaces the whole branch with the copy it checked out. A missing run is published as incomplete.
+      - name: Download Triageline Results
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: triageline-*
+          path: playwright-e2e/triageline-runs
+
+      - name: Publish Triage Page (API)
+        if: always() && github.ref == 'refs/heads/main' && !github.event.inputs.branch
+        continue-on-error: true
+        working-directory: playwright-e2e
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npx --no-install triageline publish --suite api --input triageline-runs/triageline-api/run.json
+
+      - name: Publish Triage Page (UI)
+        if: always() && github.ref == 'refs/heads/main' && !github.event.inputs.branch
+        continue-on-error: true
+        working-directory: playwright-e2e
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npx --no-install triageline publish --suite ui --input triageline-runs/triageline-ui/run.json
 
       - name: Print Report URL
         run: |

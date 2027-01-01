@@ -21,7 +21,7 @@
     "generate-allure": "allure generate --clean reports/allure-results -o reports/allure-report",
     "open-allure": "allure open reports/allure-report",
     "report": "npm run generate-allure && npm run open-allure",
-    "clean-reports": "rimraf reports logs playwright-report test-results",
+    "clean-reports": "rimraf reports logs playwright-report test-results triageline-results",
     "save-snapshot": "ts-node scripts/save-snapshot.ts",
     "finalize-spec": "ts-node scripts/finalize-spec.ts",
     "merge:monocart": "node scripts/merge-monocart.js"
@@ -43,6 +43,7 @@
     "globals": "^17.12.0",
     "monocart-reporter": "^2.13.0",
     "rimraf": "^5.0.0",
+    "triageline": "github:munna7862/triageline#c719560d0f38262f8af9869a0a836948ce21d552",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.70.0"
