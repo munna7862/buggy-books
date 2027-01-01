@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-IOcfLkn/ECY1WHlciBfuWS7RkROaOU3paQjIXeyTKNQ='; script-src 'sha256-IlJ+3NA71tLWx390+gus6jzmvkcY1US6wJKoxzy68K4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Needs attention: api</title>
+<title>Passed: api</title>
 <style>
 :root{color-scheme:light dark;--bg:#fbfaf8;--card:#fff;--ink:#1f2328;--soft:#59616b;--line:#dedbd5;--code:#f3f1ec;--link:#0b5cad;
 --product:#a3261b;--product-bg:#fdecea;--environment:#7a4b00;--environment-bg:#fdf1dc;--test:#5b3a9e;--test-bg:#f0eafb;--unknown:#40505f;--unknown-bg:#e8edf1;--good:#1a6b37;--good-bg:#e4f4e9}
@@ -83,26 +83,29 @@ summary{cursor:pointer;font-size:.9375rem;padding:.125rem 0}
 
 <nav class="crumbs" aria-label="Pages"><a href="../index.html">All suites</a></nav>
 <h1>Suite: api</h1>
-<p class="meta">Latest run: <a href="../runs/api/20270101T174349Z-53175038772-1.html">2027-01-01 17:43 UTC</a> · branch main</p>
-<div class="verdict product"><strong>Needs attention</strong>
-<ul><li>1 failed test in 1 group without a known issue</li></ul></div>
-<p class="meta">55 tests: 53 passed, 1 failed, 1 flaky</p>
-<h2>Pass rate</h2><p>98% in the latest complete run, 99% on average over 3 runs. A flaky test counts as passed.</p>
+<p class="meta">Latest run: <a href="../runs/api/20270101T181932Z-53179343239-1.html">2027-01-01 18:19 UTC</a> · branch main</p>
+<div class="verdict good"><strong>Passed</strong>
+</div>
+<p class="meta">57 tests: 56 passed, 0 failed, 1 flaky</p>
+<h2>Pass rate</h2><p>100% in the latest complete run, 99% on average over 4 runs. A flaky test counts as passed.</p>
 <div class="chart"><span>100%</span><span class="low">90%</span>
-<svg viewBox="0 0 600 90" role="img" aria-label="Pass rate of 3 runs, from 100% on 2027-01-01 to 98% on 2027-01-01"><path class="grid" d="M0 0H600M0 90H600"/>
-<polyline class="line" points="0,0 300,0 600,16"/>
-<circle cx="600" cy="16" r="5"/>
-<circle class="hit" cx="0" cy="0" r="12"><title>2027-01-01 11:10 UTC: 100%</title></circle><circle class="hit" cx="300" cy="0" r="12"><title>2027-01-01 13:50 UTC: 100%</title></circle><circle class="hit" cx="600" cy="16" r="12"><title>2027-01-01 17:43 UTC: 98%</title></circle></svg>
+<svg viewBox="0 0 600 90" role="img" aria-label="Pass rate of 4 runs, from 100% on 2027-01-01 to 100% on 2027-01-01"><path class="grid" d="M0 0H600M0 90H600"/>
+<polyline class="line" points="0,0 200,0 400,16 600,0"/>
+<circle cx="600" cy="0" r="5"/>
+<circle class="hit" cx="0" cy="0" r="12"><title>2027-01-01 11:10 UTC: 100%</title></circle><circle class="hit" cx="200" cy="0" r="12"><title>2027-01-01 13:50 UTC: 100%</title></circle><circle class="hit" cx="400" cy="16" r="12"><title>2027-01-01 17:43 UTC: 98%</title></circle><circle class="hit" cx="600" cy="0" r="12"><title>2027-01-01 18:19 UTC: 100%</title></circle></svg>
 <span class="days"><span>2027-01-01</span><span>2027-01-01</span></span></div>
-<h2>Time lost to retries</h2><p>In the 7 days up to 2027-01-01, in 3 runs: retries used 767 ms of test time: 521 ms on flaky tests, 246 ms on failed tests.</p>
+<h2>Time lost to retries</h2><p>In the 7 days up to 2027-01-01, in 4 runs: retries used 960 ms of test time: 714 ms on flaky tests, 246 ms on failed tests.</p>
 <h2>Tests that are sometimes flaky</h2><p class="note">In the last 30 complete runs. The one that costs the most test time is first.</p>
 <ul class="rows"><li><p class="name">Chaos and Testing Utilities API › API_CHAOS_01: Inject checkout failures @smoke @regression @chaos</p>
-<p>Flaky in 2 of 3 runs (67%), 521 ms of test time lost</p>
-<p class="meta">api · playwright-e2e/src/tests/api/ChaosAndTesting/Test_001_ChaosAndTestingApi.spec.ts</p></li></ul>
+<p>Flaky in 2 of 4 runs (50%), 521 ms of test time lost</p>
+<p class="meta">api · playwright-e2e/src/tests/api/ChaosAndTesting/Test_001_ChaosAndTestingApi.spec.ts</p></li><li><p class="name">Structured JSON Logging &#38; Correlation ID API Suite › API_LOG_04: User Context Log Association @regression</p>
+<p>Flaky in 1 of 4 runs (25%), 193 ms of test time lost</p>
+<p class="meta">api · playwright-e2e/src/tests/api/Logging/Test_001_LoggingAndCorrelationApi.spec.ts</p></li></ul>
 
 
 <section aria-labelledby="runs"><h2 id="runs">Runs</h2>
-<ul class="rows"><li><div class="head"><a href="../runs/api/20270101T174349Z-53175038772-1.html">2027-01-01 17:43 UTC</a><span class="badge product">Needs attention</span></div>
+<ul class="rows"><li><div class="head"><a href="../runs/api/20270101T181932Z-53179343239-1.html">2027-01-01 18:19 UTC</a><span class="badge good">Passed</span></div>
+<p class="meta">57 tests: 56 passed, 0 failed, 1 flaky · branch main</p></li><li><div class="head"><a href="../runs/api/20270101T174349Z-53175038772-1.html">2027-01-01 17:43 UTC</a><span class="badge product">Needs attention</span></div>
 <p class="meta">55 tests: 53 passed, 1 failed, 1 flaky · branch main</p></li><li><div class="head"><a href="../runs/api/20270101T135029Z-53147385009-1.html">2027-01-01 13:50 UTC</a><span class="badge good">Passed</span></div>
 <p class="meta">55 tests: 54 passed, 0 failed, 1 flaky · branch main</p></li><li><div class="head"><a href="../runs/api/20270101T111002Z-53129855463-1.html">2027-01-01 11:10 UTC</a><span class="badge good">Passed</span></div>
 <p class="meta">55 tests: 55 passed, 0 failed, 0 flaky · branch main</p></li></ul>
