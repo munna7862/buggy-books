@@ -13,7 +13,8 @@ import { envConfig } from '../../config/env.config';
 import { NetworkInterceptor } from '../network/network.interceptor';
 import { writeFile } from 'fs/promises';
 import { randomBytes } from 'crypto';
-import { test as base, expect, APIRequestContext } from '@playwright/test';
+import { test as base, expect, APIRequestContext, mergeTests } from '@playwright/test';
+import { test as triagelineTest } from 'triageline/playwright';
 import { captureFailureState } from './failure-hook';
 import axios from 'axios';
 
@@ -36,7 +37,7 @@ type TestFixtures = {
   request: APIRequestContext;
 };
 
-export const test = base.extend<TestFixtures>({
+const baseTest = base.extend<TestFixtures>({
 
   testSessionId: async ({}, use, testInfo) => {
     const rawId = `pw-w${testInfo.workerIndex}-${testInfo.parallelIndex}-${Date.now()}-${randomBytes(4).toString('hex')}`;
@@ -137,6 +138,8 @@ export const test = base.extend<TestFixtures>({
   }
 
 });
+
+export const test = mergeTests(baseTest, triagelineTest);
 
 test.afterEach(async ({ page }, testInfo) => {
   if (testInfo.status !== testInfo.expectedStatus) {
