@@ -19,4 +19,5 @@ export interface ChaosConfig {
   mobileAddToCartDelayMs?: number; // milliseconds (default 0)
   mobileSimulatedOffline?: boolean; // default false
   mobileLandscapeShift?: boolean;  // default false
+  usePaymentIframe?: boolean;      // default false
 }

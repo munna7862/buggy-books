@@ -89,6 +89,13 @@ When enabled via `/api/test/config`, these flags introduce deliberate layout, ac
   6. **Highlight Border**: Injects a bright red border around every catalog book card.
 * **QA Goal**: Evaluates visual testing tools (Applitools, Playwright visual snapshots) to ensure screenshot comparison engines flag layout changes.
 
+### 💳 Isolated Payment iFrame & 3DS Challenge (`usePaymentIframe = true`)
+* **File Locations**: [PaymentStep.tsx](frontend/src/components/checkout/PaymentStep.tsx), [PaymentIframeForm.tsx](frontend/src/components/checkout/PaymentIframeForm.tsx), [ThreeDSChallengeModal.tsx](frontend/src/components/checkout/ThreeDSChallengeModal.tsx), [PaymentFramePage.tsx](frontend/src/pages/embed/PaymentFramePage.tsx), [ThreeDSFramePage.tsx](frontend/src/pages/embed/ThreeDSFramePage.tsx)
+* **Behavior**:
+  1. **Isolated Payment Frame (`#payment-card-iframe`)**: Replaces the direct Checkout Step 2 card inputs (`txt_c99`, `txt_exp_56`, `txt_cvv_78`) with an embedded same-origin `/embed/payment-frame` iframe containing `#iframe-card-number`, `#iframe-card-expiry`, and `#iframe-card-cvv`. Syncs via strict same-origin `postMessage` verified with `event.origin`, `event.source`, and a per-mount channel ID. (This is a frame-switching SQE hurdle without a `sandbox` attribute; if `X-Frame-Options` or CSP `frame-ancestors` headers are added to `frontend/nginx.conf`, they must permit `SAMEORIGIN` / `'self'`.)
+  2. **3-D Secure OTP Modal (`#three-ds-modal` / `#payment-3ds-iframe`)**: Clicking **Complete Payment** on Step 3 opens an isolated same-origin `/embed/three-ds-frame` iframe requesting a client-side demo OTP (`123456`). Invalid OTPs show `#iframe-3ds-error`; cancelling (or pressing `Escape`) closes the modal and displays `#three-ds-error-banner` without submitting the order. Note: OTP validation is client-side only for automation practice, not server-side payment authorization.
+* **QA Goal**: Exercises Playwright/Selenium frame switching (`page.frameLocator('#payment-card-iframe')`, `page.frameLocator('#payment-3ds-iframe')`), cross-frame validation assertions, and retry recovery after modal cancellation.
+
 ---
 
 ## 4. Operational Boundaries

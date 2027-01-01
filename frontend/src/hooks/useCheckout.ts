@@ -99,7 +99,7 @@ export function useCheckout({ total }: UseCheckoutProps = {}) {
   }, [step]);
 
   const submit = useCallback(async () => {
-    if (step !== 3) return;
+    if (step !== 3 || status === 'loading') return;
     setStatus('loading');
     try {
       await api.checkout({
@@ -112,7 +112,7 @@ export function useCheckout({ total }: UseCheckoutProps = {}) {
       console.error(err);
       setStatus('error');
     }
-  }, [step, shippingData, paymentData]);
+  }, [step, status, shippingData, paymentData]);
 
   return {
     shippingData,

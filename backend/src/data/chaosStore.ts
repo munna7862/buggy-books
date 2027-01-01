@@ -17,7 +17,8 @@ class ChaosStore {
     mobileKeyboardOcclusion: false,
     mobileAddToCartDelayMs: 0,
     mobileSimulatedOffline: false,
-    mobileLandscapeShift: false
+    mobileLandscapeShift: false,
+    usePaymentIframe: false
   };
 
   public getConfig(sessionId?: string): ChaosConfig {

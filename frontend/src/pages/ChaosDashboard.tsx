@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { api } from '../api';
+import { useChaos } from '../ChaosContext';
 import type { ChaosConfig } from '@buggybooks/types';
 
 const defaultChaosConfig: ChaosConfig = {
@@ -11,7 +12,8 @@ const defaultChaosConfig: ChaosConfig = {
   uploadFailureRate: 0.0,
   injectA11yViolations: false,
   visualChaos: false,
-  inventoryLockingRate: 0.0
+  inventoryLockingRate: 0.0,
+  usePaymentIframe: false
 };
 
 interface PresetProfile {
@@ -36,7 +38,8 @@ const PRESETS: PresetProfile[] = [
       uploadFailureRate: 0.0,
       injectA11yViolations: false,
       visualChaos: false,
-      inventoryLockingRate: 0.0
+      inventoryLockingRate: 0.0,
+      usePaymentIframe: false
     }
   },
   {
@@ -52,7 +55,8 @@ const PRESETS: PresetProfile[] = [
       uploadFailureRate: 0.35,
       injectA11yViolations: false,
       visualChaos: false,
-      inventoryLockingRate: 0.0
+      inventoryLockingRate: 0.0,
+      usePaymentIframe: false
     }
   },
   {
@@ -68,7 +72,8 @@ const PRESETS: PresetProfile[] = [
       uploadFailureRate: 0.0,
       injectA11yViolations: false,
       visualChaos: false,
-      inventoryLockingRate: 0.80
+      inventoryLockingRate: 0.80,
+      usePaymentIframe: false
     }
   },
   {
@@ -84,12 +89,14 @@ const PRESETS: PresetProfile[] = [
       uploadFailureRate: 0.15,
       injectA11yViolations: true,
       visualChaos: true,
-      inventoryLockingRate: 0.20
+      inventoryLockingRate: 0.20,
+      usePaymentIframe: false
     }
   }
 ];
 
 export default function ChaosDashboard() {
+  const { refreshConfig } = useChaos();
   const [config, setConfig] = useState<ChaosConfig>(defaultChaosConfig);
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
@@ -152,6 +159,7 @@ export default function ChaosDashboard() {
       if (res.success && res.config) {
         setConfig(prev => ({ ...prev, ...res.config }));
       }
+      await refreshConfig();
       toast.success('⚡ Chaos configuration synchronized with backend!');
     } catch (err) {
       console.error('Failed to update chaos config:', err);
@@ -167,6 +175,7 @@ export default function ChaosDashboard() {
       await api.resetChaosConfig();
       setConfig(defaultChaosConfig);
       setActivePreset('preset-baseline');
+      await refreshConfig();
       toast.success('🛡️ State reset to factory default baseline!');
     } catch (err) {
       console.error('Failed to reset chaos state:', err);
@@ -415,6 +424,26 @@ export default function ChaosDashboard() {
                   aria-label="Visual Chaos & Layout Shifts"
                   checked={config.visualChaos}
                   onChange={(e) => handleToggleChange('visualChaos', e.target.checked)}
+                />
+                <span className="chaos-switch-slider" />
+              </label>
+            </div>
+
+            {/* Sandboxed Payment iFrame & 3DS */}
+            <div className="chaos-toggle-row">
+              <div className="chaos-toggle-meta">
+                <span className="chaos-toggle-name">Sandboxed Payment iFrame &amp; 3DS</span>
+                <span className="chaos-toggle-desc">
+                  Encapsulates checkout card inputs in an isolated payment iframe and adds a 3DS OTP challenge modal.
+                </span>
+              </div>
+              <label className="chaos-switch" htmlFor="toggle-payment-iframe">
+                <input
+                  type="checkbox"
+                  id="toggle-payment-iframe"
+                  aria-label="Sandboxed Payment iFrame & 3DS"
+                  checked={Boolean(config.usePaymentIframe)}
+                  onChange={(e) => handleToggleChange('usePaymentIframe', e.target.checked)}
                 />
                 <span className="chaos-switch-slider" />
               </label>

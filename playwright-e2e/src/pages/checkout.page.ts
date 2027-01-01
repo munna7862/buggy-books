@@ -1,5 +1,5 @@
 import { BasePage } from '../core/base/base.page';
-import { expect, Locator, Page } from '@playwright/test';
+import { expect, FrameLocator, Locator, Page } from '@playwright/test';
 
 export class CheckoutPage extends BasePage {
   private static readonly DEFAULT_SHIPPING_ADDRESS = '123 Buggy Lane';
@@ -30,12 +30,68 @@ export class CheckoutPage extends BasePage {
     return this.page.locator('input[name="creditCard"], input[name="txt_c99"], input[placeholder="16-digit card number"]');
   }
 
+  private get directCardNumberInput(): Locator {
+    return this.page.locator('input[name="txt_c99"]');
+  }
+
   private get expiryInput(): Locator {
     return this.page.locator('input[name="txt_exp_56"], input[placeholder="MM/YY"]');
   }
 
   private get cvvInput(): Locator {
     return this.page.locator('input[name="txt_cvv_78"], input[placeholder="3 digits"]');
+  }
+
+  private get paymentCardIframeElement(): Locator {
+    return this.page.locator('#payment-card-iframe');
+  }
+
+  private get paymentCardIframe(): FrameLocator {
+    return this.page.frameLocator('#payment-card-iframe');
+  }
+
+  private get iframeCardNumberInput(): Locator {
+    return this.paymentCardIframe.locator('#iframe-card-number');
+  }
+
+  private get iframeExpiryInput(): Locator {
+    return this.paymentCardIframe.locator('#iframe-card-expiry');
+  }
+
+  private get iframeCvvInput(): Locator {
+    return this.paymentCardIframe.locator('#iframe-card-cvv');
+  }
+
+  private get iframeFieldErrors(): Locator {
+    return this.paymentCardIframe.locator('.field-error-msg');
+  }
+
+  private get threeDsModal(): Locator {
+    return this.page.locator('#three-ds-modal');
+  }
+
+  private get threeDsIframe(): FrameLocator {
+    return this.page.frameLocator('#payment-3ds-iframe');
+  }
+
+  private get threeDsOtpInput(): Locator {
+    return this.threeDsIframe.locator('#iframe-3ds-otp');
+  }
+
+  private get threeDsSubmitButton(): Locator {
+    return this.threeDsIframe.locator('#iframe-3ds-submit');
+  }
+
+  private get threeDsCancelButton(): Locator {
+    return this.threeDsIframe.locator('#iframe-3ds-cancel');
+  }
+
+  private get threeDsIframeError(): Locator {
+    return this.threeDsIframe.locator('#iframe-3ds-error');
+  }
+
+  private get threeDsErrorBanner(): Locator {
+    return this.page.locator('#three-ds-error-banner');
   }
 
   private get nextStepButton(): Locator {
@@ -237,6 +293,10 @@ export class CheckoutPage extends BasePage {
   public async completePaymentSuccessfully(firstName: string, lastName: string, cardNumber: string, expectedMessage: string, maxAttempts: number = 3): Promise<void> {
     await this.fillShippingDetails(firstName, lastName);
     await this.fillPaymentDetails(cardNumber);
+    if (await this.doesElementExist(this.nextStepButton, 'Checking if Next Step button is visible on Payment page')) {
+      await this.doClick(this.nextStepButton, 'Advancing from Payment page to Review & Confirm step');
+      await this.waitForStepActive(3);
+    }
     await this.submitPaymentUntilConfirmation(expectedMessage, maxAttempts, 'Payment completed successfully and order confirmation message is displayed.');
   }
 
@@ -248,6 +308,10 @@ export class CheckoutPage extends BasePage {
     await this.clickFinalSubmit();
     await this.logMessage('WARN', 'Invalid card entered; retrying with valid card number');
     await this.fillPaymentDetails(validCardNumber);
+    if (await this.doesElementExist(this.nextStepButton, 'Checking if Next Step button is visible on Payment page')) {
+      await this.doClick(this.nextStepButton, 'Advancing from Payment page to Review & Confirm step');
+      await this.waitForStepActive(3);
+    }
     await this.submitPaymentUntilConfirmation(expectedMessage, retryAttempts, 'Payment completed successfully after correcting card number.');
   }
 
@@ -257,5 +321,86 @@ export class CheckoutPage extends BasePage {
 
   public async waitForNextStepButton(): Promise<void> {
     await this.nextStepButton.waitFor({ state: 'visible', timeout: 30000 });
+  }
+
+  public async waitForPaymentIframeVisible(): Promise<void> {
+    await this.logMessage('INFO', 'Waiting for sandboxed payment card iframe and inputs to load');
+    await this.paymentCardIframeElement.waitFor({ state: 'visible', timeout: 30000 });
+    await this.iframeCardNumberInput.waitFor({ state: 'visible', timeout: 30000 });
+  }
+
+  public async isDirectCardInputPresent(): Promise<boolean> {
+    return await this.doesElementExist(this.directCardNumberInput, 'Checking if direct card input is present');
+  }
+
+  private async clickInFrame(locator: Locator, logMessage: string): Promise<void> {
+    await this.logMessage('INFO', logMessage);
+    await locator.click({ timeout: 30000 });
+  }
+
+  public async waitForStepActive(stepNumber: 1 | 2 | 3): Promise<void> {
+    const locator = stepNumber === 1 ? this.stepIndicator1 : stepNumber === 2 ? this.stepIndicator2 : this.stepIndicator3;
+    await expect(locator).toHaveClass(/step-active/, { timeout: 15000 });
+  }
+
+  public async enterIframePaymentDetails(cardNumber: string, expiry: string, cvv: string): Promise<void> {
+    await this.doEnterText(this.iframeCardNumberInput, cardNumber, 'Entering card number inside payment iframe');
+    await this.doEnterText(this.iframeExpiryInput, expiry, `Entering expiry inside payment iframe: ${expiry}`);
+    await this.doEnterText(this.iframeCvvInput, cvv, 'Entering CVV inside payment iframe');
+  }
+
+  public async getIframeCardNumberValue(): Promise<string> {
+    return await this.iframeCardNumberInput.inputValue();
+  }
+
+  public async getIframeExpiryValue(): Promise<string> {
+    return await this.iframeExpiryInput.inputValue();
+  }
+
+  public async getIframeCvvValue(): Promise<string> {
+    return await this.iframeCvvInput.inputValue();
+  }
+
+  public async getIframeFieldErrors(): Promise<string[]> {
+    await this.iframeFieldErrors.first().waitFor({ state: 'visible', timeout: 10000 });
+    return await this.iframeFieldErrors.allTextContents();
+  }
+
+  public async clickCompletePayment(): Promise<void> {
+    await this.doClick(this.finalSubmitButton, 'Clicking Complete Payment button');
+  }
+
+  public async waitForThreeDsModalVisible(): Promise<void> {
+    await this.logMessage('INFO', 'Waiting for 3DS challenge modal and OTP iframe to be visible');
+    await this.threeDsModal.waitFor({ state: 'visible', timeout: 30000 });
+    await this.threeDsOtpInput.waitFor({ state: 'visible', timeout: 30000 });
+  }
+
+  public async waitForThreeDsModalHidden(): Promise<void> {
+    await this.logMessage('INFO', 'Waiting for 3DS challenge modal to close');
+    await this.threeDsModal.waitFor({ state: 'hidden', timeout: 30000 });
+  }
+
+  public async submitThreeDsOtp(otp: string): Promise<void> {
+    await this.doEnterText(this.threeDsOtpInput, otp, 'Entering 3DS OTP code inside iframe');
+    await this.clickInFrame(this.threeDsSubmitButton, 'Clicking Verify & Authorize inside 3DS iframe');
+  }
+
+  public async getThreeDsIframeErrorText(): Promise<string> {
+    await this.threeDsIframeError.waitFor({ state: 'visible', timeout: 10000 });
+    return (await this.doGetText(this.threeDsIframeError, 'Reading 3DS iframe error message')).trim();
+  }
+
+  public async cancelThreeDsChallenge(): Promise<void> {
+    await this.clickInFrame(this.threeDsCancelButton, 'Clicking Cancel inside 3DS iframe');
+  }
+
+  public async getThreeDsErrorBannerText(): Promise<string> {
+    await this.threeDsErrorBanner.waitFor({ state: 'visible', timeout: 10000 });
+    return (await this.doGetText(this.threeDsErrorBanner, 'Reading 3DS cancellation error banner')).trim();
+  }
+
+  public async isThreeDsErrorBannerVisible(): Promise<boolean> {
+    return await this.doesElementExist(this.threeDsErrorBanner, 'Checking if 3DS error banner is visible');
   }
 }

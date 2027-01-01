@@ -229,4 +229,43 @@ describe('Test Controller Session Isolation & Chaos Sandboxing', () => {
       mobileLandscapeShift: false
     });
   });
+
+  it('should default, isolate, validate, and reset usePaymentIframe chaos flag', async () => {
+    const initialRes = await request(app).get('/api/test/config');
+    expect(initialRes.status).toBe(200);
+    expect(initialRes.body.usePaymentIframe).toBe(false);
+
+    const invalidRes = await request(app)
+      .post('/api/test/config')
+      .set('x-test-session-id', sessionA)
+      .send({ usePaymentIframe: 'yes' });
+    expect(invalidRes.status).toBe(400);
+
+    const updateRes = await request(app)
+      .post('/api/test/config')
+      .set('x-test-session-id', sessionA)
+      .send({ usePaymentIframe: true });
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.config.usePaymentIframe).toBe(true);
+
+    const sessionBRes = await request(app)
+      .get('/api/test/config')
+      .set('x-test-session-id', sessionB);
+    expect(sessionBRes.status).toBe(200);
+    expect(sessionBRes.body.usePaymentIframe).toBe(false);
+
+    const globalRes = await request(app).get('/api/test/config');
+    expect(globalRes.status).toBe(200);
+    expect(globalRes.body.usePaymentIframe).toBe(false);
+
+    await request(app)
+      .post('/api/test/reset')
+      .set('x-test-session-id', sessionA);
+
+    const afterResetRes = await request(app)
+      .get('/api/test/config')
+      .set('x-test-session-id', sessionA);
+    expect(afterResetRes.status).toBe(200);
+    expect(afterResetRes.body.usePaymentIframe).toBe(false);
+  });
 });
