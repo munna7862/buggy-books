@@ -1,5 +1,5 @@
 import { BasePage } from '../core/base/base.page';
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 
 export class ChaosDashboardPage extends BasePage {
   constructor(page: Page) {
@@ -49,6 +49,14 @@ export class ChaosDashboardPage extends BasePage {
 
   private get visualChaosToggle(): Locator {
     return this.page.locator('#toggle-visual-chaos');
+  }
+
+  private get paymentIframeToggle(): Locator {
+    return this.page.locator('#toggle-payment-iframe');
+  }
+
+  private get paymentIframeToggleLabel(): Locator {
+    return this.page.locator('label[for="toggle-payment-iframe"]');
   }
 
   private get saveButton(): Locator {
@@ -133,6 +141,18 @@ export class ChaosDashboardPage extends BasePage {
     }
   }
 
+  public async togglePaymentIframe(enable: boolean): Promise<void> {
+    await expect(this.statusBadge).toContainText('Live Engine Active', { timeout: 15000 });
+    const isChecked = await this.paymentIframeToggle.isChecked();
+    if (isChecked !== enable) {
+      await this.doClick(this.paymentIframeToggleLabel, `Toggling Sandboxed Payment iFrame & 3DS to ${enable}`);
+    }
+  }
+
+  public async isPaymentIframeToggleChecked(): Promise<boolean> {
+    return await this.paymentIframeToggle.isChecked();
+  }
+
   public async selectPreset(preset: 'baseline' | 'flaky-gateway' | 'high-contention' | 'ui-stress'): Promise<void> {
     switch (preset) {
       case 'baseline':
@@ -151,7 +171,11 @@ export class ChaosDashboardPage extends BasePage {
   }
 
   public async applyChaosConfig(): Promise<void> {
+    const responsePromise = this.page.waitForResponse(
+      (res) => res.url().includes('/api/test/config') && res.request().method() === 'POST' && res.status() === 200,
+    );
     await this.doClick(this.saveButton, 'Clicking Apply Chaos Config button');
+    await responsePromise;
   }
 
   public async resetToDefaults(): Promise<void> {

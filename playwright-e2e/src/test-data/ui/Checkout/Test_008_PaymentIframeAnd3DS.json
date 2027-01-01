@@ -1,0 +1,32 @@
+{
+  "USER_PREFIX": "iframe_",
+  "PASSWORD": "Password123!",
+  "SHIPPING": {
+    "firstName": "Grace",
+    "lastName": "Hopper",
+    "address": "742 Sandbox Way",
+    "city": "Frame City"
+  },
+  "VALID_PAYMENT": {
+    "creditCard": "4111222233334444",
+    "expiry": "12/30",
+    "cvv": "321"
+  },
+  "INVALID_PAYMENT": {
+    "creditCard": "1234",
+    "expiry": "13/99",
+    "cvv": "9"
+  },
+  "ERRORS": {
+    "creditCard": "Credit card must be exactly 16 digits",
+    "expiry": "Expiry date must be in MM/YY format",
+    "cvv": "CVV must be exactly 3 digits",
+    "threeDsInvalidOtp": "Invalid verification code. Please enter 123456.",
+    "threeDsCancelled": "3D Secure verification was cancelled. Please try again."
+  },
+  "THREE_DS": {
+    "validOtp": "123456",
+    "invalidOtp": "000000"
+  },
+  "EXPECTED_SUCCESS": "Payment Successful"
+}

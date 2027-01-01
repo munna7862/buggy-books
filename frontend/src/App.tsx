@@ -8,6 +8,8 @@ import Register from './pages/Register';
 import BookDetail from './pages/BookDetail';
 import Profile from './pages/Profile';
 import ChaosDashboard from './pages/ChaosDashboard';
+import PaymentFramePage from './pages/embed/PaymentFramePage';
+import ThreeDSFramePage from './pages/embed/ThreeDSFramePage';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './AuthContext';
 import NotificationCenter from './components/NotificationCenter';
@@ -91,13 +93,12 @@ function Header() {
   );
 }
 
-function App() {
+function AppShell() {
   return (
     <AuthProvider>
       <ChaosProvider>
-        <BrowserRouter>
-          <AuthNavigationBridge />
-          <div className="app-container">
+        <AuthNavigationBridge />
+        <div className="app-container">
           <Toaster position="bottom-right" toastOptions={{
             style: {
               background: 'var(--bg)',
@@ -135,10 +136,21 @@ function App() {
             </Routes>
           </main>
         </div>
-      </BrowserRouter>
       </ChaosProvider>
     </AuthProvider>
-  )
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/embed/payment-frame" element={<PaymentFramePage />} />
+        <Route path="/embed/three-ds-frame" element={<ThreeDSFramePage />} />
+        <Route path="/*" element={<AppShell />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
 export default App;

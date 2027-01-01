@@ -11,6 +11,15 @@ vi.mock('../api', () => ({
   }
 }));
 
+const mockRefreshConfig = vi.fn().mockResolvedValue(undefined);
+
+vi.mock('../ChaosContext', () => ({
+  useChaos: () => ({
+    config: {},
+    refreshConfig: mockRefreshConfig
+  })
+}));
+
 vi.mock('react-hot-toast', () => ({
   default: {
     success: vi.fn(),
@@ -27,7 +36,8 @@ describe('ChaosDashboard Component Tests', () => {
     uploadFailureRate: 0.10,
     injectA11yViolations: false,
     visualChaos: false,
-    inventoryLockingRate: 0.20
+    inventoryLockingRate: 0.20,
+    usePaymentIframe: false
   };
 
   beforeEach(() => {
@@ -128,6 +138,30 @@ describe('ChaosDashboard Component Tests', () => {
 
     await waitFor(() => {
       expect(api.resetChaosConfig).toHaveBeenCalledTimes(1);
+      expect(mockRefreshConfig).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('toggles Sandboxed Payment iFrame & 3DS and submits updated config', async () => {
+    render(<ChaosDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Live Engine Active')).toBeInTheDocument();
+    });
+
+    const iframeToggle = screen.getByLabelText(/Sandboxed Payment iFrame & 3DS/i);
+    expect(iframeToggle).not.toBeChecked();
+
+    fireEvent.click(iframeToggle);
+    expect(iframeToggle).toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: /Apply Chaos Config/i }));
+
+    await waitFor(() => {
+      expect(api.updateChaosConfig).toHaveBeenCalledWith(expect.objectContaining({
+        usePaymentIframe: true
+      }));
+      expect(mockRefreshConfig).toHaveBeenCalledTimes(1);
     });
   });
 });

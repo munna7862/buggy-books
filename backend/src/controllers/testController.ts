@@ -20,6 +20,7 @@ const chaosConfigSchema = z.object({
   mobileAddToCartDelayMs: z.number().int().min(0).max(30000).optional(),
   mobileSimulatedOffline: z.boolean().optional(),
   mobileLandscapeShift: z.boolean().optional(),
+  usePaymentIframe: z.boolean().optional(),
 }).strict(); // reject unknown keys
 
 const bookStockSchema = z.object({

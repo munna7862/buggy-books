@@ -1,9 +1,18 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Checkout from './Checkout';
 import { AuthProvider } from '../AuthContext';
 import { api } from '../api';
 import { vi, afterEach } from 'vitest';
+
+const mockUseChaos = vi.fn(() => ({
+  config: { injectA11yViolations: false, usePaymentIframe: false },
+  refreshConfig: vi.fn().mockResolvedValue(undefined)
+}));
+
+vi.mock('../ChaosContext', () => ({
+  useChaos: () => mockUseChaos()
+}));
 
 vi.mock('../api', () => ({
   api: {
@@ -19,6 +28,10 @@ vi.mock('../components/OrderSummary', () => ({
 describe('Checkout Component Stepper Wizard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUseChaos.mockReturnValue({
+      config: { injectA11yViolations: false, usePaymentIframe: false },
+      refreshConfig: vi.fn().mockResolvedValue(undefined)
+    });
     localStorage.setItem('authUser', 'testuser');
   });
 
@@ -155,6 +168,122 @@ describe('Checkout Component Stepper Wizard', () => {
         firstName: 'John',
         lastName: 'Doe',
         creditCard: '1111222233334444'
+      });
+    });
+
+    expect(await screen.findByText(/Payment Successful!/)).toBeInTheDocument();
+  });
+
+  it('uses isolated payment iframe and 3DS challenge modal when usePaymentIframe is enabled', async () => {
+    mockUseChaos.mockReturnValue({
+      config: { injectA11yViolations: false, usePaymentIframe: true },
+      refreshConfig: vi.fn().mockResolvedValue(undefined)
+    });
+    vi.mocked(api.getCart).mockResolvedValue([{ id: '1', title: 'Book', price: 15 }]);
+    vi.mocked(api.checkout).mockResolvedValue({ success: true, message: 'Order placed successfully', orderId: 'ORD-999' });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <Checkout />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    await screen.findByTestId('order-summary-mock');
+
+    // Fill Step 1
+    fireEvent.change(document.querySelector('input[name="txt_f1"]')!, { target: { value: 'Jane' } });
+    fireEvent.change(document.querySelector('input[name="txt_f2"]')!, { target: { value: 'Smith' } });
+    fireEvent.change(document.querySelector('input[name="txt_addr_12"]')!, { target: { value: '456 Frame Ave' } });
+    fireEvent.change(document.querySelector('input[name="txt_city_34"]')!, { target: { value: 'Metro' } });
+    fireEvent.click(document.getElementById('wizard-next-btn')!);
+
+    // Step 2 must render iframe, NOT direct card input
+    const paymentIframe = document.getElementById('payment-card-iframe') as HTMLIFrameElement;
+    expect(paymentIframe).toBeInTheDocument();
+    expect(document.querySelector('input[name="txt_c99"]')).not.toBeInTheDocument();
+
+    const payChannelId = new URL(paymentIframe.src, window.location.origin).searchParams.get('channel')!;
+    expect(payChannelId).toBeTruthy();
+
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: window.location.origin,
+          source: paymentIframe.contentWindow,
+          data: {
+            type: 'BB_PAYMENT_CHANGE',
+            channelId: payChannelId,
+            payload: {
+              creditCard: '4111222233334444',
+              expiry: '12/30',
+              cvv: '321'
+            }
+          }
+        })
+      );
+    });
+
+    fireEvent.click(document.getElementById('wizard-next-btn')!);
+    expect(await screen.findByText('Review & Confirm')).toBeInTheDocument();
+    expect(screen.getByText('**** **** **** 4444')).toBeInTheDocument();
+
+    // Clicking Complete Payment opens 3DS challenge modal instead of submitting immediately
+    const submitBtn = document.querySelector('button[name="btn_submit_rnd"]') as HTMLButtonElement;
+    fireEvent.click(submitBtn);
+
+    const threeDsModal = await screen.findByRole('dialog', { name: '3D Secure Verification' });
+    expect(threeDsModal).toBeInTheDocument();
+    const threeDsIframe = document.getElementById('payment-3ds-iframe') as HTMLIFrameElement;
+    expect(threeDsIframe).toBeInTheDocument();
+    expect(api.checkout).not.toHaveBeenCalled();
+
+    const threeDsChannelId = new URL(threeDsIframe.src, window.location.origin).searchParams.get('channel')!;
+
+    // Cancel flow closes modal, displays error banner, and does not submit checkout
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: window.location.origin,
+          source: threeDsIframe.contentWindow,
+          data: {
+            type: 'BB_3DS_RESULT',
+            channelId: threeDsChannelId,
+            status: 'cancelled'
+          }
+        })
+      );
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('3D Secure verification was cancelled');
+    expect(document.getElementById('three-ds-modal')).not.toBeInTheDocument();
+    expect(api.checkout).not.toHaveBeenCalled();
+
+    // Retry and approve flow submits checkout
+    fireEvent.click(submitBtn);
+    const retryThreeDsIframe = (await screen.findByTitle('3D Secure Verification Challenge')) as HTMLIFrameElement;
+    const retryChannelId = new URL(retryThreeDsIframe.src, window.location.origin).searchParams.get('channel')!;
+
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: window.location.origin,
+          source: retryThreeDsIframe.contentWindow,
+          data: {
+            type: 'BB_3DS_RESULT',
+            channelId: retryChannelId,
+            status: 'approved'
+          }
+        })
+      );
+    });
+
+    await waitFor(() => {
+      expect(api.checkout).toHaveBeenCalledWith({
+        firstName: 'Jane',
+        lastName: 'Smith',
+        creditCard: '4111222233334444'
       });
     });
 

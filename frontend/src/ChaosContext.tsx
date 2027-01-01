@@ -1,11 +1,15 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useRef, useState, useEffect } from 'react';
 import type { ChaosConfig } from '@buggybooks/types';
 
 interface ChaosContextType {
   config: Partial<ChaosConfig>;
+  refreshConfig: () => Promise<void>;
 }
 
-const ChaosContext = createContext<ChaosContextType>({ config: {} });
+const ChaosContext = createContext<ChaosContextType>({
+  config: {},
+  refreshConfig: async () => undefined
+});
 
 const resolveBaseUrl = (): string => {
   const envUrl = import.meta.env.VITE_API_URL;
@@ -23,26 +27,49 @@ const BASE_API_URL = resolveBaseUrl();
 
 export function ChaosProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<Partial<ChaosConfig>>({});
+  const requestIdRef = useRef(0);
+  const mountedRef = useRef(true);
 
-  const fetchConfig = () => {
-    fetch(`${BASE_API_URL}/test/config`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Network response not ok');
-        return res.json();
-      })
-      .then((data) => {
+  const refreshConfig = useCallback(async (): Promise<void> => {
+    const reqId = ++requestIdRef.current;
+    try {
+      const res = await fetch(`${BASE_API_URL}/test/config`);
+      if (!res.ok) throw new Error('Network response not ok');
+      const data = await res.json();
+      if (mountedRef.current && reqId === requestIdRef.current) {
         setConfig(data);
-      })
-      .catch(() => {
-        // Fallback or ignore in case database/server is restarting
-      });
-  };
+      }
+    } catch {
+      // Fallback or ignore in case database/server is restarting
+    }
+  }, []);
 
   useEffect(() => {
-    fetchConfig();
+    mountedRef.current = true;
+    const loadConfig = () => {
+      const reqId = ++requestIdRef.current;
+      fetch(`${BASE_API_URL}/test/config`)
+        .then((res) => {
+          if (!res.ok) throw new Error('Network response not ok');
+          return res.json();
+        })
+        .then((data) => {
+          if (mountedRef.current && reqId === requestIdRef.current) {
+            setConfig(data);
+          }
+        })
+        .catch(() => {
+          // Fallback or ignore in case database/server is restarting
+        });
+    };
+
+    loadConfig();
     // Poll the chaos config every 3 seconds to dynamically adapt changes without requiring reload
-    const interval = setInterval(fetchConfig, 3000);
-    return () => clearInterval(interval);
+    const interval = setInterval(loadConfig, 3000);
+    return () => {
+      mountedRef.current = false;
+      clearInterval(interval);
+    };
   }, []);
 
   // Toggle the a11y violation body class
@@ -64,7 +91,7 @@ export function ChaosProvider({ children }: { children: React.ReactNode }) {
   }, [config.visualChaos]);
 
   return (
-    <ChaosContext.Provider value={{ config }}>
+    <ChaosContext.Provider value={{ config, refreshConfig }}>
       {children}
     </ChaosContext.Provider>
   );
