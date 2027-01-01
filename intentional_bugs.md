@@ -101,6 +101,13 @@ When enabled via `/api/test/config`, these flags introduce deliberate layout, ac
   2. **3-D Secure OTP Modal (`#three-ds-modal` / `#payment-3ds-iframe`)**: Clicking **Complete Payment** on Step 3 opens an isolated same-origin `/embed/three-ds-frame` iframe requesting a client-side demo OTP (`123456`). Invalid OTPs show `#iframe-3ds-error`; cancelling (or pressing `Escape`) closes the modal and displays `#three-ds-error-banner` without submitting the order. Note: OTP validation is client-side only for automation practice, not server-side payment authorization.
 * **QA Goal**: Exercises Playwright/Selenium frame switching (`page.frameLocator('#payment-card-iframe')`, `page.frameLocator('#payment-3ds-iframe')`), cross-frame validation assertions, and retry recovery after modal cancellation.
 
+### ♾️ Virtualized / Infinite-Scroll Catalog (`useVirtualizedCatalog = true` or `?mode=virtual`)
+* **File Locations**: [VirtualizedCatalogList.tsx](frontend/src/components/catalog/VirtualizedCatalogList.tsx), [useInfiniteBooks.ts](frontend/src/hooks/useInfiniteBooks.ts), [Catalog.tsx](frontend/src/pages/Catalog.tsx), [ChaosDashboard.tsx](frontend/src/pages/ChaosDashboard.tsx)
+* **Behavior**:
+  1. **DOM Windowing (`#virtual-catalog-viewport`)**: Renders only visible rows (`VIRTUAL_ROW_HEIGHT = 172`, `VIRTUAL_VIEWPORT_HEIGHT = 480`, `VIRTUAL_OVERSCAN = 1`) positioned inside `#virtual-catalog-spacer`. Offscreen rows are unmounted as the user scrolls, so `#virtual-book-row-15` is absent at the top and `#virtual-book-row-1` is unmounted at the bottom.
+  2. **Progressive Infinite Loading**: Fetches books in batches of `5` via `GET /api/books?page=N&limit=5` as the user scrolls near `#virtual-catalog-sentinel` (via both scroll-threshold check and `IntersectionObserver`, plus an accessible `#virtual-load-more-btn` fallback). Displays `#virtual-catalog-end` when all records load and `#virtual-catalog-error` / `#virtual-catalog-retry-btn` on transient failures.
+* **QA Goal**: Challenges automation scripts to scroll progressively while waiting for network fetches, handle recycled DOM nodes that unmount when scrolled out of view, verify live row/load telemetry (`data-total-books`, `data-loaded-count`, `data-rendered-count`), and assert viewport reset after searching/clearing.
+
 ---
 
 ## 4. Operational Boundaries

@@ -37,7 +37,8 @@ describe('ChaosDashboard Component Tests', () => {
     injectA11yViolations: false,
     visualChaos: false,
     inventoryLockingRate: 0.20,
-    usePaymentIframe: false
+    usePaymentIframe: false,
+    useVirtualizedCatalog: false
   };
 
   beforeEach(() => {
@@ -163,5 +164,31 @@ describe('ChaosDashboard Component Tests', () => {
       }));
       expect(mockRefreshConfig).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('toggles Virtualized Infinite-Scroll Catalog and submits updated config', async () => {
+    render(<ChaosDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Live Engine Active')).toBeInTheDocument();
+    });
+
+    const virtToggle = screen.getByLabelText(/Virtualized Infinite-Scroll Catalog/i);
+    expect(virtToggle).not.toBeChecked();
+
+    fireEvent.click(virtToggle);
+    expect(virtToggle).toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: /Apply Chaos Config/i }));
+
+    await waitFor(() => {
+      expect(api.updateChaosConfig).toHaveBeenCalledWith(expect.objectContaining({
+        useVirtualizedCatalog: true
+      }));
+      expect(mockRefreshConfig).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Clean Baseline/i }));
+    expect(virtToggle).not.toBeChecked();
   });
 });

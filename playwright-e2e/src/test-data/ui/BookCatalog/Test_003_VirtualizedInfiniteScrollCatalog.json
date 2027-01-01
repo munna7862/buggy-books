@@ -1,0 +1,10 @@
+{
+  "USER_PREFIX": "virt_user_",
+  "PASSWORD": "Password123!",
+  "INITIAL_LIMIT": 5,
+  "TOTAL_BOOKS": 15,
+  "TARGET_BOTTOM_BOOK_ID": "15",
+  "TOP_BOOK_ID": "1",
+  "SEARCH_TERM": "Classic",
+  "EXPECTED_SEARCH_TOTAL": 8
+}

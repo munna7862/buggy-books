@@ -128,6 +128,7 @@ A WebSocket server (Socket.IO) runs on the same port as the API.
 | `visualChaos` | `false` | Shifts styles to break visual baselines |
 | `inventoryLockingRate` | `0` | Probability of an optimistic-locking conflict on stock |
 | `usePaymentIframe` | `false` | Renders Checkout Step 2 card entry in `#payment-card-iframe` and adds a `#payment-3ds-iframe` 3DS OTP challenge (`123456`) |
+| `useVirtualizedCatalog` | `false` | Replaces Catalog pagination with a DOM-windowed virtualized infinite-scroll viewport (`#virtual-catalog-viewport`; also activatable per-view via `?mode=virtual`) |
 
 Always-on hurdles: obfuscated form field names (for example `txt_usr_77`), a delayed add-to-cart, Shadow DOM components, and a rate limiter (600 requests per IP per minute; tests can send `x-bypass-rate-limit: true`). Full details: [intentional_bugs.md](intentional_bugs.md).
 

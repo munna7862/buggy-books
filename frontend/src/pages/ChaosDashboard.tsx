@@ -13,7 +13,8 @@ const defaultChaosConfig: ChaosConfig = {
   injectA11yViolations: false,
   visualChaos: false,
   inventoryLockingRate: 0.0,
-  usePaymentIframe: false
+  usePaymentIframe: false,
+  useVirtualizedCatalog: false
 };
 
 interface PresetProfile {
@@ -39,7 +40,8 @@ const PRESETS: PresetProfile[] = [
       injectA11yViolations: false,
       visualChaos: false,
       inventoryLockingRate: 0.0,
-      usePaymentIframe: false
+      usePaymentIframe: false,
+      useVirtualizedCatalog: false
     }
   },
   {
@@ -56,7 +58,8 @@ const PRESETS: PresetProfile[] = [
       injectA11yViolations: false,
       visualChaos: false,
       inventoryLockingRate: 0.0,
-      usePaymentIframe: false
+      usePaymentIframe: false,
+      useVirtualizedCatalog: false
     }
   },
   {
@@ -73,7 +76,8 @@ const PRESETS: PresetProfile[] = [
       injectA11yViolations: false,
       visualChaos: false,
       inventoryLockingRate: 0.80,
-      usePaymentIframe: false
+      usePaymentIframe: false,
+      useVirtualizedCatalog: false
     }
   },
   {
@@ -90,7 +94,8 @@ const PRESETS: PresetProfile[] = [
       injectA11yViolations: true,
       visualChaos: true,
       inventoryLockingRate: 0.20,
-      usePaymentIframe: false
+      usePaymentIframe: false,
+      useVirtualizedCatalog: false
     }
   }
 ];
@@ -444,6 +449,26 @@ export default function ChaosDashboard() {
                   aria-label="Sandboxed Payment iFrame & 3DS"
                   checked={Boolean(config.usePaymentIframe)}
                   onChange={(e) => handleToggleChange('usePaymentIframe', e.target.checked)}
+                />
+                <span className="chaos-switch-slider" />
+              </label>
+            </div>
+
+            {/* Virtualized Infinite-Scroll Catalog */}
+            <div className="chaos-toggle-row">
+              <div className="chaos-toggle-meta">
+                <span className="chaos-toggle-name">Virtualized Infinite-Scroll Catalog</span>
+                <span className="chaos-toggle-desc">
+                  Replaces Catalog pagination with a DOM-windowed virtualized list that fetches books progressively on scroll.
+                </span>
+              </div>
+              <label className="chaos-switch" htmlFor="toggle-virtualized-catalog">
+                <input
+                  type="checkbox"
+                  id="toggle-virtualized-catalog"
+                  aria-label="Virtualized Infinite-Scroll Catalog"
+                  checked={Boolean(config.useVirtualizedCatalog)}
+                  onChange={(e) => handleToggleChange('useVirtualizedCatalog', e.target.checked)}
                 />
                 <span className="chaos-switch-slider" />
               </label>

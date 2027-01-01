@@ -59,6 +59,14 @@ export class ChaosDashboardPage extends BasePage {
     return this.page.locator('label[for="toggle-payment-iframe"]');
   }
 
+  private get virtualizedCatalogToggle(): Locator {
+    return this.page.locator('#toggle-virtualized-catalog');
+  }
+
+  private get virtualizedCatalogToggleLabel(): Locator {
+    return this.page.locator('label[for="toggle-virtualized-catalog"]');
+  }
+
   private get saveButton(): Locator {
     return this.page.locator('#btn-save-chaos');
   }
@@ -151,6 +159,18 @@ export class ChaosDashboardPage extends BasePage {
 
   public async isPaymentIframeToggleChecked(): Promise<boolean> {
     return await this.paymentIframeToggle.isChecked();
+  }
+
+  public async toggleVirtualizedCatalog(enable: boolean): Promise<void> {
+    await expect(this.statusBadge).toContainText('Live Engine Active', { timeout: 15000 });
+    const isChecked = await this.virtualizedCatalogToggle.isChecked();
+    if (isChecked !== enable) {
+      await this.doClick(this.virtualizedCatalogToggleLabel, `Toggling Virtualized Infinite-Scroll Catalog to ${enable}`);
+    }
+  }
+
+  public async isVirtualizedCatalogToggleChecked(): Promise<boolean> {
+    return await this.virtualizedCatalogToggle.isChecked();
   }
 
   public async selectPreset(preset: 'baseline' | 'flaky-gateway' | 'high-contention' | 'ui-stress'): Promise<void> {

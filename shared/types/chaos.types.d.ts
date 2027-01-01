@@ -20,4 +20,5 @@ export interface ChaosConfig {
   mobileSimulatedOffline?: boolean; // default false
   mobileLandscapeShift?: boolean;  // default false
   usePaymentIframe?: boolean;      // default false
+  useVirtualizedCatalog?: boolean; // default false
 }

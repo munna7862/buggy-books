@@ -18,7 +18,8 @@ class ChaosStore {
     mobileAddToCartDelayMs: 0,
     mobileSimulatedOffline: false,
     mobileLandscapeShift: false,
-    usePaymentIframe: false
+    usePaymentIframe: false,
+    useVirtualizedCatalog: false
   };
 
   public getConfig(sessionId?: string): ChaosConfig {

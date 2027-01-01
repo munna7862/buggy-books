@@ -248,6 +248,8 @@ export const handlers = [
       injectA11yViolations: false,
       visualChaos: false,
       inventoryLockingRate: 0,
+      usePaymentIframe: false,
+      useVirtualizedCatalog: false,
     });
   }),
 

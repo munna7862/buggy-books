@@ -21,6 +21,7 @@ const chaosConfigSchema = z.object({
   mobileSimulatedOffline: z.boolean().optional(),
   mobileLandscapeShift: z.boolean().optional(),
   usePaymentIframe: z.boolean().optional(),
+  useVirtualizedCatalog: z.boolean().optional(),
 }).strict(); // reject unknown keys
 
 const bookStockSchema = z.object({
