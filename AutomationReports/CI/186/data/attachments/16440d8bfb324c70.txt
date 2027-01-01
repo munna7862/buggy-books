@@ -1,0 +1,29 @@
+[2027-01-01 19:46:31] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w2-1-1798794991833-81a25679
+[2027-01-01 19:46:32] INFO: Clicking on Sign Up link
+[2027-01-01 19:46:32] INFO: Entering full name: Full ws_user_sse0a
+[2027-01-01 19:46:32] INFO: Entering username: ws_user_sse0a
+[2027-01-01 19:46:32] INFO: Entering password: Password123!
+[2027-01-01 19:46:32] INFO: Entering confirming password: Password123!
+[2027-01-01 19:46:32] INFO: Clicking on Create Account button
+[2027-01-01 19:46:33] INFO: Verifying landing on Checkout Page
+[2027-01-01 19:46:33] INFO: Checking if Checkout label is visible
+[2027-01-01 19:46:33] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-01 19:46:33] INFO: Clicking on Add to Cart button for book id: 1
+[2027-01-01 19:46:33] INFO: Waiting for cart status message: added to cart
+[2027-01-01 19:46:34] INFO: Cart status message "added to cart" is visible
+[2027-01-01 19:46:34] INFO: Clicking on Cart link
+[2027-01-01 19:46:34] INFO: Clicking on Proceed to Checkout button
+[2027-01-01 19:46:34] INFO: Entering first name: Web
+[2027-01-01 19:46:34] INFO: Entering last name: SocketUser
+[2027-01-01 19:46:34] INFO: Entering shipping address: 123 Buggy Lane
+[2027-01-01 19:46:34] INFO: Entering city: Stack City
+[2027-01-01 19:46:34] INFO: Clicking on Next Step button
+[2027-01-01 19:46:35] INFO: Entering card number
+[2027-01-01 19:46:35] INFO: Entering card expiry: 12/30
+[2027-01-01 19:46:35] INFO: Entering card CVV: 123
+[2027-01-01 19:46:35] INFO: Checking if Next Step button is visible - Element is visible
+[2027-01-01 19:46:35] INFO: Clicking on Next Step button on Payment page
+[2027-01-01 19:46:35] INFO: Waiting for confirmation message containing: Thank you for your order
+[2027-01-01 19:46:35] INFO: Payment completed successfully and order confirmation message is displayed.
+[2027-01-01 19:46:35] INFO: Verifying hot-toast alert banner is rendered for purchase socket event - Matched: [true]
+[2027-01-01 19:46:35] INFO: Cleaned up ephemeral test session: pw-w2-1-1798794991833-81a25679

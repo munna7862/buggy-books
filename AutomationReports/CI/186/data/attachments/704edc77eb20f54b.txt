@@ -1,0 +1,15 @@
+[2027-01-01 19:46:16] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798794976229-ae1cdea8
+[2027-01-01 19:46:16] INFO: Clicking on Sign Up link
+[2027-01-01 19:46:17] INFO: Entering full name: Full refresh_ui_user_WuwQW
+[2027-01-01 19:46:17] INFO: Entering username: refresh_ui_user_WuwQW
+[2027-01-01 19:46:17] INFO: Entering password: Password123!
+[2027-01-01 19:46:17] INFO: Entering confirming password: Password123!
+[2027-01-01 19:46:17] INFO: Clicking on Create Account button
+[2027-01-01 19:46:18] INFO: Verifying landing on Checkout Page
+[2027-01-01 19:46:18] INFO: Checking if Checkout label is visible
+[2027-01-01 19:46:18] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-01 19:46:21] INFO: Clicking on Profile navbar link
+[2027-01-01 19:46:21] INFO: Getting profile avatar preview image src
+[2027-01-01 19:46:26] INFO: Verifying profile page opened successfully post silent token refresh - Condition met (true)
+[2027-01-01 19:46:26] INFO: Verifying user is retained on profile page without logout - Condition met (true)
+[2027-01-01 19:46:26] INFO: Cleaned up ephemeral test session: pw-w4-3-1798794976229-ae1cdea8
