@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { test, expect } from '@playwright/test';
 import { CommonFunctions } from '../../../utils/common.util';
 import TestData from '../../../test-data/api/ChaosAndTesting/Test_002_VisualChaosApi.json';
@@ -5,10 +6,28 @@ import TestData from '../../../test-data/api/ChaosAndTesting/Test_002_VisualChao
 const commonUtil = new CommonFunctions();
 
 test.describe('Visual Chaos Configuration API Suite', () => {
+  let sessionId = '';
+
+  test.beforeEach(async ({ request }) => {
+    sessionId = `vis-api-${Date.now()}-${randomBytes(4).toString('hex')}`;
+    const resetRes = await request.post('/api/test/reset', {
+      headers: { 'x-test-session-id': sessionId }
+    });
+    expect(resetRes.status()).toBe(200);
+  });
+
+  test.afterEach(async ({ request }) => {
+    if (sessionId) {
+      await request.delete(`/api/test/session/${sessionId}`);
+      sessionId = '';
+    }
+  });
 
   test('API_VIS_01: Toggle visualChaos Config via API @smoke @regression @chaos', async ({ request }) => {
+    const headers = { 'x-test-session-id': sessionId };
     try {
       const configRes = await request.post('/api/test/config', {
+        headers,
         data: TestData.TOGGLE_PAYLOAD
       });
       const data = await configRes.json();
@@ -20,16 +39,18 @@ test.describe('Visual Chaos Configuration API Suite', () => {
       expect(data.config.visualChaos).toBe(true);
     } finally {
       await request.post('/api/test/config', {
+        headers,
         data: { visualChaos: false }
       });
     }
   });
 
   test('API_VIS_02: Default visualChaos is False @smoke @regression', async ({ request }) => {
-    const resetRes = await request.post('/api/test/reset');
+    const headers = { 'x-test-session-id': sessionId };
+    const resetRes = await request.post('/api/test/reset', { headers });
     expect(resetRes.status()).toBe(200);
 
-    const configRes = await request.get('/api/test/config');
+    const configRes = await request.get('/api/test/config', { headers });
     const data = await configRes.json();
 
     await commonUtil.logMessage('INFO', 'Verifying GET /api/test/config status is 200');
@@ -41,6 +62,7 @@ test.describe('Visual Chaos Configuration API Suite', () => {
 
   test('API_VIS_03: Invalid Type Rejected @regression', async ({ request }) => {
     const configRes = await request.post('/api/test/config', {
+      headers: { 'x-test-session-id': sessionId },
       data: TestData.INVALID_TYPE_PAYLOAD
     });
 
@@ -54,8 +76,10 @@ test.describe('Visual Chaos Configuration API Suite', () => {
   });
 
   test('API_VIS_04: Combine with Other Chaos Params @regression @chaos', async ({ request }) => {
+    const headers = { 'x-test-session-id': sessionId };
     try {
       const configRes = await request.post('/api/test/config', {
+        headers,
         data: TestData.COMBINED_PAYLOAD
       });
       const data = await configRes.json();
@@ -70,6 +94,7 @@ test.describe('Visual Chaos Configuration API Suite', () => {
       expect(data.config.checkoutFailureRate).toBe(0.5);
     } finally {
       await request.post('/api/test/config', {
+        headers,
         data: TestData.RESET_PAYLOAD
       });
     }

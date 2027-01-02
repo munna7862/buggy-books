@@ -11,24 +11,44 @@ function uniqueUsername(prefix: string = 'tokenuser'): string {
 }
 
 test.describe('Token Refresh and Profile Upload API Suite', () => {
+  let sessionId = '';
+
+  test.beforeEach(async ({ request }) => {
+    sessionId = `ref-api-${Date.now()}-${randomBytes(4).toString('hex')}`;
+    const resetRes = await request.post('/api/test/reset', {
+      headers: { 'x-test-session-id': sessionId },
+    });
+    expect(resetRes.status()).toBe(200);
+  });
+
+  test.afterEach(async ({ request }) => {
+    if (sessionId) {
+      await request.delete(`/api/test/session/${sessionId}`);
+      sessionId = '';
+    }
+  });
 
   test('API_REF_01: Dynamic Access Token Expiry @smoke @regression @chaos', async ({ request }) => {
+    const headers = { 'x-test-session-id': sessionId };
     const username = uniqueUsername('token_exp');
     const password = TestData.PASSWORD;
     const fullName = TestData.FULL_NAME;
 
     try {
       const regRes = await request.post('/api/register', {
+        headers,
         data: { username, password, fullName },
       });
       expect(regRes.status()).toBe(201);
 
       const configRes = await request.post('/api/test/config', {
+        headers,
         data: { jwtExpirySeconds: 2 },
       });
       expect(configRes.status()).toBe(200);
 
       const loginRes = await request.post('/api/login', {
+        headers,
         data: { username, password },
       });
       expect(loginRes.status()).toBe(200);
@@ -40,29 +60,36 @@ test.describe('Token Refresh and Profile Upload API Suite', () => {
       await new Promise(r => setTimeout(r, 3000));
 
       const protectedRes = await request.get('/api/cart', {
-        headers: { 'Cookie': cookieHeader },
+        headers: {
+          ...headers,
+          'Cookie': cookieHeader,
+        },
       });
 
       await commonUtil.logMessage('INFO', 'Verifying 403 Forbidden returned for expired token');
       expect(protectedRes.status()).toBe(403);
     } finally {
       await request.post('/api/test/config', {
+        headers,
         data: { jwtExpirySeconds: 900 },
       });
     }
   });
 
   test('API_REF_02: Refresh Token Issuance @smoke @regression', async ({ request }) => {
+    const headers = { 'x-test-session-id': sessionId };
     const username = uniqueUsername('ref_issue');
     const password = TestData.PASSWORD;
     const fullName = TestData.FULL_NAME;
 
     const regRes = await request.post('/api/register', {
+      headers,
       data: { username, password, fullName },
     });
     expect(regRes.status()).toBe(201);
 
     const loginRes = await request.post('/api/login', {
+      headers,
       data: { username, password },
     });
     expect(loginRes.status()).toBe(200);
@@ -81,16 +108,19 @@ test.describe('Token Refresh and Profile Upload API Suite', () => {
   });
 
   test('API_REF_03: Silent Token Refresh @regression', async ({ request }) => {
+    const headers = { 'x-test-session-id': sessionId };
     const username = uniqueUsername('silent_ref');
     const password = TestData.PASSWORD;
     const fullName = TestData.FULL_NAME;
 
     const regRes = await request.post('/api/register', {
+      headers,
       data: { username, password, fullName },
     });
     expect(regRes.status()).toBe(201);
 
     const loginRes = await request.post('/api/login', {
+      headers,
       data: { username, password },
     });
     expect(loginRes.status()).toBe(200);
@@ -100,7 +130,10 @@ test.describe('Token Refresh and Profile Upload API Suite', () => {
     const refreshTokenHeader = refreshCookie ? refreshCookie.value.split(';')[0] : '';
 
     const refreshRes = await request.post('/api/auth/refresh', {
-      headers: { 'Cookie': refreshTokenHeader },
+      headers: {
+        ...headers,
+        'Cookie': refreshTokenHeader,
+      },
     });
 
     await commonUtil.logMessage('INFO', 'Verifying POST /api/auth/refresh returns 200 OK');
@@ -119,19 +152,24 @@ test.describe('Token Refresh and Profile Upload API Suite', () => {
       storageState: { cookies: [], origins: [] },
       extraHTTPHeaders: {
         'x-bypass-csrf': 'true',
+        'x-test-session-id': sessionId,
       },
     });
-    const uploadRes = await unauthContext.post('/api/profile/upload', {
-      multipart: {
-        avatar: {
-          name: 'avatar.png',
-          mimeType: 'image/png',
-          buffer: Buffer.from('mock-avatar-bytes'),
+    let status: number;
+    try {
+      const uploadRes = await unauthContext.post('/api/profile/upload', {
+        multipart: {
+          avatar: {
+            name: 'avatar.png',
+            mimeType: 'image/png',
+            buffer: Buffer.from('mock-avatar-bytes'),
+          },
         },
-      },
-    });
-    const status = uploadRes.status();
-    await unauthContext.dispose();
+      });
+      status = uploadRes.status();
+    } finally {
+      await unauthContext.dispose();
+    }
 
     await commonUtil.logMessage('INFO', 'Verifying 401 Unauthorized for unauthenticated upload request');
     expect(status).toBe(401);

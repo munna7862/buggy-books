@@ -10,9 +10,27 @@ function uniqueUsername(prefix: string = 'loguser'): string {
 }
 
 test.describe('Structured JSON Logging & Correlation ID API Suite', () => {
+  let sessionId = '';
+
+  test.beforeEach(async ({ request }) => {
+    sessionId = `log-api-${Date.now()}-${randomBytes(4).toString('hex')}`;
+    const resetRes = await request.post('/api/test/reset', {
+      headers: { 'x-test-session-id': sessionId }
+    });
+    expect(resetRes.status()).toBe(200);
+  });
+
+  test.afterEach(async ({ request }) => {
+    if (sessionId) {
+      await request.delete(`/api/test/session/${sessionId}`);
+      sessionId = '';
+    }
+  });
 
   test('API_LOG_01: Correlation ID Header Generation @smoke @regression', async ({ request }) => {
-    const res = await request.get('/api/books');
+    const res = await request.get('/api/books', {
+      headers: { 'x-test-session-id': sessionId }
+    });
     expect(res.status()).toBe(200);
 
     const correlationId = res.headers()['x-correlation-id'];
@@ -28,7 +46,10 @@ test.describe('Structured JSON Logging & Correlation ID API Suite', () => {
     const customCorrelationId = TestData.CUSTOM_CORRELATION_ID;
 
     const res = await request.get('/api/books', {
-      headers: { 'x-correlation-id': customCorrelationId }
+      headers: {
+        'x-test-session-id': sessionId,
+        'x-correlation-id': customCorrelationId
+      }
     });
 
     expect(res.status()).toBe(200);
@@ -43,7 +64,10 @@ test.describe('Structured JSON Logging & Correlation ID API Suite', () => {
 
     const res = await request.post('/api/test/config', {
       data: { visualChaos: "invalid_string_type" },
-      headers: { 'x-correlation-id': customCorrelationId }
+      headers: {
+        'x-test-session-id': sessionId,
+        'x-correlation-id': customCorrelationId
+      }
     });
 
     await commonUtil.logMessage('INFO', 'Verifying status code is 400 Bad Request');
@@ -60,31 +84,35 @@ test.describe('Structured JSON Logging & Correlation ID API Suite', () => {
     const password = TestData.PASSWORD;
     const fullName = TestData.FULL_NAME;
     const customCorrelationId = TestData.CUSTOM_CORRELATION_ID + '_user_flow';
+    const headers = {
+      'x-test-session-id': sessionId,
+      'x-correlation-id': customCorrelationId
+    };
 
     const registerRes = await request.post('/api/register', {
       data: { username, password, fullName },
-      headers: { 'x-correlation-id': customCorrelationId }
+      headers
     });
     await commonUtil.logMessage('INFO', 'Verifying user registration status is 201');
     expect(registerRes.status()).toBe(201);
 
     const loginRes = await request.post('/api/login', {
       data: { username, password },
-      headers: { 'x-correlation-id': customCorrelationId }
+      headers
     });
     await commonUtil.logMessage('INFO', 'Verifying user login status is 200');
     expect(loginRes.status()).toBe(200);
 
     const cartRes = await request.post('/api/cart', {
       data: { bookId: '1' },
-      headers: { 'x-correlation-id': customCorrelationId }
+      headers
     });
     await commonUtil.logMessage('INFO', 'Verifying add to cart status is 200');
     expect(cartRes.status()).toBe(200);
 
     const checkoutRes = await request.post('/api/checkout/process', {
       data: { firstName: 'LogUser', lastName: 'Test', creditCard: '4111222233334444' },
-      headers: { 'x-correlation-id': customCorrelationId }
+      headers
     });
     await commonUtil.logMessage('INFO', 'Verifying process checkout status is 200');
     expect(checkoutRes.status()).toBe(200);
