@@ -88,32 +88,6 @@ const verifyCsrfToken = (
   return validateRequest(req);
 };
 
-// Real-world production rate limiter (600 max per IP per minute)
-const limiter = rateLimit({
-  windowMs: config.rateLimit.windowMs,
-  max: config.rateLimit.max,
-  message: 'Too many requests, please try again later.',
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: (req) => {
-    return config.isTest || req.headers['x-bypass-rate-limit'] === 'true';
-  }
-});
-
-// Apply rate limiter before CSRF/JWT verification and all routes
-app.use(limiter);
-
-app.use((req, res, next) => {
-  req.csrfToken = (options) => generateCsrfToken(req, res, options);
-  if (CSRF_IGNORED_METHODS.has(req.method) || shouldSkipCsrfProtection(req)) {
-    return next();
-  }
-  if (!req.cookies || !verifyCsrfToken(req.cookies['psifi.x-csrf-token'], req.headers['x-csrf-token'], req)) {
-    return next(invalidCsrfTokenError);
-  }
-  return next();
-});
-
 // Structured request logging
 app.use((req, res, next) => {
   const start = Date.now();
@@ -166,6 +140,32 @@ app.use(cors({
   },
   credentials: true
 }));
+
+// Real-world production rate limiter (600 max per IP per minute)
+const limiter = rateLimit({
+  windowMs: config.rateLimit.windowMs,
+  max: config.rateLimit.max,
+  message: 'Too many requests, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => {
+    return config.isTest || req.headers['x-bypass-rate-limit'] === 'true';
+  }
+});
+
+// Apply rate limiter before CSRF/JWT verification and all routes
+app.use(limiter);
+
+app.use((req, res, next) => {
+  req.csrfToken = (options) => generateCsrfToken(req, res, options);
+  if (CSRF_IGNORED_METHODS.has(req.method) || shouldSkipCsrfProtection(req)) {
+    return next();
+  }
+  if (!req.cookies || !verifyCsrfToken(req.cookies['psifi.x-csrf-token'], req.headers['x-csrf-token'], req)) {
+    return next(invalidCsrfTokenError);
+  }
+  return next();
+});
 
 // Endpoint for the frontend to fetch a CSRF token
 app.get('/api/csrf-token', (req, res) => {

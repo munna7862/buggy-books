@@ -6,26 +6,46 @@ function uniqueUsername(prefix: string = 'cartuser'): string {
 }
 
 test.describe('Cart & Inventory API', () => {
+  let sessionId = '';
+
+  test.beforeEach(async ({ request }) => {
+    sessionId = `cart-api-${Date.now()}-${randomBytes(4).toString('hex')}`;
+    const resetRes = await request.post('/api/test/reset', {
+      headers: { 'x-test-session-id': sessionId }
+    });
+    expect(resetRes.status()).toBe(200);
+  });
+
+  test.afterEach(async ({ request }) => {
+    if (sessionId) {
+      await request.delete(`/api/test/session/${sessionId}`);
+      sessionId = '';
+    }
+  });
 
   test('API_CART_01: Cart persistence after server crash @smoke @regression', async ({ request }) => {
+    const headers = { 'x-test-session-id': sessionId };
     // 1. Register a new user
     const username = uniqueUsername();
     const password = 'Password123!';
     const fullName = 'Cart Test User';
 
     const registerRes = await request.post('/api/register', {
+      headers,
       data: { username, password, fullName }
     });
     expect(registerRes.status()).toBe(201);
 
     // 2. Login to get cookies in APIRequestContext
     const loginRes = await request.post('/api/login', {
+      headers,
       data: { username, password }
     });
     expect(loginRes.status()).toBe(200);
 
     // 3. Add item to cart
     const addRes = await request.post('/api/cart', {
+      headers,
       data: { bookId: '3' }
     });
     expect(addRes.status()).toBe(200);
@@ -33,14 +53,16 @@ test.describe('Cart & Inventory API', () => {
     expect(addData).toContainEqual(expect.objectContaining({ id: '3' }));
 
     // 4. Get Cart and verify book 3 is still there
-    const getRes = await request.get('/api/cart');
+    const getRes = await request.get('/api/cart', { headers });
     expect(getRes.status()).toBe(200);
     const getData = await getRes.json();
     expect(getData).toContainEqual(expect.objectContaining({ id: '3' }));
   });
 
   test('API_INV_01: Trigger inventory report @smoke @regression', async ({ request }) => {
-    const response = await request.get('/api/inventory/report');
+    const response = await request.get('/api/inventory/report', {
+      headers: { 'x-test-session-id': sessionId }
+    });
 
     expect(response.status()).toBe(200);
     const data = await response.json() as { totalBooks: number; totalValue: number; timestamp: string };

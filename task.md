@@ -42,3 +42,29 @@
 - `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #3** `useBooks({ enabled: false })` -> `true` flashed `"0 books available"` / `"No books found."` -> Fixed: tracked `loadedKey` and derived `loading = enabled && (fetching || loadedKey !== requestKey)`.
 - `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #4 & #5, LOW #9** Empty `"0 of 0"` viewport while loading, `aria-live` scroll spam on banner, and unclamped `scrollTop` -> Fixed: return `null` when `loading && books.length === 0`, removed `aria-live` from `#virtual-catalog-banner` and added batch-only `#virtual-catalog-announcement` `sr-only` live region, clamped `scrollTop`.
 - `[Independent Reviewer] -> [QA]`: **MEDIUM #6, LOW #10–#12, NIT #13–#16** -> Fixed: created `useInfiniteBooks.test.ts`; expanded `VirtualizedCatalogList.test.tsx`; tightened `Catalog.test.tsx` (`data-loaded-count="5"` + clear search) and `ChaosDashboard.test.tsx` (preset reset); added `usePaymentIframe`/`useVirtualizedCatalog` to MSW `handlers.ts`; exact `/api/books` pathname & fetch-zone wait + removed unused helpers in `catalog.page.ts`; tightened assertions in `Test_003_VirtualizedInfiniteScrollCatalog.spec.ts` (`renderedCount < loadedCount`, Book 15 cart title, `TestData.TARGET_BOTTOM_BOOK_ID`, clear telemetry, toggle round-trip); documented `?mode=virtual` in `README.md`.
+
+---
+
+# Bugfix Sprint: Post-Merge Playwright CI (Middleware Ordering & API Session Isolation)
+
+**Branch**: `bugfix/ci-middleware-and-api-isolation`  
+**Status**: In Progress
+
+- [x] **Backend (`backend/src/app.ts`)**: Reordered structured request logging, `helmet()`, and `cors(...)` before `app.use(limiter)` while keeping `app.use(limiter)` immediately before explicit `verifyCsrfToken` CSRF middleware (preserving CodeQL `js/missing-rate-limiting` & `js/missing-token-validation`).
+- [x] **Backend Tests (`backend/src/__tests__/api.test.ts`)**: Added integration tests verifying `OPTIONS` preflight short-circuits in `cors()` before `limiter` (zero rate-limit token consumption, helmet + CORS headers present) and CSRF `403` rejections include CORS headers.
+- [x] **Playwright API Isolation**: Added per-test `x-test-session-id`, session-scoped `POST /api/test/reset` (`beforeEach`), and guarded `DELETE /api/test/session/:id` (`afterEach`) to `Test_001_ChaosAndTestingApi.spec.ts`, `Test_002_VisualChaosApi.spec.ts`, `Test_001_LoggingAndCorrelationApi.spec.ts`, `Test_002_TokenRefreshAndProfileApi.spec.ts`, `Test_002_OrdersApi.spec.ts`, `Test_001_CartAndInventoryApi.spec.ts`, and `Test_001_RegisterAndLoginUser.spec.ts`.
+- [x] **Verification**: Passed `lint`, `typecheck`, `test:unit` (backend 16/16, 148 tests; frontend 20/20 files), `test:mobile` (8/8, 53 tests), `finalize-spec` (all 7 edited API specs 10/10), parallel `--project=api --workers=4` (x2: 57/57, 0 flaky), and `--project=chromium --workers=4` (66/66, 0 flaky, 0 `429` responses, 195 `OPTIONS` -> 195 `204`).
+- [x] **Independent Review**: Fresh `research` subagent reviewed `git diff main` and flagged `HIGH #1` (`backend/db.json`), `MEDIUM #2` (`Test_001_RegisterAndLoginUser.spec.ts`), `LOW #3` (`config.isTest` descriptor restore), and `LOW #5` (guarded `afterEach` + `unauthContext.dispose()` in `finally`) — all resolved.
+- [ ] **Release & CI**: Sync `origin/main`, push, open PR, wait for all PR checks (incl. CodeQL) green, squash-merge, pull `main`, and verify post-merge `Playwright Automation CI` passes.
+
+## Bugfix Review Sign-offs
+
+| Gate / Reviewer | Target Role | Review Feedback & Comments | Gate Status |
+| :--- | :--- | :--- | :--- |
+| **Independent CI Bugfix PR Reviewer** | Dev / Security / QA | Initial `CHANGES_REQUESTED` (`HIGH #1`, `MEDIUM #2`, `LOW #3/#5`). All valid findings fixed and re-verified (`backend/db.json` restored and clean). | `[APPROVED]` |
+
+### Bugfix Review Comments & Refinement Loop
+- `[Independent Reviewer] -> [Senior SDE / QA]`: **HIGH #1** Tracked `backend/db.json` polluted by local runs of un-isolated `Test_001_RegisterAndLoginUser.spec.ts` -> Fixed: restored `backend/db.json` (`git checkout -- backend/db.json`).
+- `[Independent Reviewer] -> [QA]`: **MEDIUM #2** `Test_001_RegisterAndLoginUser.spec.ts` remained un-isolated -> Fixed: added per-test `x-test-session-id` across helpers, both `describe` blocks, direct requests, and `unauthContext` (`dispose()` in `finally`).
+- `[Independent Reviewer] -> [Senior SDE]`: **LOW #3** `api.test.ts` hardcoded `config.isTest = true` in `finally` -> Fixed: saved and restored original property descriptor.
+- `[Independent Reviewer] -> [QA]`: **LOW #5** Unconditional `afterEach` `DELETE /api/test/session/${sessionId}` and `unauthContext.dispose()` outside `finally` -> Fixed: added `if (sessionId)` guard + reset across all 7 specs and wrapped `unauthContext.dispose()` in `finally`.

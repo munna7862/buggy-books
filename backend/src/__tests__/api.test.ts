@@ -1,5 +1,6 @@
 import request from 'supertest';
 import app from '../app';
+import { config } from '../config';
 
 describe('BuggyBooks API Integration Tests', () => {
   let cookies: string[];
@@ -335,6 +336,57 @@ describe('BuggyBooks API Integration Tests', () => {
 
       expect(res.status).toBe(403);
       expect(res.headers['access-control-allow-origin']).toBeUndefined();
+    });
+  });
+
+  describe('Middleware Ordering & Preflight Handling', () => {
+    it('OPTIONS preflight should short-circuit in cors() before limiter with helmet and CORS headers', async () => {
+      const originalIsTestDescriptor = Object.getOwnPropertyDescriptor(config, 'isTest');
+      Object.defineProperty(config, 'isTest', { value: false, configurable: true, writable: true });
+      try {
+        const firstGet = await request(app)
+          .get('/api/books')
+          .set('Origin', 'http://localhost:5173');
+
+        expect(firstGet.status).toBe(200);
+        const remainingBefore = Number(firstGet.headers['ratelimit-remaining']);
+        expect(firstGet.headers['ratelimit-remaining']).toBeDefined();
+        expect(Number.isFinite(remainingBefore)).toBe(true);
+
+        const preflight = await request(app)
+          .options('/api/books')
+          .set('Origin', 'http://localhost:5173')
+          .set('Access-Control-Request-Method', 'POST');
+
+        expect(preflight.status).toBe(204);
+        expect(preflight.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+        expect(preflight.headers['access-control-allow-credentials']).toBe('true');
+        expect(preflight.headers['x-content-type-options']).toBe('nosniff');
+        expect(preflight.headers['ratelimit-limit']).toBeUndefined();
+        expect(preflight.headers['ratelimit-remaining']).toBeUndefined();
+
+        const secondGet = await request(app)
+          .get('/api/books')
+          .set('Origin', 'http://localhost:5173');
+
+        expect(secondGet.status).toBe(200);
+        expect(Number(secondGet.headers['ratelimit-remaining'])).toBe(remainingBefore - 1);
+      } finally {
+        if (originalIsTestDescriptor) {
+          Object.defineProperty(config, 'isTest', originalIsTestDescriptor);
+        }
+      }
+    });
+
+    it('should include CORS headers on CSRF 403 rejections', async () => {
+      const res = await request(app)
+        .post('/api/wishlist')
+        .set('Origin', 'http://localhost:5173')
+        .set('x-enforce-csrf', 'true');
+
+      expect(res.status).toBe(403);
+      expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+      expect(res.headers['access-control-allow-credentials']).toBe('true');
     });
   });
 });
