@@ -107,4 +107,61 @@ describe('Shared API contract (@buggybooks/contracts)', () => {
     expect(refresh.body).toEqual(expect.objectContaining({ token: expect.any(String), refreshToken: expect.any(String) }));
     expect(refresh.body.refreshToken).not.toBe(register.body.refreshToken);
   });
+
+  it('wishlist contract routes support save, dedupe, reorder, move-to-cart, remove, and clear with Bearer auth', async () => {
+    const unauth = await request(app).get(API_ROUTES.wishlist.path);
+    expect(unauth.status).toBe(401);
+
+    const { username, password } = SEEDED_USERS.testuser;
+    const login = await request(app).post(API_ROUTES.login.path).send({ username, password });
+    const auth = `Bearer ${login.body.token}`;
+
+    const add1 = await request(app).post(API_ROUTES.addToWishlist.path).set('Authorization', auth).send({ bookId: '1' });
+    expect(add1.status).toBe(201);
+    expect(add1.body.added).toBe(true);
+    expect(add1.body.items).toHaveLength(1);
+
+    const addDup = await request(app).post(API_ROUTES.addToWishlist.path).set('Authorization', auth).send({ bookId: '1' });
+    expect(addDup.status).toBe(200);
+    expect(addDup.body.added).toBe(false);
+    expect(addDup.body.items).toHaveLength(1);
+
+    const add2 = await request(app).post(API_ROUTES.addToWishlist.path).set('Authorization', auth).send({ bookId: '3' });
+    expect(add2.status).toBe(201);
+    expect(add2.body.items).toHaveLength(2);
+
+    const list = await request(app).get(API_ROUTES.wishlist.path).set('Authorization', auth);
+    expect(list.status).toBe(200);
+    expect(Array.isArray(list.body)).toBe(true);
+    expect(list.body.map((item: { id: string }) => item.id)).toEqual(['1', '3']);
+
+    const reorder = await request(app)
+      .put(API_ROUTES.reorderWishlist.path)
+      .set('Authorization', auth)
+      .send({ bookIds: ['3', '1'] });
+    expect(reorder.status).toBe(200);
+    expect(reorder.body.items.map((item: { id: string }) => item.id)).toEqual(['3', '1']);
+    expect(reorder.body.items.map((item: { priority: number }) => item.priority)).toEqual([1, 2]);
+
+    const move = await request(app)
+      .post(buildPath(API_ROUTES.moveWishlistToCart.path, { bookId: '3' }))
+      .set('Authorization', auth);
+    expect(move.status).toBe(200);
+    expect(move.body.wishlist.map((item: { id: string }) => item.id)).toEqual(['1']);
+    expect(move.body.cart.map((item: { id: string }) => item.id)).toEqual(['3']);
+
+    const add3 = await request(app).post(API_ROUTES.addToWishlist.path).set('Authorization', auth).send({ bookId: '2' });
+    expect(add3.status).toBe(201);
+    expect(add3.body.items).toHaveLength(2);
+
+    const remove = await request(app)
+      .delete(buildPath(API_ROUTES.removeFromWishlist.path, { bookId: '1' }))
+      .set('Authorization', auth);
+    expect(remove.status).toBe(200);
+    expect(remove.body.items.map((item: { id: string }) => item.id)).toEqual(['2']);
+
+    const clear = await request(app).delete(API_ROUTES.clearWishlist.path).set('Authorization', auth);
+    expect(clear.status).toBe(200);
+    expect(clear.body).toEqual({ success: true, items: [] });
+  });
 });

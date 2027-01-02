@@ -9,6 +9,14 @@ export class NavigationBar extends BaseMobileScreen {
     return this.byTestId(navIds.catalogTab);
   }
 
+  private get wishlistTab(): MobileElement {
+    return this.byTestId(navIds.wishlistTab);
+  }
+
+  private get wishlistBadge(): MobileElement {
+    return this.byTestId(navIds.wishlistBadge);
+  }
+
   private get cartTab(): MobileElement {
     return this.byTestId(navIds.cartTab);
   }
@@ -37,6 +45,10 @@ export class NavigationBar extends BaseMobileScreen {
     await this.doClick(this.catalogTab, 'Switch to Catalog tab');
   }
 
+  public async openWishlist(): Promise<void> {
+    await this.doClick(this.wishlistTab, 'Switch to Wishlist tab');
+  }
+
   public async openCart(): Promise<void> {
     await this.doClick(this.cartTab, 'Switch to Cart tab');
   }
@@ -49,8 +61,32 @@ export class NavigationBar extends BaseMobileScreen {
     await this.doClick(this.profileTab, 'Switch to Profile tab');
   }
 
+  public async getWishlistBadgeText(): Promise<string> {
+    return this.doGetText(this.wishlistBadge, 'Read Wishlist badge count');
+  }
+
+  public async waitForWishlistBadgeText(expectedText: string, timeoutMs?: number): Promise<void> {
+    await this.waitForVisible(
+      this.byTestIdWithText(navIds.wishlistBadge, expectedText),
+      `Wait for Wishlist badge text "${expectedText}"`,
+      timeoutMs,
+    );
+  }
+
+  public async waitForWishlistBadgeHidden(): Promise<void> {
+    await this.waitForHidden(this.wishlistBadge, 'Wait for Wishlist badge to disappear');
+  }
+
   public async getCartBadgeText(): Promise<string> {
     return this.doGetText(this.cartBadge, 'Read Cart badge count');
+  }
+
+  public async waitForCartBadgeText(expectedText: string, timeoutMs?: number): Promise<void> {
+    await this.waitForVisible(
+      this.byTestIdWithText(navIds.cartBadge, expectedText),
+      `Wait for Cart badge text "${expectedText}"`,
+      timeoutMs,
+    );
   }
 
   public async waitForCartBadgeHidden(): Promise<void> {

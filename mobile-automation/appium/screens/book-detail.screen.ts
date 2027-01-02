@@ -3,6 +3,7 @@ import { BaseMobileScreen, type MobileElement } from '../core/base-mobile.screen
 
 const ids = MOBILE_TEST_IDS.bookDetail;
 const ADD_TO_CART_A11Y_LABEL = 'Add to cart';
+const SAVE_WISHLIST_A11Y_LABEL = 'Save to wishlist';
 
 export class BookDetailScreen extends BaseMobileScreen {
   private get screen(): MobileElement {
@@ -31,6 +32,10 @@ export class BookDetailScreen extends BaseMobileScreen {
 
   private get addedFeedbackBanner(): MobileElement {
     return this.byTestId(ids.addedFeedback);
+  }
+
+  private get wishlistFeedbackBanner(): MobileElement {
+    return this.byTestId(ids.wishlistFeedback);
   }
 
   public async waitForReady(timeoutMs?: number): Promise<void> {
@@ -65,6 +70,15 @@ export class BookDetailScreen extends BaseMobileScreen {
 
   public async waitForAddedFeedback(timeoutMs?: number): Promise<void> {
     await this.waitForVisible(this.addedFeedbackBanner, 'Wait for Added to cart confirmation', timeoutMs);
+  }
+
+  public async saveToWishlist(): Promise<void> {
+    const button = await this.resolveWithFallback(ids.saveWishlist, SAVE_WISHLIST_A11Y_LABEL);
+    await this.doClick(button, 'Tap Save to Wishlist');
+  }
+
+  public async waitForWishlistFeedback(timeoutMs?: number): Promise<void> {
+    await this.waitForVisible(this.wishlistFeedbackBanner, 'Wait for Wishlist feedback confirmation', timeoutMs);
   }
 
   public async goBackToCatalog(): Promise<void> {

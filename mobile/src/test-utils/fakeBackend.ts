@@ -1,5 +1,5 @@
 import { API_ROUTES, SEEDED_USERS } from '@buggybooks/contracts';
-import type { ChaosConfig } from '@buggybooks/types';
+import type { ChaosConfig, WishlistItem } from '@buggybooks/types';
 
 /**
  * A fake of the backend at the network boundary (global fetch). It only answers
@@ -12,6 +12,8 @@ export interface FakeBook {
   title: string;
   author: string;
   price: number;
+  image?: string;
+  genre?: string;
   description?: string;
   stock?: number;
 }
@@ -24,11 +26,13 @@ export interface FakeBackendOptions {
   /** Makes POST /api/auth/refresh reject every refresh token. */
   refreshRejected?: boolean;
   initialCart?: FakeBook[];
+  initialWishlist?: WishlistItem[];
   checkoutFails?: boolean;
   checkoutError?: { status: number; message: string };
   initialOrders?: unknown[];
   avatarUrl?: string | null;
   cartError?: { status: number; message: string } | null;
+  wishlistError?: { status: number; message: string } | null;
   ordersError?: { status: number; message: string } | null;
   profileError?: { status: number; message: string } | null;
   uploadError?: { status: number; message: string } | null;
@@ -84,15 +88,29 @@ function isValidAvatarFormData(body: unknown): boolean {
   return false;
 }
 
+function reindexWishlist(items: WishlistItem[]): WishlistItem[] {
+  return items.map((item, idx) => ({ ...item, priority: idx + 1 }));
+}
+
+function safeDecodeParam(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
 export function installFakeBackend(options: FakeBackendOptions = {}) {
   const books = options.books ?? DEFAULT_BOOKS;
   let validToken = options.validToken ?? 'access-token';
   let refreshCount = 0;
   let userCart: FakeBook[] = options.initialCart ? [...options.initialCart] : [];
+  let userWishlist: WishlistItem[] = options.initialWishlist ? reindexWishlist(options.initialWishlist.map((item) => ({ ...item }))) : [];
   let userOrders: unknown[] = options.initialOrders ? [...options.initialOrders] : [];
   let checkoutFails = options.checkoutFails ?? false;
   let checkoutError = options.checkoutError ?? null;
   let cartError = options.cartError ?? null;
+  let wishlistError = options.wishlistError ?? null;
   let ordersError = options.ordersError ?? null;
   let profileError = options.profileError ?? null;
   let uploadError = options.uploadError ?? null;
@@ -192,6 +210,101 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
       userCart = [];
       return json(200, { success: true });
     }
+    if (is(API_ROUTES.wishlist)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (wishlistError) return json(wishlistError.status, { error: wishlistError.message });
+      return json(200, userWishlist);
+    }
+    if (is(API_ROUTES.addToWishlist)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (wishlistError) return json(wishlistError.status, { error: wishlistError.message });
+      const addBody = (body && typeof body === 'object' ? body : null) as Record<string, unknown> | null;
+      const keys = addBody ? Object.keys(addBody) : [];
+      const bookId = addBody?.bookId;
+      if (!addBody || keys.length !== 1 || keys[0] !== 'bookId' || typeof bookId !== 'string' || bookId.length === 0) {
+        return json(400, { error: 'Bad Request: bookId is required' });
+      }
+      const book = books.find((b) => b.id === bookId);
+      if (!book) return json(404, { error: 'Not Found: Book does not exist' });
+      if (userWishlist.some((item) => item.id === book.id)) {
+        return json(200, { items: userWishlist, added: false });
+      }
+      userWishlist = reindexWishlist([
+        ...userWishlist,
+        {
+          id: book.id,
+          title: book.title,
+          author: book.author,
+          price: book.price,
+          image: book.image ?? '',
+          ...(book.genre !== undefined ? { genre: book.genre } : {}),
+          priority: userWishlist.length + 1,
+          addedAt: new Date().toISOString(),
+        },
+      ]);
+      return json(201, { items: userWishlist, added: true });
+    }
+    if (is(API_ROUTES.reorderWishlist)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (wishlistError) return json(wishlistError.status, { error: wishlistError.message });
+      const reorderBody = (body && typeof body === 'object' ? body : null) as Record<string, unknown> | null;
+      const keys = reorderBody ? Object.keys(reorderBody) : [];
+      const bookIds = reorderBody?.bookIds;
+      if (
+        !reorderBody ||
+        keys.length !== 1 ||
+        keys[0] !== 'bookIds' ||
+        !Array.isArray(bookIds) ||
+        bookIds.some((id) => typeof id !== 'string' || id.length === 0)
+      ) {
+        return json(400, { error: 'Bad Request: bookIds must be an array of non-empty strings' });
+      }
+      const byId = new Map(userWishlist.map((item) => [item.id, item]));
+      if (bookIds.length !== byId.size || new Set(bookIds).size !== bookIds.length) {
+        return json(400, { error: 'Bad Request: bookIds must contain every item in the wishlist exactly once' });
+      }
+      const reordered: WishlistItem[] = [];
+      for (const id of bookIds as string[]) {
+        const entry = byId.get(id);
+        if (!entry) {
+          return json(400, { error: 'Bad Request: bookIds must contain every item in the wishlist exactly once' });
+        }
+        reordered.push(entry);
+      }
+      userWishlist = reindexWishlist(reordered);
+      return json(200, { items: userWishlist });
+    }
+    const moveToCartMatch = method === 'POST' ? pathname.match(/^\/api\/wishlist\/([^/]+)\/move-to-cart$/) : null;
+    if (moveToCartMatch) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (wishlistError) return json(wishlistError.status, { error: wishlistError.message });
+      const bookId = safeDecodeParam(moveToCartMatch[1] ?? '');
+      if (bookId === null) return json(400, { error: 'Bad Request: Invalid bookId encoding' });
+      const book = books.find((b) => b.id === bookId);
+      if (!book) return json(404, { error: 'Not Found: Book does not exist' });
+      const idx = userWishlist.findIndex((item) => item.id === bookId);
+      if (idx === -1) return json(404, { error: 'Not Found: Book not in wishlist' });
+      userWishlist = reindexWishlist(userWishlist.filter((item) => item.id !== bookId));
+      userCart.push(book);
+      return json(200, { wishlist: userWishlist, cart: userCart });
+    }
+    const deleteWishlistMatch = method === 'DELETE' ? pathname.match(/^\/api\/wishlist\/([^/]+)$/) : null;
+    if (deleteWishlistMatch) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (wishlistError) return json(wishlistError.status, { error: wishlistError.message });
+      const bookId = safeDecodeParam(deleteWishlistMatch[1] ?? '');
+      if (bookId === null) return json(400, { error: 'Bad Request: Invalid bookId encoding' });
+      const idx = userWishlist.findIndex((item) => item.id === bookId);
+      if (idx === -1) return json(404, { error: 'Not Found: Book not in wishlist' });
+      userWishlist = reindexWishlist(userWishlist.filter((item) => item.id !== bookId));
+      return json(200, { items: userWishlist });
+    }
+    if (is(API_ROUTES.clearWishlist)) {
+      if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
+      if (wishlistError) return json(wishlistError.status, { error: wishlistError.message });
+      userWishlist = [];
+      return json(200, { success: true, items: [] });
+    }
     if (is(API_ROUTES.checkout)) {
       if (headers.Authorization !== `Bearer ${validToken}`) return json(403, { error: 'Forbidden: Invalid token' });
       if (checkoutError) return json(checkoutError.status, { error: checkoutError.message });
@@ -253,6 +366,7 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
     if (is(API_ROUTES.testReset)) {
       chaosConfig = { ...DEFAULT_CHAOS };
       userCart = [];
+      userWishlist = [];
       userOrders = [];
       return json(200, { success: true, message: 'Test state reset successfully' });
     }
@@ -272,6 +386,9 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
     setCartError: (err: { status: number; message: string } | null) => {
       cartError = err;
     },
+    setWishlistError: (err: { status: number; message: string } | null) => {
+      wishlistError = err;
+    },
     setOrdersError: (err: { status: number; message: string } | null) => {
       ordersError = err;
     },
@@ -286,6 +403,7 @@ export function installFakeBackend(options: FakeBackendOptions = {}) {
     },
     getChaosConfig: () => chaosConfig,
     getUserCart: () => userCart,
+    getUserWishlist: () => userWishlist,
     getUserOrders: () => userOrders,
     /** Makes the access token the app holds invalid, as if it had expired. */
     expireAccessToken: () => {

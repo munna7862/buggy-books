@@ -1,0 +1,100 @@
+# MOB_M1_28: Save two books to Wishlist, reorder priority, move top item to Cart, and clear remaining item.
+appId: ${APP_ID}
+name: Wishlist - save, reorder, move to cart, and clear
+tags:
+  - wishlist
+---
+- runScript: ../scripts/reset_backend.js
+- runFlow: ../subflows/sign_in_testuser.yaml
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_1}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_ROW_1}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_TITLE}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_DETAIL_SAVE_WISHLIST}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_WISHLIST_FEEDBACK}
+    timeout: 10000
+- tapOn:
+    id: ${BOOK_DETAIL_BACK}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_ROW_3}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_ROW_3}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_TITLE}
+    timeout: 20000
+- tapOn:
+    id: ${BOOK_DETAIL_SAVE_WISHLIST}
+- extendedWaitUntil:
+    visible:
+      id: ${BOOK_DETAIL_WISHLIST_FEEDBACK}
+    timeout: 10000
+- tapOn:
+    id: ${BOOK_DETAIL_BACK}
+- extendedWaitUntil:
+    visible:
+      id: ${NAV_WISHLIST_BADGE}
+      text: "2"
+    timeout: 10000
+- tapOn:
+    id: ${NAV_WISHLIST_TAB}
+- extendedWaitUntil:
+    visible:
+      id: ${WISHLIST_SCREEN}
+    timeout: 10000
+- assertVisible:
+    id: ${WISHLIST_ITEM_PRIORITY_1}
+    text: "#1"
+- assertVisible:
+    id: ${WISHLIST_ITEM_PRIORITY_3}
+    text: "#2"
+- tapOn:
+    id: ${WISHLIST_ITEM_UP_3}
+- extendedWaitUntil:
+    visible:
+      id: ${WISHLIST_ITEM_PRIORITY_3}
+      text: "#1"
+    timeout: 10000
+- assertVisible:
+    id: ${WISHLIST_ITEM_PRIORITY_1}
+    text: "#2"
+- tapOn:
+    id: ${WISHLIST_ITEM_MOVE_TO_CART_3}
+- extendedWaitUntil:
+    visible:
+      id: ${NAV_CART_BADGE}
+      text: "1"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: ${NAV_WISHLIST_BADGE}
+      text: "1"
+    timeout: 10000
+- assertVisible:
+    id: ${WISHLIST_ITEM_PRIORITY_1}
+    text: "#1"
+- tapOn:
+    id: ${WISHLIST_CLEAR}
+- extendedWaitUntil:
+    visible:
+      id: ${WISHLIST_EMPTY}
+    timeout: 10000
+- tapOn:
+    id: ${NAV_CART_TAB}
+- extendedWaitUntil:
+    visible:
+      id: ${CART_SCREEN}
+    timeout: 10000
+- assertVisible:
+    id: ${CART_ITEM_3}
