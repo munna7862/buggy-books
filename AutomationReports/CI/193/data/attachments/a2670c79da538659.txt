@@ -1,0 +1,13 @@
+[2027-01-02 19:17:24] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w9-2-1798879644413-7deacb4e
+[2027-01-02 19:17:25] INFO: Clicking on Sign Up link
+[2027-01-02 19:17:25] INFO: Entering full name: Full refresh_ui_user_qDDgE
+[2027-01-02 19:17:25] INFO: Entering username: refresh_ui_user_qDDgE
+[2027-01-02 19:17:26] INFO: Entering password: Password123!
+[2027-01-02 19:17:26] INFO: Entering confirming password: Password123!
+[2027-01-02 19:17:26] INFO: Clicking on Create Account button
+[2027-01-02 19:17:26] INFO: Verifying landing on Checkout Page
+[2027-01-02 19:17:26] INFO: Checking if Checkout label is visible
+[2027-01-02 19:17:26] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 19:17:26] INFO: Clicking on Profile navbar link
+[2027-01-02 19:17:27] INFO: Verifying unauthenticated access redirects user to /login page - Condition met (true)
+[2027-01-02 19:17:27] INFO: Cleaned up ephemeral test session: pw-w9-2-1798879644413-7deacb4e

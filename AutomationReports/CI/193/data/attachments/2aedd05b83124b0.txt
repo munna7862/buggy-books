@@ -1,0 +1,10 @@
+[2027-01-02 19:16:39] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798879599932-6b7ffd3b
+[2027-01-02 19:16:40] INFO: Clicking on Sign Up link
+[2027-01-02 19:16:40] INFO: Entering full name: Full profile_user_SzVQn
+[2027-01-02 19:16:41] INFO: Entering username: profile_user_SzVQn
+[2027-01-02 19:16:41] INFO: Entering password: Password123!
+[2027-01-02 19:16:41] INFO: Entering confirming password: Password123!
+[2027-01-02 19:16:41] INFO: Clicking on Create Account button
+[2027-01-02 19:16:41] INFO: Verifying landing on Checkout Page
+[2027-01-02 19:16:41] INFO: Checking if Checkout label is visible
+[2027-01-02 19:16:57] INFO: Cleaned up ephemeral test session: pw-w3-2-1798879599932-6b7ffd3b

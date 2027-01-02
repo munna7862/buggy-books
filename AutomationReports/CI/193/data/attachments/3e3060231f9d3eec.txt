@@ -1,0 +1,20 @@
+[2027-01-02 19:16:00] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w2-1-1798879560109-f934771c
+[2027-01-02 19:16:00] INFO: Navigating to Chaos Control Dashboard: http://127.0.0.1:5173/admin/chaos
+[2027-01-02 19:16:01] INFO: Verifying virtualized catalog toggle defaults to unchecked - Matched: [false]
+[2027-01-02 19:16:01] INFO: Toggling Virtualized Infinite-Scroll Catalog to true
+[2027-01-02 19:16:01] INFO: Verifying virtualized catalog toggle is checked - Matched: [true]
+[2027-01-02 19:16:01] INFO: Clicking Apply Chaos Config button
+[2027-01-02 19:16:02] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 19:16:02] INFO: Checking if virtualized catalog viewport is visible - Element is visible
+[2027-01-02 19:16:02] INFO: Verifying virtualized catalog viewport is visible - Matched: [true]
+[2027-01-02 19:16:02] INFO: Checking if classic pagination bar is visible - Element is not visible
+[2027-01-02 19:16:02] INFO: Verifying classic pagination bar is hidden - Matched: [false]
+[2027-01-02 19:16:02] INFO: Navigating to Chaos Control Dashboard: http://127.0.0.1:5173/admin/chaos
+[2027-01-02 19:16:02] INFO: Toggling Virtualized Infinite-Scroll Catalog to false
+[2027-01-02 19:16:03] INFO: Clicking Apply Chaos Config button
+[2027-01-02 19:16:03] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 19:16:04] INFO: Checking if virtualized catalog viewport is visible - Element is not visible
+[2027-01-02 19:16:04] INFO: Verifying virtualized catalog viewport is hidden - Matched: [false]
+[2027-01-02 19:16:04] INFO: Checking if classic pagination bar is visible - Element is visible
+[2027-01-02 19:16:04] INFO: Verifying classic pagination bar is restored - Matched: [true]
+[2027-01-02 19:16:04] INFO: Cleaned up ephemeral test session: pw-w2-1-1798879560109-f934771c

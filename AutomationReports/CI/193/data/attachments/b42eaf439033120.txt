@@ -1,0 +1,27 @@
+[2027-01-02 19:17:30] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w7-3-1798879650488-d7634644
+[2027-01-02 19:17:31] INFO: Clicking on Sign Up link
+[2027-01-02 19:17:31] INFO: Entering full name: Full wish_o1mEu9
+[2027-01-02 19:17:32] INFO: Entering username: wish_o1mEu9
+[2027-01-02 19:17:32] INFO: Entering password: Password123!
+[2027-01-02 19:17:32] INFO: Entering confirming password: Password123!
+[2027-01-02 19:17:32] INFO: Clicking on Create Account button
+[2027-01-02 19:17:33] INFO: Verifying landing on Checkout Page
+[2027-01-02 19:17:33] INFO: Checking if Checkout label is visible
+[2027-01-02 19:17:33] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 19:17:33] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 19:17:34] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 19:17:34] INFO: Saving book id 1 to wishlist
+[2027-01-02 19:17:34] INFO: Saving book id 2 to wishlist
+[2027-01-02 19:17:34] INFO: Saving book id 3 to wishlist
+[2027-01-02 19:17:35] INFO: Clicking Wishlist link in navbar
+[2027-01-02 19:17:35] INFO: Moving wishlist book 1 to cart
+[2027-01-02 19:17:35] INFO: Verifying Book 1 removed from wishlist after Move to Cart - Matched: [["2","3"]]
+[2027-01-02 19:17:35] INFO: Removing wishlist book 2
+[2027-01-02 19:17:35] INFO: Reading priority badge for book 3
+[2027-01-02 19:17:35] INFO: Verifying Book 3 re-indexed to #1 - Matched: [#1]
+[2027-01-02 19:17:36] INFO: Clicking Clear Wishlist button
+[2027-01-02 19:17:36] INFO: Checking if wishlist empty state is visible - Element is visible
+[2027-01-02 19:17:36] INFO: Verifying empty state shown after clearing wishlist - Matched: [true]
+[2027-01-02 19:17:36] INFO: Clicking on Cart link
+[2027-01-02 19:17:36] INFO: Verifying Cart has 1 moved book - Matched: [1]
+[2027-01-02 19:17:36] INFO: Cleaned up ephemeral test session: pw-w7-3-1798879650488-d7634644

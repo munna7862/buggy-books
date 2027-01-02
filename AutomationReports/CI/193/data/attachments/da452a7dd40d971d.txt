@@ -1,0 +1,9 @@
+[2027-01-02 19:15:57] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798879557738-7f2afef6
+[2027-01-02 19:15:57] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 19:15:58] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 19:15:58] INFO: Filling search input with: xyz999nonexistent
+[2027-01-02 19:15:58] INFO: Clicking Search button
+[2027-01-02 19:15:59] INFO: Verifying zero books displayed for gibberish search - Matched: [0]
+[2027-01-02 19:15:59] INFO: Getting catalog empty state text
+[2027-01-02 19:15:59] INFO: Verifying empty state message text - Condition met (true)
+[2027-01-02 19:15:59] INFO: Cleaned up ephemeral test session: pw-w4-3-1798879557738-7f2afef6

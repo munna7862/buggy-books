@@ -1,0 +1,41 @@
+[2027-01-02 19:16:23] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798879583734-d0f1e8b6
+[2027-01-02 19:16:23] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 19:16:24] INFO: Clicking on Sign Up link
+[2027-01-02 19:16:24] INFO: Entering full name: Cart Quantity User
+[2027-01-02 19:16:25] INFO: Entering username: cart_qty_user_1798879583911_01bdc5b7
+[2027-01-02 19:16:25] INFO: Entering password: Password123!
+[2027-01-02 19:16:25] INFO: Entering confirming password: Password123!
+[2027-01-02 19:16:25] INFO: Clicking on Create Account button
+[2027-01-02 19:16:25] INFO: Verifying landing on Checkout Page
+[2027-01-02 19:16:25] INFO: Checking if Checkout label is visible
+[2027-01-02 19:16:26] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 19:16:26] INFO: Clicking on Catalog link
+[2027-01-02 19:16:26] INFO: Filling search input with: Mockingbird
+[2027-01-02 19:16:26] INFO: Clicking Search button
+[2027-01-02 19:16:26] INFO: Clicking on Add to Cart button for book id: 2
+[2027-01-02 19:16:27] INFO: Waiting for cart status message: added to cart
+[2027-01-02 19:16:27] INFO: Cart status message "added to cart" is visible
+[2027-01-02 19:16:27] INFO: Waiting for cart status message: added to cart
+[2027-01-02 19:16:27] INFO: Cart status message "added to cart" is visible
+[2027-01-02 19:16:27] INFO: Clicking on Cart link
+[2027-01-02 19:16:28] INFO: Getting cart total text
+[2027-01-02 19:16:28] INFO: Verifying 1 item in cart - Matched: [1]
+[2027-01-02 19:16:28] INFO: Verifying non-zero initial cart total price - Condition met (true)
+[2027-01-02 19:16:28] INFO: Clicking on Catalog link
+[2027-01-02 19:16:28] INFO: Filling search input with: Gatsby
+[2027-01-02 19:16:28] INFO: Clicking Search button
+[2027-01-02 19:16:28] INFO: Clicking on Add to Cart button for book id: 1
+[2027-01-02 19:16:30] INFO: Waiting for cart status message: added to cart
+[2027-01-02 19:16:30] INFO: Cart status message "added to cart" is visible
+[2027-01-02 19:16:30] INFO: Waiting for cart status message: added to cart
+[2027-01-02 19:16:30] INFO: Cart status message "added to cart" is visible
+[2027-01-02 19:16:30] INFO: Clicking on Cart link
+[2027-01-02 19:16:31] INFO: Getting cart total text
+[2027-01-02 19:16:31] INFO: Verifying cart item count increased to 2 - Matched: [2]
+[2027-01-02 19:16:31] INFO: Verifying grand total updated dynamically upon adding second item - Condition met (true)
+[2027-01-02 19:16:31] INFO: Getting cart total text
+[2027-01-02 19:16:31] INFO: Clicking Remove item button
+[2027-01-02 19:16:31] INFO: Getting cart total text
+[2027-01-02 19:16:31] INFO: Verifying cart item count decreased to 1 - Matched: [1]
+[2027-01-02 19:16:31] INFO: Verifying grand total reduced dynamically after item removal - Condition met (true)
+[2027-01-02 19:16:31] INFO: Cleaned up ephemeral test session: pw-w4-3-1798879583734-d0f1e8b6

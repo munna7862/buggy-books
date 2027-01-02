@@ -1,0 +1,31 @@
+[2027-01-02 19:16:06] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798879566153-867c981b
+[2027-01-02 19:16:06] INFO: Clicking on Sign Up link
+[2027-01-02 19:16:06] INFO: Entering full name: Full user_a_cart_yPHFf
+[2027-01-02 19:16:06] INFO: Entering username: user_a_cart_yPHFf
+[2027-01-02 19:16:06] INFO: Entering password: Password123!
+[2027-01-02 19:16:06] INFO: Entering confirming password: Password123!
+[2027-01-02 19:16:06] INFO: Clicking on Create Account button
+[2027-01-02 19:16:07] INFO: Verifying landing on Checkout Page
+[2027-01-02 19:16:07] INFO: Checking if Checkout label is visible
+[2027-01-02 19:16:07] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 19:16:07] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 19:16:07] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 19:16:07] INFO: Clicking on Add to Cart button for book id: 1
+[2027-01-02 19:16:09] INFO: Waiting for cart status message: added to cart
+[2027-01-02 19:16:09] INFO: Cart status message "added to cart" is visible
+[2027-01-02 19:16:09] INFO: Clicking on Cart link
+[2027-01-02 19:16:10] INFO: Verifying User A cart contains added item - Matched: [1]
+[2027-01-02 19:16:10] INFO: Clicking on Logout button
+[2027-01-02 19:16:10] INFO: Clicking on Sign Up link
+[2027-01-02 19:16:10] INFO: Entering full name: Full user_b_cart_bAFc0
+[2027-01-02 19:16:10] INFO: Entering username: user_b_cart_bAFc0
+[2027-01-02 19:16:10] INFO: Entering password: Password123!
+[2027-01-02 19:16:10] INFO: Entering confirming password: Password123!
+[2027-01-02 19:16:10] INFO: Clicking on Create Account button
+[2027-01-02 19:16:11] INFO: Verifying landing on Checkout Page
+[2027-01-02 19:16:11] INFO: Checking if Checkout label is visible
+[2027-01-02 19:16:11] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 19:16:11] INFO: Clicking on Cart link
+[2027-01-02 19:16:12] INFO: Checking if 'Your cart is empty.' message is visible - Element is visible
+[2027-01-02 19:16:17] INFO: Verifying User B cart is completely empty - Matched: [true]
+[2027-01-02 19:16:17] INFO: Cleaned up ephemeral test session: pw-w3-2-1798879566153-867c981b
