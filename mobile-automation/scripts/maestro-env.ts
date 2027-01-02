@@ -7,6 +7,12 @@ import {
   bookRowTestId,
   cartItemRemoveTestId,
   cartItemRowTestId,
+  wishlistItemMoveDownTestId,
+  wishlistItemMoveToCartTestId,
+  wishlistItemMoveUpTestId,
+  wishlistItemPriorityTestId,
+  wishlistItemRemoveTestId,
+  wishlistItemRowTestId,
 } from '@buggybooks/contracts';
 
 /** Converts camelCase to UPPER_SNAKE_CASE, e.g. bookCount -> BOOK_COUNT. */
@@ -38,6 +44,12 @@ export function maestroEnv(backendUrl: string): Record<string, string> {
     env[toEnvKey('book', 'title', id)] = title;
     env[toEnvKey('cart', 'item', id)] = cartItemRowTestId(id);
     env[toEnvKey('cart', 'item', 'remove', id)] = cartItemRemoveTestId(id);
+    env[toEnvKey('wishlist', 'item', id)] = wishlistItemRowTestId(id);
+    env[toEnvKey('wishlist', 'item', 'priority', id)] = wishlistItemPriorityTestId(id);
+    env[toEnvKey('wishlist', 'item', 'up', id)] = wishlistItemMoveUpTestId(id);
+    env[toEnvKey('wishlist', 'item', 'down', id)] = wishlistItemMoveDownTestId(id);
+    env[toEnvKey('wishlist', 'item', 'move', 'to', 'cart', id)] = wishlistItemMoveToCartTestId(id);
+    env[toEnvKey('wishlist', 'item', 'remove', id)] = wishlistItemRemoveTestId(id);
   }
   return env;
 }

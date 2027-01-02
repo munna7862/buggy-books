@@ -19,6 +19,8 @@ export interface CartContextValue {
   removeFromCart: (bookId: string) => Promise<void>;
   clearCart: () => Promise<void>;
   refreshCart: () => Promise<void>;
+  getMutationSeq: () => number;
+  replaceCartItems: (items: Book[], expectedSeq?: number) => boolean;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -39,10 +41,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   // Monotonic sequence prevents out-of-order responses from overwriting newer cart state.
   const mutationSeq = useRef(0);
+  // Separate load sequence ensures a superseded load/refresh never leaves the spinner stuck.
+  const loadSeq = useRef(0);
 
   const refreshCart = useCallback(async () => {
     if (state.status !== 'signedIn') return;
     const seq = ++mutationSeq.current;
+    const lSeq = ++loadSeq.current;
     setLoading(true);
     setError(null);
     try {
@@ -55,7 +60,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setError(err instanceof Error ? err.message : 'Could not load cart');
       }
     } finally {
-      if (seq === mutationSeq.current) {
+      if (lSeq === loadSeq.current) {
         setLoaded(true);
         setLoading(false);
       }
@@ -71,17 +76,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
 
     const seq = ++mutationSeq.current;
+    const lSeq = ++loadSeq.current;
     authedRequest<Book[]>(API_ROUTES.cart)
       .then((data) => {
-        if (active && seq === mutationSeq.current) {
+        if (!active) return;
+        if (seq === mutationSeq.current) {
           setRawItems(Array.isArray(data) ? data : []);
           setError(null);
+        }
+        if (lSeq === loadSeq.current) {
           setLoaded(true);
         }
       })
       .catch((err: unknown) => {
-        if (active && seq === mutationSeq.current) {
+        if (!active) return;
+        if (seq === mutationSeq.current) {
           setError(err instanceof Error ? err.message : 'Could not load cart');
+        }
+        if (lSeq === loadSeq.current) {
           setLoaded(true);
         }
       });
@@ -97,6 +109,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const data = await authedRequest<Book[]>(API_ROUTES.addToCart, { body: { bookId } });
       if (seq === mutationSeq.current) {
         setRawItems(Array.isArray(data) ? data : []);
+        setLoaded(true);
       }
     },
     [authedRequest],
@@ -110,6 +123,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const data = await authedRequest<Book[]>(API_ROUTES.removeFromCart, { params: { bookId } });
         if (seq === mutationSeq.current) {
           setRawItems(Array.isArray(data) ? data : []);
+          setLoaded(true);
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Could not remove from cart';
@@ -127,6 +141,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       await authedRequest<{ success: boolean }>(API_ROUTES.clearCart);
       if (seq === mutationSeq.current) {
         setRawItems([]);
+        setLoaded(true);
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Could not clear cart';
@@ -134,6 +149,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       throw err;
     }
   }, [authedRequest]);
+
+  const getMutationSeq = useCallback(() => mutationSeq.current, []);
+
+  const replaceCartItems = useCallback((nextItems: Book[], expectedSeq?: number): boolean => {
+    if (expectedSeq !== undefined && expectedSeq !== mutationSeq.current) {
+      return false;
+    }
+    ++mutationSeq.current;
+    ++loadSeq.current;
+    setRawItems(Array.isArray(nextItems) ? nextItems : []);
+    setError(null);
+    setLoaded(true);
+    setLoading(false);
+    return true;
+  }, []);
 
   const isSignedIn = state.status === 'signedIn';
   const items = useMemo(() => (isSignedIn ? rawItems : []), [isSignedIn, rawItems]);
@@ -168,8 +198,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeFromCart,
       clearCart,
       refreshCart,
+      getMutationSeq,
+      replaceCartItems,
     }),
-    [items, cartSummary, itemCount, total, effectiveLoading, effectiveError, addToCart, removeFromCart, clearCart, refreshCart],
+    [
+      items,
+      cartSummary,
+      itemCount,
+      total,
+      effectiveLoading,
+      effectiveError,
+      addToCart,
+      removeFromCart,
+      clearCart,
+      refreshCart,
+      getMutationSeq,
+      replaceCartItems,
+    ],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

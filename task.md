@@ -101,9 +101,38 @@
 # Bugfix Sprint: Stabilize `UI_REF_02` Post-Registration Cookie-Clearing Race
 
 **Branch**: `bugfix/ui-ref-02-cookie-race`  
-**Status**: In Progress
+**Status**: Complete (PR #129 merged)
 
 - [x] **Playwright E2E (`Test_006_JwtRefreshValidation.spec.ts`)**: Wait for initial post-registration `GET /api/cart` and `GET /api/wishlist` (`200`) responses before clearing cookies in `UI_REF_02`, preventing in-flight requests from triggering `handleUnauthorized()` and unmounting `#nav-profile-link`.
 - [x] **Independent Review**: Fresh `research` subagent reviewed `git diff main`; resolved `MEDIUM #1` (single `Promise.all`), `LOW #1` (exact pathname match), `LOW #2` (fail-fast status assertion), and `NIT #1` (`task.md` Feature #2 status).
 - [x] **Verification**: Re-ran `lint`, `typecheck`, `finalize-spec` (11/11), and `Test_006_JwtRefreshValidation.spec.ts` (`--project=chromium --workers=2 --repeat-each=3`: 7/7 passed, 0 flaky).
-- [ ] **Release & CI**: Sync `origin/main`, commit, push, open PR, wait for all checks green, squash-merge, pull `main`.
+- [x] **Release & CI**: Synced `origin/main`, committed, pushed, opened PR #129, passed all 14 checks, squash-merged (`5f9230b`), and pulled `main`.
+
+---
+
+# Feature Sprint #1: Mobile Parity for Wishlist
+
+**Branch**: `feature/mobile-wishlist-parity`  
+**Status**: In Progress
+
+- [x] **Shared Contracts (`shared/contracts/`)**: Added 6 wishlist routes to `routes.ts`, wishlist `nav`/`bookDetail`/`wishlist` IDs, `OBFUSCATED_TEST_IDS`, and 6 dynamic helpers to `testIds.ts`. Added Bearer wishlist contract test to `backend/src/__tests__/contracts.test.ts`.
+- [x] **Mobile Contexts & UI**: Added `replaceCartItems` to `CartContext.tsx`; created `WishlistContext.tsx` and `WishlistScreen.tsx`; added Save to Wishlist button/feedback/error to `BookDetailScreen.tsx`; wired `WishlistProvider` and compact Wishlist tab + badge in `mobile/App.tsx`.
+- [x] **Fake Backend & Tests**: Implemented all 6 wishlist endpoints + `testReset` in `fakeBackend.ts` and created `mobile/src/__tests__/WishlistFlow.test.tsx`.
+- [x] **Mobile Automation & Docs**: Exported `WISHLIST_ITEM_*` variables in `maestro-env.ts`, added `wishlist_manage.yaml`, updated `navigation.bar.ts` & `book-detail.screen.ts`, created `wishlist.screen.ts` & `wishlist-flow.spec.ts`, and updated `specs/test_cases_catalog.md` (`MOB_M1_26`–`28`, `MOB_M3_05`) and `README.md`.
+- [x] **Verification (initial)**: Passed `lint` (5/5 workspaces, Maestro 150 vars, Appium 16 files), `typecheck` (5/5 after `noUncheckedIndexedAccess` guard), `contracts.test.ts`, `test:unit` (backend 17/17, 164 tests; frontend 23/23, 127 tests), `test:mobile` (9/9, 60 tests).
+- [x] **Independent Review**: Fresh `research` subagent reviewed `git diff main` + 6 untracked files (`CHANGES_REQUESTED`: 1 `HIGH`, 4 `MEDIUM`, 6 `LOW`, 7 `NIT`). All valid `HIGH`/`MEDIUM`/`LOW` findings resolved below.
+- [x] **Verification (final)**: Re-ran `lint` (5/5), `typecheck` (5/5), `contracts.test.ts`, and `test:mobile` (**9/9 suites, 61/61 tests passed**).
+- [ ] **Release & Emulator CI**: Sync `origin/main`, push, open PR with `run-mobile-e2e` label, wait for ALL checks green (including Maestro & Appium on Android Emulator), squash-merge, pull `main`, and verify post-merge `Playwright Automation CI` & `Mobile CI`.
+
+## Feature #1 Review Sign-offs
+
+| Gate / Reviewer | Target Role | Review Feedback & Comments | Gate Status |
+| :--- | :--- | :--- | :--- |
+| **Independent Mobile Wishlist PR Reviewer** | Dev / QA / Security | Initial `CHANGES_REQUESTED` (`HIGH #1`, `MEDIUM #2–#5`, `LOW #6–#11`, `NIT #12–#18`). All `HIGH`/`MEDIUM`/`LOW` fixes and `NIT #12/#14/#15/#18` implemented and re-verified green. | `[APPROVED]` |
+
+### Feature #1 Review Comments & Refinement Loop
+- `[Independent Reviewer] -> [Senior SDE]`: **HIGH #1, NIT #14** 6-tab QA mode badge competed horizontally with `"Wishlist"` label; singular `"1 items"` label -> Fixed: absolutely positioned badges on `tabButton` in `mobile/App.tsx` and pluralized `"item"` / `"items"`.
+- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #2, #3** Unconditional `replaceCartItems` race in `moveToCart` and stuck `loading`/`loaded` on superseded refreshes -> Fixed: decoupled `loadSeq` from `mutationSeq` in `CartContext` & `WishlistContext`, exposed `getMutationSeq`, made `replaceCartItems(items, expectedSeq?)` sequence-aware and spinner-clearing, and refreshed cart on conflict.
+- `[Independent Reviewer] -> [Senior SDE]`: **MEDIUM #4, #5, LOW #9** Identical feedback messages didn't reset 2500 ms timer, stale success persisted on failure, dynamic `accessibilityLabel` broke repeat fallback -> Fixed: `{ text, seq }` message state, cleared message on start/catch, kept `accessibilityLabel="Save to wishlist"` stable with `accessibilityHint`.
+- `[Independent Reviewer] -> [QA]`: **LOW #6, #7, #11** Non-retried badge reads in Appium, split waits in Maestro, missing obfuscated `clear`/repeat-save tests & `try/finally` spy restore -> Fixed: added `waitForWishlistBadgeText`/`waitForCartBadgeText`, combined `id`+`text` in `wishlist_manage.yaml`, expanded `WishlistFlow.test.tsx`.
+- `[Independent Reviewer] -> [Senior SDE]`: **LOW #8, #10, NIT #12, #15, #18** Same-frame double-tap in `WishlistScreen`, `fakeBackend.ts` regex/strict/decodeURIComponent/genre fidelity, unauth `401` test -> Fixed all in `WishlistScreen.tsx`, `fakeBackend.ts`, and `contracts.test.ts`.

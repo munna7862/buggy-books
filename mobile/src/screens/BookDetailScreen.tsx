@@ -6,11 +6,13 @@ import { apiRequest } from '../api/client';
 import { useCart } from '../cart/CartContext';
 import { useChaos } from '../chaos/ChaosContext';
 import { colors } from '../theme';
+import { useWishlist } from '../wishlist/WishlistContext';
 
 const ids = MOBILE_TEST_IDS.bookDetail;
 
 export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: () => void }) {
   const { addToCart } = useCart();
+  const { isInWishlist, addToWishlist } = useWishlist();
   const { config, tid } = useChaos();
   const [book, setBook] = useState<Book | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -18,6 +20,9 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
   const [adding, setAdding] = useState(false);
   const [addSuccessCount, setAddSuccessCount] = useState(0);
   const [addError, setAddError] = useState<string | null>(null);
+  const [savingWishlist, setSavingWishlist] = useState(false);
+  const [wishlistMessage, setWishlistMessage] = useState<{ text: string; seq: number } | null>(null);
+  const [wishlistError, setWishlistError] = useState<string | null>(null);
   const delayTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
 
@@ -83,14 +88,44 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
     }
   }
 
+  async function handleSaveToWishlist() {
+    if (!book || savingWishlist) return;
+    setSavingWishlist(true);
+    setWishlistError(null);
+    setWishlistMessage(null);
+    try {
+      const result = await addToWishlist(book.id);
+      if (mounted.current) {
+        setWishlistMessage((prev) => ({
+          text: result.added ? 'Saved to Wishlist!' : 'Already in Wishlist',
+          seq: (prev?.seq ?? 0) + 1,
+        }));
+      }
+    } catch (err) {
+      if (mounted.current) {
+        setWishlistMessage(null);
+        setWishlistError(err instanceof Error ? err.message : 'Could not save to wishlist');
+      }
+    } finally {
+      if (mounted.current) setSavingWishlist(false);
+    }
+  }
+
   useEffect(() => {
     if (addSuccessCount === 0) return;
     const timer = setTimeout(() => setAddSuccessCount(0), 2500);
     return () => clearTimeout(timer);
   }, [addSuccessCount]);
 
+  useEffect(() => {
+    if (!wishlistMessage) return;
+    const timer = setTimeout(() => setWishlistMessage(null), 2500);
+    return () => clearTimeout(timer);
+  }, [wishlistMessage]);
+
   const isOutOfStock = book?.stock !== undefined && book.stock <= 0;
   const addSuccess = addSuccessCount > 0;
+  const savedInWishlist = book ? isInWishlist(book.id) : false;
 
   return (
     <View style={styles.container} testID={ids.screen}>
@@ -175,6 +210,38 @@ export function BookDetailScreen({ bookId, onBack }: { bookId: string; onBack: (
                 {addError}
               </Text>
             ) : null}
+
+            <Pressable
+              testID={tid(ids.saveWishlist)}
+              accessibilityRole="button"
+              accessibilityLabel="Save to wishlist"
+              accessibilityHint={savedInWishlist ? 'Already saved in wishlist' : undefined}
+              disabled={savingWishlist}
+              onPress={handleSaveToWishlist}
+              style={({ pressed }) => [
+                styles.wishlistButton,
+                savingWishlist && styles.disabledButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              {savingWishlist ? (
+                <ActivityIndicator color={colors.text} size="small" />
+              ) : (
+                <Text style={styles.buttonText}>{savedInWishlist ? 'Saved in Wishlist' : 'Save to Wishlist'}</Text>
+              )}
+            </Pressable>
+
+            {wishlistMessage ? (
+              <View testID={ids.wishlistFeedback} style={styles.feedbackBadge} accessibilityLiveRegion="polite">
+                <Text style={styles.feedbackText}>{wishlistMessage.text}</Text>
+              </View>
+            ) : null}
+
+            {wishlistError ? (
+              <Text testID={ids.wishlistError} style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {wishlistError}
+              </Text>
+            ) : null}
           </View>
 
           {book.description ? (
@@ -212,6 +279,17 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   primaryButtonText: { color: colors.background, fontSize: 16, fontWeight: '700' },
+  wishlistButton: {
+    marginTop: 10,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    backgroundColor: colors.surface,
+  },
   disabledButton: { opacity: 0.5 },
   outlineButton: { borderColor: colors.border, borderWidth: 1, borderRadius: 8, paddingVertical: 12, alignItems: 'center', minHeight: 48 },
   pressed: { opacity: 0.6 },

@@ -15,9 +15,11 @@ import { LoginScreen } from './src/screens/LoginScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { RegisterScreen } from './src/screens/RegisterScreen';
+import { WishlistScreen } from './src/screens/WishlistScreen';
 import { colors } from './src/theme';
+import { WishlistProvider, useWishlist } from './src/wishlist/WishlistContext';
 
-type Tab = 'catalog' | 'cart' | 'orders' | 'profile' | 'chaos';
+type Tab = 'catalog' | 'wishlist' | 'cart' | 'orders' | 'profile' | 'chaos';
 
 function OfflineBanner() {
   const { config, refreshChaosConfig } = useChaos();
@@ -50,6 +52,7 @@ function SignedInRoot() {
   const [bookId, setBookId] = useState<string | null>(null);
   const [checkingOut, setCheckingOut] = useState(false);
   const { itemCount } = useCart();
+  const { itemCount: wishlistCount } = useWishlist();
   const { isQa } = useChaos();
 
   const closeBook = useCallback(() => setBookId(null), []);
@@ -71,6 +74,8 @@ function SignedInRoot() {
             <CatalogScreen onOpenBook={setBookId} />
           </View>
 
+          {currentTab === 'wishlist' ? <WishlistScreen /> : null}
+
           {currentTab === 'cart' ? <CartScreen onProceedToCheckout={() => setCheckingOut(true)} /> : null}
 
           {currentTab === 'orders' ? <OrdersScreen /> : null}
@@ -89,27 +94,49 @@ function SignedInRoot() {
             onPress={() => setCurrentTab('catalog')}
             style={styles.tabButton}
           >
-            <Text style={[styles.tabLabel, currentTab === 'catalog' && styles.tabLabelActive]}>Catalog</Text>
+            <Text numberOfLines={1} style={[styles.tabLabel, currentTab === 'catalog' && styles.tabLabelActive]}>
+              Catalog
+            </Text>
+          </Pressable>
+
+          <Pressable
+            testID={nav.wishlistTab}
+            accessibilityRole="tab"
+            accessibilityLabel={`Wishlist, ${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'}`}
+            accessibilityState={{ selected: currentTab === 'wishlist' }}
+            onPress={() => setCurrentTab('wishlist')}
+            style={styles.tabButton}
+          >
+            <Text numberOfLines={1} style={[styles.tabLabel, currentTab === 'wishlist' && styles.tabLabelActive]}>
+              Wishlist
+            </Text>
+            {wishlistCount > 0 ? (
+              <View style={styles.badge}>
+                <Text testID={nav.wishlistBadge} style={styles.badgeText}>
+                  {wishlistCount}
+                </Text>
+              </View>
+            ) : null}
           </Pressable>
 
           <Pressable
             testID={nav.cartTab}
             accessibilityRole="tab"
-            accessibilityLabel={`Cart, ${itemCount} items`}
+            accessibilityLabel={`Cart, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
             accessibilityState={{ selected: currentTab === 'cart' }}
             onPress={() => setCurrentTab('cart')}
             style={styles.tabButton}
           >
-            <View style={styles.cartTabContainer}>
-              <Text style={[styles.tabLabel, currentTab === 'cart' && styles.tabLabelActive]}>Cart</Text>
-              {itemCount > 0 ? (
-                <View style={styles.badge}>
-                  <Text testID={nav.cartBadge} style={styles.badgeText}>
-                    {itemCount}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
+            <Text numberOfLines={1} style={[styles.tabLabel, currentTab === 'cart' && styles.tabLabelActive]}>
+              Cart
+            </Text>
+            {itemCount > 0 ? (
+              <View style={styles.badge}>
+                <Text testID={nav.cartBadge} style={styles.badgeText}>
+                  {itemCount}
+                </Text>
+              </View>
+            ) : null}
           </Pressable>
 
           <Pressable
@@ -120,7 +147,9 @@ function SignedInRoot() {
             onPress={() => setCurrentTab('orders')}
             style={styles.tabButton}
           >
-            <Text style={[styles.tabLabel, currentTab === 'orders' && styles.tabLabelActive]}>Orders</Text>
+            <Text numberOfLines={1} style={[styles.tabLabel, currentTab === 'orders' && styles.tabLabelActive]}>
+              Orders
+            </Text>
           </Pressable>
 
           <Pressable
@@ -131,7 +160,9 @@ function SignedInRoot() {
             onPress={() => setCurrentTab('profile')}
             style={styles.tabButton}
           >
-            <Text style={[styles.tabLabel, currentTab === 'profile' && styles.tabLabelActive]}>Profile</Text>
+            <Text numberOfLines={1} style={[styles.tabLabel, currentTab === 'profile' && styles.tabLabelActive]}>
+              Profile
+            </Text>
           </Pressable>
 
           {isQa ? (
@@ -143,7 +174,9 @@ function SignedInRoot() {
               onPress={() => setCurrentTab('chaos')}
               style={styles.tabButton}
             >
-              <Text style={[styles.tabLabel, currentTab === 'chaos' && styles.tabLabelActive]}>Chaos</Text>
+              <Text numberOfLines={1} style={[styles.tabLabel, currentTab === 'chaos' && styles.tabLabelActive]}>
+                Chaos
+              </Text>
             </Pressable>
           ) : null}
         </View>
@@ -174,7 +207,9 @@ function Root() {
       <OfflineBanner />
       {state.status === 'signedIn' ? (
         <CartProvider key={state.username}>
-          <SignedInRoot />
+          <WishlistProvider key={state.username}>
+            <SignedInRoot />
+          </WishlistProvider>
         </CartProvider>
       ) : (
         <SignedOutRoot />
@@ -231,16 +266,14 @@ const styles = StyleSheet.create({
   },
   tabButton: {
     flex: 1,
+    position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 44,
-  },
-  cartTabContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    paddingHorizontal: 2,
   },
   tabLabel: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
     color: colors.muted,
   },
@@ -249,18 +282,20 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   badge: {
-    marginLeft: 4,
+    position: 'absolute',
+    top: 1,
+    right: 4,
     backgroundColor: colors.primary,
-    borderRadius: 10,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 5,
+    borderRadius: 8,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: {
     color: colors.background,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
   },
 });

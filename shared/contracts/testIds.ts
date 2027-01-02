@@ -18,10 +18,12 @@ export const MOBILE_TEST_IDS = {
   },
   nav: {
     catalogTab: 'nav-tab-catalog',
+    wishlistTab: 'nav-tab-wishlist',
     cartTab: 'nav-tab-cart',
     ordersTab: 'nav-tab-orders',
     profileTab: 'nav-tab-profile',
     chaosTab: 'nav-tab-chaos',
+    wishlistBadge: 'nav-wishlist-badge',
     cartBadge: 'nav-cart-badge',
   },
   login: {
@@ -66,6 +68,18 @@ export const MOBILE_TEST_IDS = {
     addToCart: 'book-detail-add-to-cart',
     addedFeedback: 'book-detail-added-feedback',
     addError: 'book-detail-add-error',
+    saveWishlist: 'book-detail-save-wishlist',
+    wishlistFeedback: 'book-detail-wishlist-feedback',
+    wishlistError: 'book-detail-wishlist-error',
+  },
+  wishlist: {
+    screen: 'wishlist-screen',
+    list: 'wishlist-list',
+    empty: 'wishlist-empty',
+    clear: 'wishlist-clear',
+    error: 'wishlist-error',
+    retry: 'wishlist-retry',
+    status: 'wishlist-status',
   },
   cart: {
     screen: 'cart-screen',
@@ -129,6 +143,8 @@ export const OBFUSCATED_TEST_IDS: Record<string, string> = {
   [MOBILE_TEST_IDS.catalog.search]: 'x_q9_srch_box',
   [MOBILE_TEST_IDS.catalog.loadMore]: 'btn_pg_nxt_4k',
   [MOBILE_TEST_IDS.bookDetail.addToCart]: 'btn_a2c_7x9z',
+  [MOBILE_TEST_IDS.bookDetail.saveWishlist]: 'btn_wsh_5m2k',
+  [MOBILE_TEST_IDS.wishlist.clear]: 'btn_wclr_6n3q',
   [MOBILE_TEST_IDS.cart.checkout]: 'btn_chk_3z8m',
   [MOBILE_TEST_IDS.cart.clear]: 'btn_clr_2w5p',
   [MOBILE_TEST_IDS.checkout.firstName]: 'fld_fn_1a9q',
@@ -146,6 +162,36 @@ export function resolveMobileTestId(cleanId: string, obfuscated: boolean): strin
 /** `testID` of a book's row in the catalog list. */
 export function bookRowTestId(bookId: string): string {
   return `catalog-book-${bookId}`;
+}
+
+/** `testID` of an item row in the wishlist list. */
+export function wishlistItemRowTestId(bookId: string): string {
+  return `wishlist-item-${bookId}`;
+}
+
+/** `testID` of the priority label for an item in the wishlist. */
+export function wishlistItemPriorityTestId(bookId: string): string {
+  return `wishlist-item-priority-${bookId}`;
+}
+
+/** `testID` of the Move Up button for an item in the wishlist. */
+export function wishlistItemMoveUpTestId(bookId: string): string {
+  return `wishlist-item-up-${bookId}`;
+}
+
+/** `testID` of the Move Down button for an item in the wishlist. */
+export function wishlistItemMoveDownTestId(bookId: string): string {
+  return `wishlist-item-down-${bookId}`;
+}
+
+/** `testID` of the Move to Cart button for an item in the wishlist. */
+export function wishlistItemMoveToCartTestId(bookId: string): string {
+  return `wishlist-item-move-to-cart-${bookId}`;
+}
+
+/** `testID` of the remove button for an item in the wishlist. */
+export function wishlistItemRemoveTestId(bookId: string): string {
+  return `wishlist-item-remove-${bookId}`;
 }
 
 /** `testID` of an item row in the cart list. */
