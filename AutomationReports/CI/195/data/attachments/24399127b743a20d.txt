@@ -1,0 +1,3 @@
+[2027-01-02 21:04:27] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w2-1-1798886067284-a23b5257
+[2027-01-02 21:04:27] INFO: Asserting book card h3 text line-height multiplier is ~3.2, actual: 3.2 (lineHeight: 57.6px, fontSize: 18px) - Condition met (true)
+[2027-01-02 21:04:27] INFO: Cleaned up ephemeral test session: pw-w2-1-1798886067284-a23b5257

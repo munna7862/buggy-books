@@ -1,4 +1,0 @@
-[2027-01-01 21:41:02] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1798801862572-8b5202b2
-[2027-01-01 21:41:02] INFO: Clicking on WebSocket Notification Bell button
-[2027-01-01 21:41:03] INFO: Verifying live updates notification dropdown is visible upon clicking bell icon - Matched: [true]
-[2027-01-01 21:41:03] INFO: Cleaned up ephemeral test session: pw-w1-0-1798801862572-8b5202b2

@@ -1,0 +1,12 @@
+[2027-01-02 21:04:14] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798886054365-f2949cab
+[2027-01-02 21:04:15] INFO: Clicking on Sign Up link
+[2027-01-02 21:04:15] INFO: Entering full name: Full refresh_ui_user_lDhtA
+[2027-01-02 21:04:15] INFO: Entering username: refresh_ui_user_lDhtA
+[2027-01-02 21:04:15] INFO: Entering password: Password123!
+[2027-01-02 21:04:15] INFO: Entering confirming password: Password123!
+[2027-01-02 21:04:15] INFO: Clicking on Create Account button
+[2027-01-02 21:04:15] INFO: Verifying landing on Checkout Page
+[2027-01-02 21:04:15] INFO: Checking if Checkout label is visible
+[2027-01-02 21:04:16] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 21:04:16] INFO: Clicking on Profile navbar link
+[2027-01-02 21:04:31] INFO: Cleaned up ephemeral test session: pw-w3-2-1798886054365-f2949cab

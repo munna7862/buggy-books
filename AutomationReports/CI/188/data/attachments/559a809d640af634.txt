@@ -1,2 +1,0 @@
-[2027-01-01 21:40:08] INFO: Verifying POST /api/auth/refresh returns 200 OK
-[2027-01-01 21:40:08] INFO: Verifying new access token issued in Set-Cookie

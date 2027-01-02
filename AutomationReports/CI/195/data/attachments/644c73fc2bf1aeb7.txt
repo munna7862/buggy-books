@@ -1,0 +1,4 @@
+[2027-01-02 21:04:34] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w2-1-1798886074567-5c51c208
+[2027-01-02 21:04:34] INFO: Navigating to wishlist page: http://127.0.0.1:5173/wishlist
+[2027-01-02 21:04:35] INFO: Verifying unauthenticated /wishlist redirects to /login - Condition met (true)
+[2027-01-02 21:04:35] INFO: Cleaned up ephemeral test session: pw-w2-1-1798886074567-5c51c208

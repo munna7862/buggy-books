@@ -1,4 +1,0 @@
-[2027-01-01 21:40:51] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798801851501-651fe867
-[2027-01-01 21:40:52] INFO: Verifying --bg CSS variable in light mode equals #f8fafc or hsl (actual: #f8fafc) - Condition met (true)
-[2027-01-01 21:40:52] INFO: Verifying --bg CSS variable in dark mode equals #090d15 or hsl (actual: #090d15) - Condition met (true)
-[2027-01-01 21:40:52] INFO: Cleaned up ephemeral test session: pw-w4-3-1798801851501-651fe867

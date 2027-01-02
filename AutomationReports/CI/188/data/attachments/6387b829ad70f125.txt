@@ -1,3 +1,0 @@
-[2027-01-01 21:40:08] INFO:  Registration setup status Success !! Actual and Expected Values are:: 201
-[2027-01-01 21:40:08] INFO:  Response status code should be 401 Success !! Actual and Expected Values are:: 401
-[2027-01-01 21:40:08] INFO:  Error message for missing token Success !! Actual and Expected Values are:: Unauthorized: Token required

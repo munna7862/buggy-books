@@ -1,0 +1,52 @@
+[2027-01-02 21:04:05] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798886045646-05280d86
+[2027-01-02 21:04:06] INFO: Clicking on Sign Up link
+[2027-01-02 21:04:06] INFO: Entering full name: Full rec_ui_Lm83f1
+[2027-01-02 21:04:06] INFO: Entering username: rec_ui_Lm83f1
+[2027-01-02 21:04:06] INFO: Entering password: Password123!
+[2027-01-02 21:04:07] INFO: Entering confirming password: Password123!
+[2027-01-02 21:04:07] INFO: Clicking on Create Account button
+[2027-01-02 21:04:07] INFO: Verifying landing on Checkout Page
+[2027-01-02 21:04:07] INFO: Checking if Checkout label is visible
+[2027-01-02 21:04:07] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 21:04:07] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 21:04:08] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 21:04:08] INFO: Clicking on Add to Cart button for book id: 1
+[2027-01-02 21:04:09] INFO: Waiting for cart status message: added to cart
+[2027-01-02 21:04:09] INFO: Cart status message "added to cart" is visible
+[2027-01-02 21:04:09] INFO: Clicking on Cart link
+[2027-01-02 21:04:09] INFO: Clicking on Proceed to Checkout button
+[2027-01-02 21:04:09] INFO: Entering first name: Ada
+[2027-01-02 21:04:10] INFO: Entering last name: Lovelace
+[2027-01-02 21:04:10] INFO: Entering shipping address: 123 Buggy Lane
+[2027-01-02 21:04:10] INFO: Entering city: Stack City
+[2027-01-02 21:04:10] INFO: Clicking on Next Step button
+[2027-01-02 21:04:10] INFO: Entering card number
+[2027-01-02 21:04:10] INFO: Entering card expiry: 12/30
+[2027-01-02 21:04:10] INFO: Entering card CVV: 123
+[2027-01-02 21:04:10] INFO: Checking if Next Step button is visible on Payment page - Element is visible
+[2027-01-02 21:04:10] INFO: Advancing from Payment page to Review & Confirm step
+[2027-01-02 21:04:11] INFO: Checking if Next Step button is visible - Element is not visible
+[2027-01-02 21:04:11] INFO: Clicking on Complete Payment button on Confirm page
+[2027-01-02 21:04:11] INFO: Waiting for confirmation message containing: Payment Successful
+[2027-01-02 21:04:11] INFO: Payment completed successfully and order confirmation message is displayed.
+[2027-01-02 21:04:11] INFO: Reading order confirmation ID
+[2027-01-02 21:04:11] INFO: Opening printable receipt in a new tab
+[2027-01-02 21:04:12] INFO: Reading receipt view badge
+[2027-01-02 21:04:12] INFO: Verifying new-tab receipt shows Printable View badge - Matched: [Printable View]
+[2027-01-02 21:04:12] INFO: Reading receipt order ID
+[2027-01-02 21:04:12] INFO: Verifying new-tab receipt matches order ID - Matched: [84083313-a0a7-4d4d-9749-581d00affbff]
+[2027-01-02 21:04:12] INFO: Reading receipt customer name
+[2027-01-02 21:04:12] INFO: Verifying new-tab receipt matches customer name - Matched: [Ada Lovelace]
+[2027-01-02 21:04:12] INFO: Verifying new-tab receipt lists purchased book rows - Condition met (true)
+[2027-01-02 21:04:12] INFO: Clicking on Profile navbar link
+[2027-01-02 21:04:12] INFO: Opening receipt popup for order 84083313-a0a7-4d4d-9749-581d00affbff
+[2027-01-02 21:04:13] INFO: Reading receipt view badge
+[2027-01-02 21:04:13] INFO: Verifying popup receipt shows Popup Window badge - Matched: [Popup Window]
+[2027-01-02 21:04:13] INFO: Reading receipt order ID
+[2027-01-02 21:04:13] INFO: Verifying popup receipt matches order ID - Matched: [84083313-a0a7-4d4d-9749-581d00affbff]
+[2027-01-02 21:04:13] INFO: Clicking Download CSV on receipt page
+[2027-01-02 21:04:13] INFO: Verifying CSV downloaded from popup matches order ID - Matched: [buggybooks-receipt-84083313-a0a7-4d4d-9749-581d00affbff.csv]
+[2027-01-02 21:04:13] INFO: Verifying popup CSV content contains order ID - Condition met (true)
+[2027-01-02 21:04:13] INFO: Clicking Close Window inside receipt popup
+[2027-01-02 21:04:13] INFO: Verifying popup window closes cleanly - Matched: [true]
+[2027-01-02 21:04:13] INFO: Cleaned up ephemeral test session: pw-w4-3-1798886045646-05280d86

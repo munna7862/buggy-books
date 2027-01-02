@@ -1,3 +1,0 @@
-[2027-01-01 21:40:12] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1798801812351-87631454
-[2027-01-01 21:40:14] INFO: Verifying zero image-alt and label violations in standard compliance mode - Matched: [0]
-[2027-01-01 21:40:15] INFO: Cleaned up ephemeral test session: pw-w1-0-1798801812351-87631454

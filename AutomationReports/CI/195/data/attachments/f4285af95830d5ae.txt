@@ -1,0 +1,20 @@
+[2027-01-02 21:04:34] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w5-2-1798886074586-e68dd97d
+[2027-01-02 21:04:35] INFO: Clicking on Sign Up link
+[2027-01-02 21:04:35] INFO: Entering full name: Full refresh_ui_user_meqyg
+[2027-01-02 21:04:35] INFO: Entering username: refresh_ui_user_meqyg
+[2027-01-02 21:04:35] INFO: Entering password: Password123!
+[2027-01-02 21:04:35] INFO: Entering confirming password: Password123!
+[2027-01-02 21:04:36] INFO: Clicking on Create Account button
+[2027-01-02 21:04:36] INFO: Verifying landing on Checkout Page
+[2027-01-02 21:04:36] INFO: Checking if Checkout label is visible
+[2027-01-02 21:04:36] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 21:04:36] INFO: Clicking on Profile navbar link
+
+[Failure Hook] Capturing state for failing test: "UI_REF_02: Session Expiry Redirection @smoke @regression"...
+[Failure Hook] Failure state successfully captured and written to:
+  DOM Snapshot:  file:////home/runner/work/buggy-books/buggy-books/playwright-e2e/reports/snapshots/failure-dom.html
+  ARIA Snapshot: file:////home/runner/work/buggy-books/buggy-books/playwright-e2e/reports/snapshots/failure-aria.yaml
+  Context JSON:  file:////home/runner/work/buggy-books/buggy-books/playwright-e2e/reports/snapshots/failure-context.json
+[Failure Hook] You can now ask Antigravity to heal this test using these failure reports.
+
+[2027-01-02 21:04:52] INFO: Cleaned up ephemeral test session: pw-w5-2-1798886074586-e68dd97d

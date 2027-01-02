@@ -1,2 +1,0 @@
-[2027-01-01 21:40:07] INFO:  Registration setup status Success !! Actual and Expected Values are:: 201
-[2027-01-01 21:40:07] INFO:  Status code for missing password Success !! Actual and Expected Values are:: true

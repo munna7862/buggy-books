@@ -1,0 +1,41 @@
+[2027-01-02 21:03:56] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798886036634-e500b042
+[2027-01-02 21:03:56] INFO: Verifying chaos config update returns 200 - Matched: [200]
+[2027-01-02 21:03:57] INFO: Clicking on Sign Up link
+[2027-01-02 21:03:57] INFO: Entering full name: Full iframe_L55geb
+[2027-01-02 21:03:57] INFO: Entering username: iframe_L55geb
+[2027-01-02 21:03:57] INFO: Entering password: Password123!
+[2027-01-02 21:03:57] INFO: Entering confirming password: Password123!
+[2027-01-02 21:03:58] INFO: Clicking on Create Account button
+[2027-01-02 21:03:58] INFO: Verifying landing on Checkout Page
+[2027-01-02 21:03:58] INFO: Checking if Checkout label is visible
+[2027-01-02 21:03:58] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 21:03:58] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 21:03:59] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 21:03:59] INFO: Clicking on Add to Cart button for book id: 1
+[2027-01-02 21:04:00] INFO: Waiting for cart status message: added to cart
+[2027-01-02 21:04:01] INFO: Cart status message "added to cart" is visible
+[2027-01-02 21:04:01] INFO: Clicking on Cart link
+[2027-01-02 21:04:01] INFO: Clicking on Proceed to Checkout button
+[2027-01-02 21:04:01] INFO: Entering first name: Grace
+[2027-01-02 21:04:01] INFO: Entering last name: Hopper
+[2027-01-02 21:04:01] INFO: Entering shipping address: 742 Sandbox Way
+[2027-01-02 21:04:01] INFO: Entering city: Frame City
+[2027-01-02 21:04:01] INFO: Clicking on Next Step button to trigger validation
+[2027-01-02 21:04:02] INFO: Waiting for sandboxed payment card iframe and inputs to load
+[2027-01-02 21:04:02] INFO: Entering card number inside payment iframe
+[2027-01-02 21:04:02] INFO: Entering expiry inside payment iframe: 13/99
+[2027-01-02 21:04:02] INFO: Entering CVV inside payment iframe
+[2027-01-02 21:04:02] INFO: Clicking on Next Step button to trigger validation
+[2027-01-02 21:04:02] INFO: Verifying credit card 16-digit error inside iframe - Condition met (true)
+[2027-01-02 21:04:02] INFO: Verifying expiry MM/YY error inside iframe - Condition met (true)
+[2027-01-02 21:04:02] INFO: Verifying CVV 3-digit error inside iframe - Condition met (true)
+[2027-01-02 21:04:02] INFO: Entering card number inside payment iframe
+[2027-01-02 21:04:02] INFO: Entering expiry inside payment iframe: 12/30
+[2027-01-02 21:04:02] INFO: Entering CVV inside payment iframe
+[2027-01-02 21:04:02] INFO: Clicking on Back step button
+[2027-01-02 21:04:03] INFO: Verifying returned to Step 1 shipping view - Matched: [true]
+[2027-01-02 21:04:03] INFO: Clicking on Next Step button to trigger validation
+[2027-01-02 21:04:03] INFO: Waiting for sandboxed payment card iframe and inputs to load
+[2027-01-02 21:04:03] INFO: Verifying iframe expiry persisted across Back/Next - Matched: [12/30]
+[2027-01-02 21:04:03] INFO: Verifying iframe CVV persisted across Back/Next - Matched: [321]
+[2027-01-02 21:04:03] INFO: Cleaned up ephemeral test session: pw-w3-2-1798886036634-e500b042

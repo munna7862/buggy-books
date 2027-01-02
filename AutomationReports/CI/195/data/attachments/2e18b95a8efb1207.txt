@@ -1,0 +1,37 @@
+[2027-01-02 21:04:04] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798886044146-7ced0d91
+[2027-01-02 21:04:04] INFO: Clicking on Sign Up link
+[2027-01-02 21:04:05] INFO: Entering full name: Full rec_ui_8SomSY
+[2027-01-02 21:04:05] INFO: Entering username: rec_ui_8SomSY
+[2027-01-02 21:04:05] INFO: Entering password: Password123!
+[2027-01-02 21:04:05] INFO: Entering confirming password: Password123!
+[2027-01-02 21:04:05] INFO: Clicking on Create Account button
+[2027-01-02 21:04:05] INFO: Verifying landing on Checkout Page
+[2027-01-02 21:04:05] INFO: Checking if Checkout label is visible
+[2027-01-02 21:04:06] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 21:04:06] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 21:04:06] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 21:04:06] INFO: Clicking on Add to Cart button for book id: 1
+[2027-01-02 21:04:08] INFO: Waiting for cart status message: added to cart
+[2027-01-02 21:04:08] INFO: Cart status message "added to cart" is visible
+[2027-01-02 21:04:09] INFO: Clicking on Cart link
+[2027-01-02 21:04:09] INFO: Clicking on Proceed to Checkout button
+[2027-01-02 21:04:09] INFO: Entering first name: Ada
+[2027-01-02 21:04:09] INFO: Entering last name: Lovelace
+[2027-01-02 21:04:09] INFO: Entering shipping address: 123 Buggy Lane
+[2027-01-02 21:04:09] INFO: Entering city: Stack City
+[2027-01-02 21:04:09] INFO: Clicking on Next Step button
+[2027-01-02 21:04:09] INFO: Entering card number
+[2027-01-02 21:04:09] INFO: Entering card expiry: 12/30
+[2027-01-02 21:04:09] INFO: Entering card CVV: 123
+[2027-01-02 21:04:09] INFO: Checking if Next Step button is visible on Payment page - Element is visible
+[2027-01-02 21:04:10] INFO: Advancing from Payment page to Review & Confirm step
+[2027-01-02 21:04:10] INFO: Checking if Next Step button is visible - Element is not visible
+[2027-01-02 21:04:10] INFO: Clicking on Complete Payment button on Confirm page
+[2027-01-02 21:04:10] INFO: Waiting for confirmation message containing: Payment Successful
+[2027-01-02 21:04:10] INFO: Payment completed successfully and order confirmation message is displayed.
+[2027-01-02 21:04:10] INFO: Reading order confirmation ID
+[2027-01-02 21:04:10] INFO: Clicking Copy Order ID on checkout confirmation
+[2027-01-02 21:04:10] INFO: Reading checkout copy status
+[2027-01-02 21:04:10] INFO: Verifying copy button displays Copied! status - Matched: [Copied!]
+[2027-01-02 21:04:10] INFO: Verifying clipboard contains exact order ID on Chromium - Matched: [f743efe1-d999-43cd-8fba-d7052a5188d0]
+[2027-01-02 21:04:10] INFO: Cleaned up ephemeral test session: pw-w3-2-1798886044146-7ced0d91
