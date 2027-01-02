@@ -1,0 +1,24 @@
+[2027-01-02 19:38:55] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w4-3-1798880935024-d7326d2c
+[2027-01-02 19:38:55] INFO: Clicking on Sign Up link
+[2027-01-02 19:38:55] INFO: Entering full name: Full wish_LUT9cp
+[2027-01-02 19:38:55] INFO: Entering username: wish_LUT9cp
+[2027-01-02 19:38:55] INFO: Entering password: Password123!
+[2027-01-02 19:38:55] INFO: Entering confirming password: Password123!
+[2027-01-02 19:38:56] INFO: Clicking on Create Account button
+[2027-01-02 19:38:56] INFO: Verifying landing on Checkout Page
+[2027-01-02 19:38:56] INFO: Checking if Checkout label is visible
+[2027-01-02 19:38:56] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 19:38:56] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 19:38:57] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 19:38:57] INFO: Saving book id 1 to wishlist
+[2027-01-02 19:38:57] INFO: Saving book id 2 to wishlist
+[2027-01-02 19:38:57] INFO: Saving book id 3 to wishlist
+[2027-01-02 19:38:58] INFO: Clicking Wishlist link in navbar
+[2027-01-02 19:38:58] INFO: Moving wishlist book 1 down
+[2027-01-02 19:38:59] INFO: Reading priority badge for book 2
+[2027-01-02 19:38:59] INFO: Verifying Book 2 promoted to #1 - Matched: [#1]
+[2027-01-02 19:38:59] INFO: Reading priority badge for book 1
+[2027-01-02 19:38:59] INFO: Verifying Book 1 moved to #2 - Matched: [#2]
+[2027-01-02 19:38:59] INFO: Reading wishlist live status text
+[2027-01-02 19:38:59] INFO: Verifying accessible live status message announces new priority - Condition met (true)
+[2027-01-02 19:38:59] INFO: Cleaned up ephemeral test session: pw-w4-3-1798880935024-d7326d2c

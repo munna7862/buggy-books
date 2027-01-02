@@ -1,0 +1,30 @@
+[2027-01-02 19:38:29] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w1-0-1798880909643-d84382ca
+[2027-01-02 19:38:29] INFO: Navigating to Chaos Control Dashboard: http://127.0.0.1:5173/admin/chaos
+[2027-01-02 19:38:30] INFO: Toggling Sandboxed Payment iFrame & 3DS to true
+[2027-01-02 19:38:31] INFO: Verifying payment iframe toggle is enabled in Chaos Dashboard - Matched: [true]
+[2027-01-02 19:38:31] INFO: Clicking Apply Chaos Config button
+[2027-01-02 19:38:31] INFO: Clicking on Sign Up link
+[2027-01-02 19:38:31] INFO: Entering full name: Full iframe_CQagUb
+[2027-01-02 19:38:32] INFO: Entering username: iframe_CQagUb
+[2027-01-02 19:38:32] INFO: Entering password: Password123!
+[2027-01-02 19:38:32] INFO: Entering confirming password: Password123!
+[2027-01-02 19:38:32] INFO: Clicking on Create Account button
+[2027-01-02 19:38:32] INFO: Verifying landing on Checkout Page
+[2027-01-02 19:38:32] INFO: Checking if Checkout label is visible
+[2027-01-02 19:38:32] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 19:38:32] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 19:38:33] INFO: Total Books displayed in Catalog page are: 8
+[2027-01-02 19:38:33] INFO: Clicking on Add to Cart button for book id: 1
+[2027-01-02 19:38:35] INFO: Waiting for cart status message: added to cart
+[2027-01-02 19:38:35] INFO: Cart status message "added to cart" is visible
+[2027-01-02 19:38:35] INFO: Clicking on Cart link
+[2027-01-02 19:38:35] INFO: Clicking on Proceed to Checkout button
+[2027-01-02 19:38:36] INFO: Entering first name: Grace
+[2027-01-02 19:38:36] INFO: Entering last name: Hopper
+[2027-01-02 19:38:36] INFO: Entering shipping address: 742 Sandbox Way
+[2027-01-02 19:38:36] INFO: Entering city: Frame City
+[2027-01-02 19:38:36] INFO: Clicking on Next Step button to trigger validation
+[2027-01-02 19:38:36] INFO: Waiting for sandboxed payment card iframe and inputs to load
+[2027-01-02 19:38:36] INFO: Checking if direct card input is present - Element is not visible
+[2027-01-02 19:38:36] INFO: Verifying direct card input is hidden when enabled from Chaos Dashboard - Matched: [false]
+[2027-01-02 19:38:36] INFO: Cleaned up ephemeral test session: pw-w1-0-1798880909643-d84382ca

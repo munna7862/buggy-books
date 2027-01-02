@@ -1,0 +1,47 @@
+[2027-01-02 19:38:19] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798880899282-f41ca9d9
+[2027-01-02 19:38:19] INFO: Navigating to catalog page: http://127.0.0.1:5173
+[2027-01-02 19:38:19] INFO: Clicking on Sign Up link
+[2027-01-02 19:38:20] INFO: Entering full name: E2E Test User
+[2027-01-02 19:38:20] INFO: Entering username: e2e_customer_1798880899364_7de086aa
+[2027-01-02 19:38:20] INFO: Entering password: Password123!
+[2027-01-02 19:38:20] INFO: Entering confirming password: Password123!
+[2027-01-02 19:38:20] INFO: Clicking on Create Account button
+[2027-01-02 19:38:21] INFO: Verifying landing on Checkout Page
+[2027-01-02 19:38:21] INFO: Checking if Checkout label is visible
+[2027-01-02 19:38:21] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 19:38:21] INFO: Verifying new user registered and logged in successfully - Matched: [true]
+[2027-01-02 19:38:21] INFO: Clicking on Catalog link
+[2027-01-02 19:38:21] INFO: Filling search input with: Mockingbird
+[2027-01-02 19:38:21] INFO: Clicking Search button
+[2027-01-02 19:38:22] INFO: Getting catalog result count text
+[2027-01-02 19:38:22] INFO: Verifying catalog search results for 'Mockingbird' - Condition met (true)
+[2027-01-02 19:38:22] INFO: Clicking on book title link for book ID: 2
+[2027-01-02 19:38:22] INFO: Getting book detail title
+[2027-01-02 19:38:22] INFO: Getting book detail price
+[2027-01-02 19:38:22] INFO: Verifying book detail title and price are displayed - Condition met (true)
+[2027-01-02 19:38:22] INFO: Clicking Add to Cart button on Book Detail page
+[2027-01-02 19:38:22] INFO: Waiting for cart status message: added to cart
+[2027-01-02 19:38:22] INFO: Cart status message "added to cart" is visible
+[2027-01-02 19:38:22] INFO: Clicking on Cart link
+[2027-01-02 19:38:22] INFO: Getting cart item text
+[2027-01-02 19:38:22] INFO: Getting cart total text
+[2027-01-02 19:38:22] INFO: Verifying cart contains item and order total - Condition met (true)
+[2027-01-02 19:38:22] INFO: Clicking on Proceed to Checkout button
+[2027-01-02 19:38:23] INFO: Entering first name: Alex
+[2027-01-02 19:38:23] INFO: Entering last name: Rivera
+[2027-01-02 19:38:23] INFO: Entering shipping address: 123 Buggy Lane
+[2027-01-02 19:38:23] INFO: Entering city: Stack City
+[2027-01-02 19:38:23] INFO: Clicking on Next Step button
+[2027-01-02 19:38:23] INFO: Entering card number
+[2027-01-02 19:38:23] INFO: Entering card expiry: 12/30
+[2027-01-02 19:38:23] INFO: Entering card CVV: 123
+[2027-01-02 19:38:23] INFO: Checking if Next Step button is visible on Payment page - Element is visible
+[2027-01-02 19:38:23] INFO: Advancing from Payment page to Review & Confirm step
+[2027-01-02 19:38:23] INFO: Checking if Next Step button is visible - Element is not visible
+[2027-01-02 19:38:23] INFO: Clicking on Complete Payment button on Confirm page
+[2027-01-02 19:38:24] INFO: Waiting for confirmation message containing: Order placed successfully
+[2027-01-02 19:38:24] INFO: Payment completed successfully and order confirmation message is displayed.
+[2027-01-02 19:38:24] INFO: Clicking on Logout button
+[2027-01-02 19:38:24] INFO: Checking if Login link is visible on Catalog page - Element is visible
+[2027-01-02 19:38:24] INFO: Verifying user logged out successfully after completing order - Matched: [true]
+[2027-01-02 19:38:24] INFO: Cleaned up ephemeral test session: pw-w3-2-1798880899282-f41ca9d9
