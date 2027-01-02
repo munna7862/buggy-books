@@ -74,7 +74,7 @@
 # Feature Sprint #2: File Downloads, Popups, Multi-Tab Receipts & Clipboard Automation Hurdles
 
 **Branch**: `feature/downloads-popups-clipboard`  
-**Status**: In Progress
+**Status**: Complete (PR #128 merged)
 
 - [x] **Shared Contracts (`shared/contracts/routes.ts`)**: Added `orderById` and `orderReceipt` routes.
 - [x] **Backend Receipt API**: Created zero-dependency `receiptFormatter.ts` (RFC-4180 CSV with formula neutralization + PDF 1.4 with exact `xref` offsets), added `getOrderById` ownership check, `downloadOrderReceipt` with security headers, registered `/orders/:id` and `/orders/:id/receipt`, exposed `Content-Disposition` via CORS, and added `receipts.test.ts`.
@@ -82,7 +82,7 @@
 - [x] **Playwright E2E & Docs**: Created `order-receipt.page.ts`, extended `checkout.page.ts` and `profile.page.ts`, created `Test_009_OrderReceiptsPopupsAndClipboard.spec.ts` + JSON and `Test_003_OrderReceiptsApi.spec.ts` + JSON, updated `specs/test_cases_catalog.md`, `README.md`, and `intentional_bugs.md`.
 - [x] **Verification**: Passed `lint` (5/5 workspaces), `typecheck` (5/5 workspaces), `test:unit` (backend 17/17 after comma fix, frontend 23/23 incl. `api-receipt-download.test.ts`), `test:mobile` (8/8, 53 tests), `finalize-spec --all-poms` (41/41), `Test_009` (11/11, x2 back-to-back 4/4, 0 flaky), `Test_003` (10/10), full API suite `--workers=4` (59/59, 0 flaky, `db.json` clean).
 - [x] **Independent Review**: Fresh `research` subagent returned `APPROVED` (0 `HIGH`, 0 `MEDIUM`, 5 `LOW`, 8 `NIT`). Addressed `LOW #1–#4` and `NIT #1–#3/#7`.
-- [ ] **Release & CI**: Sync `origin/main`, push, open PR, wait for all PR checks green, squash-merge, pull `main`, and verify post-merge `Playwright Automation CI` passes.
+- [x] **Release & CI**: Synced `origin/main`, pushed, opened PR #128, passed all PR checks, squash-merged (`3458868`), pulled `main` (post-merge `Playwright Automation CI` `53285084016` passed `API Automation` and `UI_REC_01`–`03`, failing only pre-existing `UI_REF_02` race).
 
 ## Feature #2 Review Sign-offs
 
@@ -95,3 +95,15 @@
 - `[Independent Reviewer] -> [Senior SDE]`: **LOW #2, NIT #1** Oversized header metadata could drop PDF `Total:` line; CSV regex missed leading `\n` -> Fixed: clamped header wrapped lines, reserved exact footer height in `receiptFormatter.ts`, added `\n` to `CSV_FORMULA_PREFIX`, and tested in `receipts.test.ts`.
 - `[Independent Reviewer] -> [QA]`: **LOW #3, NIT #2/#3/#7** Cross-browser clipboard `'Copied!'` assertion, inline `copy-status` locator in `profile.page.ts`, unguarded `receiptTab.close()`, PDF security headers in `API_REC_01` -> Fixed all four.
 - `[Independent Reviewer] -> [Senior SDE]`: **LOW #4** Missing unit tests for `api.downloadOrderReceipt` -> Fixed: added `frontend/src/__tests__/api-receipt-download.test.ts`.
+
+---
+
+# Bugfix Sprint: Stabilize `UI_REF_02` Post-Registration Cookie-Clearing Race
+
+**Branch**: `bugfix/ui-ref-02-cookie-race`  
+**Status**: In Progress
+
+- [x] **Playwright E2E (`Test_006_JwtRefreshValidation.spec.ts`)**: Wait for initial post-registration `GET /api/cart` and `GET /api/wishlist` (`200`) responses before clearing cookies in `UI_REF_02`, preventing in-flight requests from triggering `handleUnauthorized()` and unmounting `#nav-profile-link`.
+- [x] **Independent Review**: Fresh `research` subagent reviewed `git diff main`; resolved `MEDIUM #1` (single `Promise.all`), `LOW #1` (exact pathname match), `LOW #2` (fail-fast status assertion), and `NIT #1` (`task.md` Feature #2 status).
+- [x] **Verification**: Re-ran `lint`, `typecheck`, `finalize-spec` (11/11), and `Test_006_JwtRefreshValidation.spec.ts` (`--project=chromium --workers=2 --repeat-each=3`: 7/7 passed, 0 flaky).
+- [ ] **Release & CI**: Sync `origin/main`, commit, push, open PR, wait for all checks green, squash-merge, pull `main`.

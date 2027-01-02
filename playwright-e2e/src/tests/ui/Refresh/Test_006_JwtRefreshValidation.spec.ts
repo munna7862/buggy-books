@@ -52,9 +52,24 @@ test.describe('JWT Expiration & Silent Refresh UI Suite', () => {
     const testUser = TestData.USER_PREFIX + commonFunctions.generateRandomString(5);
 
     await test.step('Register user and navigate to home page', async () => {
+      const isGetApiPath = (url: string, method: string, expectedPath: string): boolean => {
+        if (method !== 'GET') return false;
+        try {
+          return new URL(url).pathname === expectedPath;
+        } catch {
+          return false;
+        }
+      };
+
       await page.goto(envConfig.baseUrl);
       await signUpPage.clickSignUp();
-      await signUpPage.registerNewUser(`Full ${testUser}`, testUser, TestData.PASSWORD, TestData.PASSWORD);
+      const [cartRes, wishlistRes] = await Promise.all([
+        page.waitForResponse((res) => isGetApiPath(res.url(), res.request().method(), '/api/cart')),
+        page.waitForResponse((res) => isGetApiPath(res.url(), res.request().method(), '/api/wishlist')),
+        signUpPage.registerNewUser(`Full ${testUser}`, testUser, TestData.PASSWORD, TestData.PASSWORD),
+      ]);
+      expect(cartRes.status()).toBe(200);
+      expect(wishlistRes.status()).toBe(200);
     });
 
     await test.step('Clear all authentication cookies from browser context', async () => {
