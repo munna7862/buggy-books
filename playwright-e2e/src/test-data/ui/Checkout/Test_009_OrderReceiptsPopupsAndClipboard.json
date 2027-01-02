@@ -1,0 +1,20 @@
+{
+  "USER_PREFIX": "rec_ui_",
+  "PASSWORD": "Password123!",
+  "SHIPPING": {
+    "firstName": "Ada",
+    "lastName": "Lovelace",
+    "address": "12 Engine Way",
+    "city": "London"
+  },
+  "PAYMENT": {
+    "cardNumber": "4111222233334444",
+    "expiry": "12/30",
+    "cvv": "321"
+  },
+  "EXPECTED_CONFIRMATION": "Payment Successful",
+  "EXPECTED_CSV_HEADER": "Order ID,Date,Customer Name,Book ID,Book Title,Author,Unit Price,Order Total",
+  "EXPECTED_COPIED_STATUS": "Copied!",
+  "EXPECTED_POPUP_BADGE": "Popup Window",
+  "EXPECTED_PRINTABLE_BADGE": "Printable View"
+}

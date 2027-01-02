@@ -9,6 +9,7 @@ import BookDetail from './pages/BookDetail';
 import Profile from './pages/Profile';
 import ChaosDashboard from './pages/ChaosDashboard';
 import Wishlist from './pages/Wishlist';
+import OrderReceipt from './pages/OrderReceipt';
 import PaymentFramePage from './pages/embed/PaymentFramePage';
 import ThreeDSFramePage from './pages/embed/ThreeDSFramePage';
 import { Toaster } from 'react-hot-toast';
@@ -133,6 +134,11 @@ function AppShell() {
               <Route path="/checkout" element={
                 <ProtectedRoute>
                   <Checkout />
+                </ProtectedRoute>
+              } />
+              <Route path="/orders/:id/receipt" element={
+                <ProtectedRoute>
+                  <OrderReceipt />
                 </ProtectedRoute>
               } />
               <Route path="/profile" element={

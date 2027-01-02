@@ -55,7 +55,7 @@
 - [x] **Playwright API Isolation**: Added per-test `x-test-session-id`, session-scoped `POST /api/test/reset` (`beforeEach`), and guarded `DELETE /api/test/session/:id` (`afterEach`) to `Test_001_ChaosAndTestingApi.spec.ts`, `Test_002_VisualChaosApi.spec.ts`, `Test_001_LoggingAndCorrelationApi.spec.ts`, `Test_002_TokenRefreshAndProfileApi.spec.ts`, `Test_002_OrdersApi.spec.ts`, `Test_001_CartAndInventoryApi.spec.ts`, and `Test_001_RegisterAndLoginUser.spec.ts`.
 - [x] **Verification**: Passed `lint`, `typecheck`, `test:unit` (backend 16/16, 148 tests; frontend 20/20 files), `test:mobile` (8/8, 53 tests), `finalize-spec` (all 7 edited API specs 10/10), parallel `--project=api --workers=4` (x2: 57/57, 0 flaky), and `--project=chromium --workers=4` (66/66, 0 flaky, 0 `429` responses, 195 `OPTIONS` -> 195 `204`).
 - [x] **Independent Review**: Fresh `research` subagent reviewed `git diff main` and flagged `HIGH #1` (`backend/db.json`), `MEDIUM #2` (`Test_001_RegisterAndLoginUser.spec.ts`), `LOW #3` (`config.isTest` descriptor restore), and `LOW #5` (guarded `afterEach` + `unauthContext.dispose()` in `finally`) — all resolved.
-- [ ] **Release & CI**: Sync `origin/main`, push, open PR, wait for all PR checks (incl. CodeQL) green, squash-merge, pull `main`, and verify post-merge `Playwright Automation CI` passes.
+- [x] **Release & CI**: Synced `origin/main`, pushed, opened PR #127, passed all checks (incl. CodeQL), squash-merged (`883194d`), pulled `main`, and verified post-merge `Playwright Automation CI` (`53276161981`) passed all 4 jobs.
 
 ## Bugfix Review Sign-offs
 
@@ -68,3 +68,30 @@
 - `[Independent Reviewer] -> [QA]`: **MEDIUM #2** `Test_001_RegisterAndLoginUser.spec.ts` remained un-isolated -> Fixed: added per-test `x-test-session-id` across helpers, both `describe` blocks, direct requests, and `unauthContext` (`dispose()` in `finally`).
 - `[Independent Reviewer] -> [Senior SDE]`: **LOW #3** `api.test.ts` hardcoded `config.isTest = true` in `finally` -> Fixed: saved and restored original property descriptor.
 - `[Independent Reviewer] -> [QA]`: **LOW #5** Unconditional `afterEach` `DELETE /api/test/session/${sessionId}` and `unauthContext.dispose()` outside `finally` -> Fixed: added `if (sessionId)` guard + reset across all 7 specs and wrapped `unauthContext.dispose()` in `finally`.
+
+---
+
+# Feature Sprint #2: File Downloads, Popups, Multi-Tab Receipts & Clipboard Automation Hurdles
+
+**Branch**: `feature/downloads-popups-clipboard`  
+**Status**: In Progress
+
+- [x] **Shared Contracts (`shared/contracts/routes.ts`)**: Added `orderById` and `orderReceipt` routes.
+- [x] **Backend Receipt API**: Created zero-dependency `receiptFormatter.ts` (RFC-4180 CSV with formula neutralization + PDF 1.4 with exact `xref` offsets), added `getOrderById` ownership check, `downloadOrderReceipt` with security headers, registered `/orders/:id` and `/orders/:id/receipt`, exposed `Content-Disposition` via CORS, and added `receipts.test.ts`.
+- [x] **Frontend UI**: Added `getOrders`, `getOrderById`, and `downloadOrderReceipt` (silent refresh retry) to `api.ts`; created `receiptActions.ts`, `useOrders.ts`, and `OrderReceipt.tsx` (`/orders/:id/receipt`, `?view=popup`); updated `useCheckout.ts`, `Checkout.tsx`, `Profile.tsx` (without `<Link>`), `App.tsx`, `_pages.css` (HSL + `@media print`), MSW `handlers.ts`, and Vitest suites.
+- [x] **Playwright E2E & Docs**: Created `order-receipt.page.ts`, extended `checkout.page.ts` and `profile.page.ts`, created `Test_009_OrderReceiptsPopupsAndClipboard.spec.ts` + JSON and `Test_003_OrderReceiptsApi.spec.ts` + JSON, updated `specs/test_cases_catalog.md`, `README.md`, and `intentional_bugs.md`.
+- [x] **Verification**: Passed `lint` (5/5 workspaces), `typecheck` (5/5 workspaces), `test:unit` (backend 17/17 after comma fix, frontend 23/23 incl. `api-receipt-download.test.ts`), `test:mobile` (8/8, 53 tests), `finalize-spec --all-poms` (41/41), `Test_009` (11/11, x2 back-to-back 4/4, 0 flaky), `Test_003` (10/10), full API suite `--workers=4` (59/59, 0 flaky, `db.json` clean).
+- [x] **Independent Review**: Fresh `research` subagent returned `APPROVED` (0 `HIGH`, 0 `MEDIUM`, 5 `LOW`, 8 `NIT`). Addressed `LOW #1–#4` and `NIT #1–#3/#7`.
+- [ ] **Release & CI**: Sync `origin/main`, push, open PR, wait for all PR checks green, squash-merge, pull `main`, and verify post-merge `Playwright Automation CI` passes.
+
+## Feature #2 Review Sign-offs
+
+| Gate / Reviewer | Target Role | Review Feedback & Comments | Gate Status |
+| :--- | :--- | :--- | :--- |
+| **Independent Downloads & Popups PR Reviewer** | Dev / Security / QA | `APPROVED` (0 `HIGH`, 0 `MEDIUM`, 5 `LOW`, 8 `NIT`). Fixed `LOW #1–#4` and `NIT #1–#3/#7`; pre-existing `dataStore.getOrders` prototype-key item (`LOW #5`) logged for future hardening. | `[APPROVED]` |
+
+### Feature #2 Review Comments & Refinement Loop
+- `[Independent Reviewer] -> [Senior SDE]`: **LOW #1** Repeated `?format=csv&format=pdf` silently defaulted to PDF -> Fixed: reject non-string `req.query.format` with `400 Bad Request` in `checkoutController.ts` + tested in `receipts.test.ts`.
+- `[Independent Reviewer] -> [Senior SDE]`: **LOW #2, NIT #1** Oversized header metadata could drop PDF `Total:` line; CSV regex missed leading `\n` -> Fixed: clamped header wrapped lines, reserved exact footer height in `receiptFormatter.ts`, added `\n` to `CSV_FORMULA_PREFIX`, and tested in `receipts.test.ts`.
+- `[Independent Reviewer] -> [QA]`: **LOW #3, NIT #2/#3/#7** Cross-browser clipboard `'Copied!'` assertion, inline `copy-status` locator in `profile.page.ts`, unguarded `receiptTab.close()`, PDF security headers in `API_REC_01` -> Fixed all four.
+- `[Independent Reviewer] -> [Senior SDE]`: **LOW #4** Missing unit tests for `api.downloadOrderReceipt` -> Fixed: added `frontend/src/__tests__/api-receipt-download.test.ts`.

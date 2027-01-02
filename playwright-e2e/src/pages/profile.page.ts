@@ -1,5 +1,5 @@
 import { BasePage } from '../core/base/base.page';
-import { expect, Locator, Page } from '@playwright/test';
+import { Download, expect, Locator, Page } from '@playwright/test';
 
 export class ProfilePage extends BasePage {
 
@@ -34,6 +34,38 @@ export class ProfilePage extends BasePage {
 
   private get profileInfoSection(): Locator {
     return this.page.locator('.profile-info-section');
+  }
+
+  private get profileOrdersSection(): Locator {
+    return this.page.locator('#profile-orders-section');
+  }
+
+  private get profileOrdersList(): Locator {
+    return this.page.locator('#profile-orders-list');
+  }
+
+  private orderRow(orderId: string): Locator {
+    return this.page.locator(`.profile-order-row[data-order-id="${orderId}"]`);
+  }
+
+  private orderPopupButton(orderId: string): Locator {
+    return this.page.getByTestId(`open-popup-${orderId}`);
+  }
+
+  private orderTabLink(orderId: string): Locator {
+    return this.page.getByTestId(`open-tab-${orderId}`);
+  }
+
+  private orderDownloadCsvButton(orderId: string): Locator {
+    return this.page.getByTestId(`download-csv-${orderId}`);
+  }
+
+  private orderCopyButton(orderId: string): Locator {
+    return this.page.getByTestId(`copy-order-id-${orderId}`);
+  }
+
+  private orderCopyStatus(orderId: string): Locator {
+    return this.page.getByTestId(`copy-status-${orderId}`);
   }
 
   constructor(page: Page) {
@@ -93,6 +125,45 @@ export class ProfilePage extends BasePage {
 
   public async getErrorMessageText(): Promise<string> {
     return await this.doGetText(this.uploadStatusError, "Getting upload error message text");
+  }
+
+  public async waitForOrderInHistory(orderId: string): Promise<void> {
+    await this.profileOrdersSection.waitFor({ state: 'visible', timeout: 15000 });
+    await this.profileOrdersList.waitFor({ state: 'visible', timeout: 15000 });
+    await this.orderRow(orderId).waitFor({ state: 'visible', timeout: 15000 });
+  }
+
+  public async openOrderReceiptPopupFromHistory(orderId: string): Promise<Page> {
+    const [popup] = await Promise.all([
+      this.page.waitForEvent('popup'),
+      this.doClick(this.orderPopupButton(orderId), `Opening receipt popup for order ${orderId}`),
+    ]);
+    await popup.waitForLoadState('domcontentloaded');
+    return popup;
+  }
+
+  public async openOrderReceiptTabFromHistory(orderId: string): Promise<Page> {
+    const [newTab] = await Promise.all([
+      this.page.context().waitForEvent('page'),
+      this.doClick(this.orderTabLink(orderId), `Opening receipt tab for order ${orderId}`),
+    ]);
+    await newTab.waitForLoadState('domcontentloaded');
+    return newTab;
+  }
+
+  public async downloadOrderCsvFromHistory(orderId: string): Promise<Download> {
+    const [download] = await Promise.all([
+      this.page.waitForEvent('download'),
+      this.doClick(this.orderDownloadCsvButton(orderId), `Downloading CSV receipt for order ${orderId}`),
+    ]);
+    return download;
+  }
+
+  public async copyOrderIdFromHistory(orderId: string): Promise<string> {
+    await this.doClick(this.orderCopyButton(orderId), `Copying order ID ${orderId} from profile history`);
+    const statusLocator = this.orderCopyStatus(orderId);
+    await statusLocator.waitFor({ state: 'visible', timeout: 10000 });
+    return (await this.doGetText(statusLocator, `Reading copy status for order ${orderId}`)).trim();
   }
 
 }

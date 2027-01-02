@@ -362,7 +362,80 @@ export const api = {
       method: 'POST',
     });
   },
+
+  getOrders: async (): Promise<Order[]> => {
+    return apiRequest<Order[]>(`${BASE_URL}/orders`);
+  },
+
+  getOrderById: async (orderId: string): Promise<Order> => {
+    if (!orderId.trim()) {
+      throw new Error('orderId is required');
+    }
+    return apiRequest<Order>(`${BASE_URL}/orders/${encodeURIComponent(orderId)}`);
+  },
+
+  downloadOrderReceipt: async (orderId: string, format: 'csv' | 'pdf'): Promise<{ blob: Blob; filename: string }> => {
+    if (!orderId.trim()) {
+      throw new Error('orderId is required');
+    }
+    const url = `${BASE_URL}/orders/${encodeURIComponent(orderId)}/receipt?format=${encodeURIComponent(format)}`;
+    const fallbackFilename = `buggybooks-receipt-${orderId.replace(/[^a-zA-Z0-9_-]/g, '') || 'order'}.${format}`;
+
+    const fetchWithRefresh = async (): Promise<Response> => {
+      const res = await fetch(url, { credentials: 'include' });
+      if (res.status !== 401) return res;
+
+      try {
+        const refreshRes = await fetch(`${BASE_URL}/auth/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        if (refreshRes.ok) {
+          clearCsrfToken();
+          const retryRes = await fetch(url, { credentials: 'include' });
+          if (retryRes.status !== 401) return retryRes;
+        }
+      } catch (err) {
+        console.error('Silent token refresh failed during receipt download:', err);
+      }
+
+      handleUnauthorized();
+      throw new Error('Session expired. Please log in again to download this receipt.');
+    };
+
+    const res = await fetchWithRefresh();
+    if (!res.ok) {
+      let errorMessage = `Failed to download receipt (status ${res.status})`;
+      try {
+        const contentType = res.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const data = (await res.json()) as { error?: string };
+          if (typeof data.error === 'string' && data.error.trim()) {
+            errorMessage = data.error;
+          }
+        }
+      } catch {
+        // Keep fallback error message
+      }
+      throw new Error(errorMessage);
+    }
+
+    const blob = await res.blob();
+    const filename = parseContentDispositionFilename(res.headers.get('content-disposition'), fallbackFilename);
+    return { blob, filename };
+  },
 };
+
+function parseContentDispositionFilename(header: string | null, fallback: string): string {
+  if (!header) return fallback;
+  const quotedMatch = header.match(/filename="([^"]+)"/i);
+  const plainMatch = header.match(/filename=([^;\s]+)/i);
+  const raw = (quotedMatch?.[1] || plainMatch?.[1] || '').trim();
+  if (!raw) return fallback;
+  const stripped = raw.replace(/[\\/]/g, '_').replace(/["\r\n]/g, '').trim();
+  return stripped || fallback;
+}
 
 export type { Book, CartItem, PaginatedBooks, ChaosConfig, Order, WishlistItem };
 

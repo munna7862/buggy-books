@@ -1,0 +1,17 @@
+{
+  "USER_PREFIX": "rec_api_",
+  "PASSWORD": "Password123!",
+  "BOOK_ID": "1",
+  "FORMULA_CUSTOMER": {
+    "firstName": "=SUM(1,2)",
+    "lastName": "+cmd",
+    "creditCard": "4111222233334444"
+  },
+  "PDF_SPECIAL_CUSTOMER": {
+    "firstName": "Alice (QA)",
+    "lastName": "O\\Brien",
+    "creditCard": "4111222233334444"
+  },
+  "EXPECTED_CSV_HEADER": "Order ID,Date,Customer Name,Book ID,Book Title,Author,Unit Price,Order Total",
+  "INVALID_FORMAT": "exe"
+}

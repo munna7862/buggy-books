@@ -3,7 +3,7 @@ import { dataStore } from '../data/dataStore';
 import { chaosStore } from '../data/chaosStore';
 import crypto from 'crypto';
 import { logger } from '../utils/logger';
-import { BadRequestError, ConflictError, InternalServerError } from '../errors/app-error';
+import { BadRequestError, ConflictError, InternalServerError, NotFoundError } from '../errors/app-error';
 import type { Order } from '@buggybooks/types';
 
 const checkoutSchema = z.object({
@@ -88,6 +88,14 @@ class CheckoutService {
 
   public getOrders(username: string): Order[] {
     return dataStore.getOrders(username);
+  }
+
+  public getOrderById(username: string, orderId: string): Order {
+    const order = dataStore.getOrders(username).find((candidate) => candidate.id === orderId);
+    if (!order) {
+      throw new NotFoundError('Order not found');
+    }
+    return order;
   }
 }
 
