@@ -209,6 +209,45 @@ export const handlers = [
     });
   }),
 
+  http.get(`${BASE}/orders`, () => {
+    return HttpResponse.json([]);
+  }),
+
+  http.get(`${BASE}/orders/:id`, ({ params }) => {
+    return HttpResponse.json({
+      id: String(params.id),
+      items: [MOCK_BOOKS[0]],
+      total: MOCK_BOOKS[0].price,
+      customerName: "Test User",
+      date: "2027-01-02T00:00:00.000Z",
+    });
+  }),
+
+  http.get(`${BASE}/orders/:id/receipt`, ({ params, request }) => {
+    const url = new URL(request.url);
+    const format = (url.searchParams.get("format") || "pdf").toLowerCase();
+    const id = String(params.id);
+    if (format === "csv") {
+      return new HttpResponse(
+        `Order ID,Date,Customer Name,Book ID,Book Title,Author,Unit Price,Order Total\r\n${id},2027-01-02T00:00:00.000Z,Test User,${MOCK_BOOKS[0].id},${MOCK_BOOKS[0].title},${MOCK_BOOKS[0].author},${MOCK_BOOKS[0].price.toFixed(2)},${MOCK_BOOKS[0].price.toFixed(2)}\r\n`,
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "text/csv; charset=utf-8",
+            "Content-Disposition": `attachment; filename="buggybooks-receipt-${id}.csv"`,
+          },
+        }
+      );
+    }
+    return new HttpResponse(`%PDF-1.4\nOrder ID: ${id}\nxref\n%%EOF\n`, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="buggybooks-receipt-${id}.pdf"`,
+      },
+    });
+  }),
+
   // -------------------------------------------------------------------------
   // CSRF Protection
   // -------------------------------------------------------------------------

@@ -87,6 +87,8 @@ router.delete('/wishlist/:bookId', authenticateToken, asyncHandler(wishlistContr
 
 router.post('/checkout/process', authenticateToken, asyncHandler(checkoutController.processCheckout));
 router.get('/orders', authenticateToken, asyncHandler(checkoutController.getOrders));
+router.get('/orders/:id', authenticateToken, asyncHandler(checkoutController.getOrderById));
+router.get('/orders/:id/receipt', authenticateToken, asyncHandler(checkoutController.downloadOrderReceipt));
 
 router.get('/inventory/report', asyncHandler(bookController.getInventoryReport));
 

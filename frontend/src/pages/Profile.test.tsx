@@ -3,12 +3,22 @@ import userEvent from '@testing-library/user-event';
 import Profile from './Profile';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import * as profileHook from '../hooks/useProfile';
+import * as ordersHook from '../hooks/useOrders';
+import * as receiptActions from '../utils/receiptActions';
+import { api } from '../api';
+
+vi.mock('../api', () => ({
+  api: {
+    downloadOrderReceipt: vi.fn(),
+  },
+}));
 
 describe('Profile Component', () => {
   const mockUploadAvatar = vi.fn();
   const mockSetUploadStatus = vi.fn();
   const mockSetUploadError = vi.fn();
   const mockRefreshProfile = vi.fn();
+  const mockRefreshOrders = vi.fn();
 
   const defaultHookValues = {
     username: 'john_doe',
@@ -27,6 +37,12 @@ describe('Profile Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(profileHook, 'useProfile').mockReturnValue({ ...defaultHookValues });
+    vi.spyOn(ordersHook, 'useOrders').mockReturnValue({
+      orders: [],
+      loading: false,
+      error: '',
+      refreshOrders: mockRefreshOrders,
+    });
   });
 
   it('renders profile details with default avatar', () => {
@@ -158,5 +174,56 @@ describe('Profile Component', () => {
 
     expect(screen.getByRole('button', { name: /uploading picture\.\.\./i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /uploading picture\.\.\./i })).toBeDisabled();
+  });
+
+  it('shows empty state when user has no orders', () => {
+    render(<Profile />);
+    expect(screen.getByText('No orders placed yet.')).toBeInTheDocument();
+  });
+
+  it('renders order history rows with copy, CSV, PDF, new-tab, and popup actions', async () => {
+    const mockOrder = {
+      id: 'ord-profile-1',
+      customerName: 'John Doe',
+      date: '2027-01-02T12:00:00.000Z',
+      total: 15.5,
+      items: [{ id: '1', title: 'Book One', author: 'Author A', price: 15.5, description: 'D', image: '' }],
+    };
+    vi.spyOn(ordersHook, 'useOrders').mockReturnValue({
+      orders: [mockOrder],
+      loading: false,
+      error: '',
+      refreshOrders: mockRefreshOrders,
+    });
+    vi.mocked(api.downloadOrderReceipt).mockResolvedValue({
+      blob: new Blob(['csv'], { type: 'text/csv' }),
+      filename: 'buggybooks-receipt-ord-profile-1.csv',
+    });
+    const copySpy = vi.spyOn(receiptActions, 'copyTextToClipboard').mockResolvedValue(true);
+    const downloadSpy = vi.spyOn(receiptActions, 'triggerBlobDownload').mockImplementation(() => undefined);
+    const popupSpy = vi.spyOn(receiptActions, 'openReceiptPopup').mockReturnValue({ closed: false } as Window);
+
+    render(<Profile />);
+
+    expect(screen.getByText('ord-profile-1')).toBeInTheDocument();
+    expect(screen.getByText('$15.50')).toBeInTheDocument();
+    const tabLink = screen.getByTestId('open-tab-ord-profile-1');
+    expect(tabLink).toHaveAttribute('href', '/orders/ord-profile-1/receipt');
+    expect(tabLink).toHaveAttribute('target', '_blank');
+
+    fireEvent.click(screen.getByTestId('copy-order-id-ord-profile-1'));
+    await waitFor(() => {
+      expect(copySpy).toHaveBeenCalledWith('ord-profile-1');
+      expect(screen.getByTestId('copy-status-ord-profile-1')).toHaveTextContent('Copied!');
+    });
+
+    fireEvent.click(screen.getByTestId('download-csv-ord-profile-1'));
+    await waitFor(() => {
+      expect(api.downloadOrderReceipt).toHaveBeenCalledWith('ord-profile-1', 'csv');
+      expect(downloadSpy).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.click(screen.getByTestId('open-popup-ord-profile-1'));
+    expect(popupSpy).toHaveBeenCalledWith('ord-profile-1');
   });
 });

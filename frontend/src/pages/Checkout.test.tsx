@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Checkout from './Checkout';
 import { AuthProvider } from '../AuthContext';
 import { api } from '../api';
+import * as receiptActions from '../utils/receiptActions';
 import { vi, afterEach } from 'vitest';
 
 const mockUseChaos = vi.fn(() => ({
@@ -17,7 +18,8 @@ vi.mock('../ChaosContext', () => ({
 vi.mock('../api', () => ({
   api: {
     getCart: vi.fn(),
-    checkout: vi.fn()
+    checkout: vi.fn(),
+    downloadOrderReceipt: vi.fn()
   }
 }));
 
@@ -288,5 +290,66 @@ describe('Checkout Component Stepper Wizard', () => {
     });
 
     expect(await screen.findByText(/Payment Successful!/)).toBeInTheDocument();
+  });
+
+  it('renders order ID, clipboard copy, CSV/PDF downloads, new-tab link, and popup button on checkout success', async () => {
+    vi.mocked(api.getCart).mockResolvedValue([{ id: '1', title: 'Book', price: 15 }]);
+    vi.mocked(api.checkout).mockResolvedValue({ success: true, message: 'Order placed successfully', orderId: 'ORD-REC-42' });
+    vi.mocked(api.downloadOrderReceipt).mockResolvedValue({
+      blob: new Blob(['csv'], { type: 'text/csv' }),
+      filename: 'buggybooks-receipt-ORD-REC-42.csv'
+    });
+    const copySpy = vi.spyOn(receiptActions, 'copyTextToClipboard').mockResolvedValue(true);
+    const downloadSpy = vi.spyOn(receiptActions, 'triggerBlobDownload').mockImplementation(() => undefined);
+    const popupSpy = vi.spyOn(receiptActions, 'openReceiptPopup').mockReturnValue(null);
+
+    render(
+      <AuthProvider>
+        <MemoryRouter>
+          <Checkout />
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    await screen.findByTestId('order-summary-mock');
+    fireEvent.change(document.querySelector('input[name="txt_f1"]')!, { target: { value: 'Ada' } });
+    fireEvent.change(document.querySelector('input[name="txt_f2"]')!, { target: { value: 'Byron' } });
+    fireEvent.change(document.querySelector('input[name="txt_addr_12"]')!, { target: { value: '12 Engine Way' } });
+    fireEvent.change(document.querySelector('input[name="txt_city_34"]')!, { target: { value: 'London' } });
+    fireEvent.click(document.getElementById('wizard-next-btn')!);
+
+    fireEvent.change(document.querySelector('input[name="txt_c99"]')!, { target: { value: '4111222233334444' } });
+    fireEvent.change(document.querySelector('input[name="txt_exp_56"]')!, { target: { value: '12/30' } });
+    fireEvent.change(document.querySelector('input[name="txt_cvv_78"]')!, { target: { value: '123' } });
+    fireEvent.click(document.getElementById('wizard-next-btn')!);
+
+    fireEvent.click(document.querySelector('button[name="btn_submit_rnd"]')!);
+
+    expect(await screen.findByText('ORD-REC-42')).toBeInTheDocument();
+
+    const newTabLink = document.getElementById('open-receipt-tab-link') as HTMLAnchorElement;
+    expect(newTabLink.getAttribute('href')).toBe('/orders/ORD-REC-42/receipt');
+    expect(newTabLink.getAttribute('target')).toBe('_blank');
+
+    fireEvent.click(document.getElementById('copy-order-id-btn')!);
+    await waitFor(() => {
+      expect(copySpy).toHaveBeenCalledWith('ORD-REC-42');
+      expect(document.getElementById('copy-order-id-status')).toHaveTextContent('Copied!');
+    });
+
+    fireEvent.click(document.getElementById('download-receipt-csv-btn')!);
+    await waitFor(() => {
+      expect(api.downloadOrderReceipt).toHaveBeenCalledWith('ORD-REC-42', 'csv');
+      expect(downloadSpy).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.click(document.getElementById('download-receipt-pdf-btn')!);
+    await waitFor(() => {
+      expect(api.downloadOrderReceipt).toHaveBeenCalledWith('ORD-REC-42', 'pdf');
+    });
+
+    fireEvent.click(document.getElementById('open-receipt-popup-btn')!);
+    expect(popupSpy).toHaveBeenCalledWith('ORD-REC-42');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Popup blocked');
   });
 });

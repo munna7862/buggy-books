@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useChaos } from '../ChaosContext';
 import OrderSummary from '../components/OrderSummary';
 import { useCart } from '../hooks/useCart';
 import { useCheckout } from '../hooks/useCheckout';
+import { api } from '../api';
+import { copyTextToClipboard, openReceiptPopup, triggerBlobDownload } from '../utils/receiptActions';
 import { WizardStepper } from '../components/checkout/WizardStepper';
 import { ShippingStep } from '../components/checkout/ShippingStep';
 import { PaymentStep } from '../components/checkout/PaymentStep';
@@ -15,6 +17,10 @@ export default function Checkout() {
   const usePaymentIframe = Boolean(config?.usePaymentIframe);
   const [threeDsOpen, setThreeDsOpen] = useState(false);
   const [threeDsError, setThreeDsError] = useState('');
+  const [downloadingFormat, setDownloadingFormat] = useState<'csv' | 'pdf' | null>(null);
+  const [receiptActionError, setReceiptActionError] = useState('');
+  const [copyStatus, setCopyStatus] = useState('');
+  const copyTimerRef = useRef<number | null>(null);
 
   const { total, refreshCart } = useCart();
   const {
@@ -23,6 +29,7 @@ export default function Checkout() {
     step,
     errors,
     status,
+    orderId,
     updateShipping,
     updatePayment,
     handleNextStep,
@@ -35,6 +42,14 @@ export default function Checkout() {
     refreshCart();
   }, [refreshCart]);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (usePaymentIframe) {
@@ -45,11 +60,112 @@ export default function Checkout() {
     submit();
   };
 
+  const handleCopyOrderId = async () => {
+    if (!orderId) return;
+    const copied = await copyTextToClipboard(orderId);
+    setCopyStatus(copied ? 'Copied!' : 'Copy failed');
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyStatus('');
+    }, 2500);
+  };
+
+  const handleDownloadReceipt = async (format: 'csv' | 'pdf') => {
+    if (!orderId || downloadingFormat) return;
+    setReceiptActionError('');
+    setDownloadingFormat(format);
+    try {
+      const { blob, filename } = await api.downloadOrderReceipt(orderId, format);
+      triggerBlobDownload(blob, filename);
+    } catch (err: unknown) {
+      setReceiptActionError(err instanceof Error ? err.message : `Failed to download ${format.toUpperCase()} receipt`);
+    } finally {
+      setDownloadingFormat(null);
+    }
+  };
+
+  const handleOpenPopup = () => {
+    if (!orderId) return;
+    setReceiptActionError('');
+    const popup = openReceiptPopup(orderId);
+    if (!popup) {
+      setReceiptActionError('Popup blocked by browser. Please allow popups or open in a new tab.');
+    }
+  };
+
   if (status === 'success') {
     return (
       <div className="payment-success-card">
         <h2>🎉 Payment Successful!</h2>
         <p>Thank you for your order. Your books are being prepared for shipping.</p>
+
+        {orderId && (
+          <div className="order-confirmation-actions">
+            <div className="order-id-bar">
+              <span className="order-id-label">Order ID:</span>
+              <code id="order-confirmation-id">{orderId}</code>
+              <button
+                type="button"
+                id="copy-order-id-btn"
+                className="order-copy-btn"
+                onClick={() => void handleCopyOrderId()}
+              >
+                Copy Order ID
+              </button>
+              {copyStatus && (
+                <span id="copy-order-id-status" className="order-copy-status" role="status">
+                  {copyStatus}
+                </span>
+              )}
+            </div>
+
+            <div className="order-action-grid">
+              <button
+                type="button"
+                id="download-receipt-csv-btn"
+                className="submit-action-btn secondary-x2"
+                disabled={downloadingFormat !== null}
+                onClick={() => void handleDownloadReceipt('csv')}
+              >
+                {downloadingFormat === 'csv' ? 'Downloading CSV...' : 'Download CSV Receipt'}
+              </button>
+              <button
+                type="button"
+                id="download-receipt-pdf-btn"
+                className="submit-action-btn primary-x2"
+                disabled={downloadingFormat !== null}
+                onClick={() => void handleDownloadReceipt('pdf')}
+              >
+                {downloadingFormat === 'pdf' ? 'Downloading PDF...' : 'Download PDF Receipt'}
+              </button>
+              <a
+                id="open-receipt-tab-link"
+                href={`/orders/${encodeURIComponent(orderId)}/receipt`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="submit-action-btn secondary-x2"
+              >
+                Open Printable Receipt (New Tab)
+              </a>
+              <button
+                type="button"
+                id="open-receipt-popup-btn"
+                className="submit-action-btn secondary-x2"
+                onClick={handleOpenPopup}
+              >
+                Open Receipt Popup
+              </button>
+            </div>
+
+            {receiptActionError && (
+              <div id="receipt-action-error" className="error-banner" role="alert">
+                {receiptActionError}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   }

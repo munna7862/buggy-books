@@ -108,6 +108,14 @@ When enabled via `/api/test/config`, these flags introduce deliberate layout, ac
   2. **Progressive Infinite Loading**: Fetches books in batches of `5` via `GET /api/books?page=N&limit=5` as the user scrolls near `#virtual-catalog-sentinel` (via both scroll-threshold check and `IntersectionObserver`, plus an accessible `#virtual-load-more-btn` fallback). Displays `#virtual-catalog-end` when all records load and `#virtual-catalog-error` / `#virtual-catalog-retry-btn` on transient failures.
 * **QA Goal**: Challenges automation scripts to scroll progressively while waiting for network fetches, handle recycled DOM nodes that unmount when scrolled out of view, verify live row/load telemetry (`data-total-books`, `data-loaded-count`, `data-rendered-count`), and assert viewport reset after searching/clearing.
 
+### 🧾 Downloadable Receipts, Multi-Tab/Popup Views & Clipboard Actions (Always-On)
+* **File Locations**: [receiptFormatter.ts](backend/src/utils/receiptFormatter.ts), [checkoutController.ts](backend/src/controllers/checkoutController.ts), [receiptActions.ts](frontend/src/utils/receiptActions.ts), [Checkout.tsx](frontend/src/pages/Checkout.tsx), [OrderReceipt.tsx](frontend/src/pages/OrderReceipt.tsx), [Profile.tsx](frontend/src/pages/Profile.tsx)
+* **Behavior**:
+  1. **Authenticated Receipt Downloads (`GET /api/orders/:id/receipt?format=csv|pdf`)**: Streams RFC-4180 CSV (with formula-injection neutralization) or zero-dependency PDF 1.4 receipts with `Content-Disposition: attachment` (exposed via CORS `Access-Control-Expose-Headers`), `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, and strict per-user ownership checks (`404` on cross-user IDOR).
+  2. **Multi-Tab & Popup Receipt Route (`/orders/:id/receipt`, `?view=popup`)**: Checkout confirmation and Profile Order History (`#profile-orders-section`) provide both a `target="_blank"` link (`#open-receipt-tab-link`) and a `window.open(...)` popup trigger (`#open-receipt-popup-btn`) with popup-blocker fallback handling and a popup **Close Window** button (`#receipt-close-btn`).
+  3. **Clipboard Copy Actions**: Copy Order ID buttons (`#copy-order-id-btn`, `#receipt-copy-id-btn`, and per-order `copy-order-id-<id>`) write to `navigator.clipboard.writeText` with accessible `role="status"` feedback (`"Copied!"` / `"Copy failed"`).
+* **QA Goal**: Exercises Playwright/Selenium download verification (`page.waitForEvent('download')` + binary/text inspection), multi-tab context handling (`context.waitForEvent('page')`), popup lifecycle management (`page.waitForEvent('popup')` + `window.close()`), and clipboard permission testing (`context.grantPermissions(['clipboard-read', 'clipboard-write'])`).
+
 ---
 
 ## 4. Operational Boundaries

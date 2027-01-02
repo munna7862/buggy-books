@@ -27,6 +27,7 @@ export function useCheckout({ total }: UseCheckoutProps = {}) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [orderId, setOrderId] = useState<string | null>(null);
 
   // Check if anything is dirty
   const isDirty = (
@@ -102,11 +103,12 @@ export function useCheckout({ total }: UseCheckoutProps = {}) {
     if (step !== 3 || status === 'loading') return;
     setStatus('loading');
     try {
-      await api.checkout({
+      const result = await api.checkout({
         firstName: shippingData.firstName,
         lastName: shippingData.lastName,
         creditCard: paymentData.creditCard
       });
+      setOrderId(result.orderId ?? null);
       setStatus('success');
     } catch (err) {
       console.error(err);
@@ -120,6 +122,7 @@ export function useCheckout({ total }: UseCheckoutProps = {}) {
     step,
     errors,
     status,
+    orderId,
     isDirty,
     updateShipping,
     updatePayment,

@@ -138,7 +138,8 @@ app.use(cors({
       callback(new ForbiddenError('Not allowed by CORS', 'CORS_ERROR'));
     }
   },
-  credentials: true
+  credentials: true,
+  exposedHeaders: ['Content-Disposition'],
 }));
 
 // Real-world production rate limiter (600 max per IP per minute)

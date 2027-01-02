@@ -24,6 +24,8 @@ export const API_ROUTES = {
   removeFromCart: { method: 'DELETE', path: '/api/cart/:bookId' },
   checkout: { method: 'POST', path: '/api/checkout/process' },
   orders: { method: 'GET', path: '/api/orders' },
+  orderById: { method: 'GET', path: '/api/orders/:id' },
+  orderReceipt: { method: 'GET', path: '/api/orders/:id/receipt' },
   profile: { method: 'GET', path: '/api/profile' },
   profileUpload: { method: 'POST', path: '/api/profile/upload' },
   health: { method: 'GET', path: '/api/health' },

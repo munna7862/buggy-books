@@ -1,5 +1,5 @@
 import { BasePage } from '../core/base/base.page';
-import { expect, FrameLocator, Locator, Page } from '@playwright/test';
+import { Download, expect, FrameLocator, Locator, Page } from '@playwright/test';
 
 export class CheckoutPage extends BasePage {
   private static readonly DEFAULT_SHIPPING_ADDRESS = '123 Buggy Lane';
@@ -132,6 +132,34 @@ export class CheckoutPage extends BasePage {
 
   private get wizardStep2Content(): Locator {
     return this.page.locator('#wizard-step-2');
+  }
+
+  private get orderConfirmationId(): Locator {
+    return this.page.locator('#order-confirmation-id');
+  }
+
+  private get copyOrderIdButton(): Locator {
+    return this.page.locator('#copy-order-id-btn');
+  }
+
+  private get copyOrderIdStatus(): Locator {
+    return this.page.locator('#copy-order-id-status');
+  }
+
+  private get downloadCsvButton(): Locator {
+    return this.page.locator('#download-receipt-csv-btn');
+  }
+
+  private get downloadPdfButton(): Locator {
+    return this.page.locator('#download-receipt-pdf-btn');
+  }
+
+  private get openReceiptTabLink(): Locator {
+    return this.page.locator('#open-receipt-tab-link');
+  }
+
+  private get openReceiptPopupButton(): Locator {
+    return this.page.locator('#open-receipt-popup-btn');
   }
 
   constructor(page: Page) {
@@ -402,5 +430,50 @@ export class CheckoutPage extends BasePage {
 
   public async isThreeDsErrorBannerVisible(): Promise<boolean> {
     return await this.doesElementExist(this.threeDsErrorBanner, 'Checking if 3DS error banner is visible');
+  }
+
+  public async getOrderConfirmationId(): Promise<string> {
+    await this.orderConfirmationId.waitFor({ state: 'visible', timeout: 15000 });
+    return (await this.doGetText(this.orderConfirmationId, 'Reading order confirmation ID')).trim();
+  }
+
+  public async copyOrderId(): Promise<string> {
+    await this.doClick(this.copyOrderIdButton, 'Clicking Copy Order ID on checkout confirmation');
+    await this.copyOrderIdStatus.waitFor({ state: 'visible', timeout: 10000 });
+    return (await this.doGetText(this.copyOrderIdStatus, 'Reading checkout copy status')).trim();
+  }
+
+  public async downloadCsvReceipt(): Promise<Download> {
+    const [download] = await Promise.all([
+      this.page.waitForEvent('download'),
+      this.doClick(this.downloadCsvButton, 'Clicking Download CSV Receipt on checkout confirmation'),
+    ]);
+    return download;
+  }
+
+  public async downloadPdfReceipt(): Promise<Download> {
+    const [download] = await Promise.all([
+      this.page.waitForEvent('download'),
+      this.doClick(this.downloadPdfButton, 'Clicking Download PDF Receipt on checkout confirmation'),
+    ]);
+    return download;
+  }
+
+  public async openReceiptInNewTab(): Promise<Page> {
+    const [newTab] = await Promise.all([
+      this.page.context().waitForEvent('page'),
+      this.doClick(this.openReceiptTabLink, 'Opening printable receipt in a new tab'),
+    ]);
+    await newTab.waitForLoadState('domcontentloaded');
+    return newTab;
+  }
+
+  public async openReceiptPopup(): Promise<Page> {
+    const [popup] = await Promise.all([
+      this.page.waitForEvent('popup'),
+      this.doClick(this.openReceiptPopupButton, 'Opening receipt popup window'),
+    ]);
+    await popup.waitForLoadState('domcontentloaded');
+    return popup;
   }
 }
