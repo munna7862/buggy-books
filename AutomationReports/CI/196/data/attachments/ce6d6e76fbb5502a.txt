@@ -1,0 +1,2 @@
+[2027-01-02 21:31:50] INFO: Verifying status code is 400 Bad Request
+[2027-01-02 21:31:50] INFO: Verifying error response body contains exact same correlationId

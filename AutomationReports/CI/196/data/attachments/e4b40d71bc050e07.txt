@@ -1,0 +1,5 @@
+[2027-01-02 21:31:50] INFO: Verifying user registration status is 201
+[2027-01-02 21:31:50] INFO: Verifying user login status is 200
+[2027-01-02 21:31:50] INFO: Verifying add to cart status is 200
+[2027-01-02 21:31:50] INFO: Verifying process checkout status is 200
+[2027-01-02 21:31:50] INFO: Verifying correlation ID preserved in checkout response

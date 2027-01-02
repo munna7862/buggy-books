@@ -1,3 +1,0 @@
-[2027-01-02 00:21:45] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w2-1-1798811505094-54620b6c
-[2027-01-02 00:21:45] INFO: Verifying status dot reflects disconnected or reconnecting state under socket chaos - Matched: [true]
-[2027-01-02 00:21:45] INFO: Cleaned up ephemeral test session: pw-w2-1-1798811505094-54620b6c

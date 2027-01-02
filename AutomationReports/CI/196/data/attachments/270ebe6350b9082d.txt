@@ -1,0 +1,14 @@
+[2027-01-02 21:32:18] INFO: Session isolation fixture active for worker with x-test-session-id: pw-w3-2-1798887738136-83fa121b
+[2027-01-02 21:32:18] INFO: Clicking on Login link
+[2027-01-02 21:32:18] INFO: Entering username: admin
+[2027-01-02 21:32:18] INFO: Entering password: password123
+[2027-01-02 21:32:18] INFO: Clicking on Sign In button
+[2027-01-02 21:32:19] INFO: Verifying landing on Checkout Page
+[2027-01-02 21:32:19] INFO: Checking if Checkout label is visible
+[2027-01-02 21:32:20] INFO: Landed on Checkout Page successfully and Text is: Checkout
+[2027-01-02 21:32:20] INFO: Verifying if user logged in successfully - Matched: [true]
+[2027-01-02 21:32:20] INFO: ✅ Authentication state saved to: /home/runner/work/buggy-books/buggy-books/playwright-e2e/.auth/user.json
+[2027-01-02 21:32:20] INFO: Clicking on Logout button
+[2027-01-02 21:32:20] INFO: Checking if Login link is visible on Catalog page - Element is visible
+[2027-01-02 21:32:20] INFO: Verifying if user logged out successfully - Matched: [true]
+[2027-01-02 21:32:20] INFO: Cleaned up ephemeral test session: pw-w3-2-1798887738136-83fa121b
